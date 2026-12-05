@@ -679,7 +679,7 @@
         }
       }
     } catch(e){}
-    function save(){ try { localStorage.setItem(LS_KEY, JSON.stringify(state)); } catch(e){} }
+    function save(){ try { localStorage.setItem(LS_KEY, JSON.stringify(state)); } catch(e){} scheduleCloudSave(); }
     function reportProgress(name, app, lesson, xp, stars, streak, event){
       try {
         var body = new URLSearchParams();
@@ -688,6 +688,99 @@
         body.set('event', event || '');
         var rp = fetch('https://script.google.com/macros/s/AKfycbxegryw0mu0Uo2RtjYsqflY5lWNAAkinpHamQ2mCvCEpyqVXYFIUt_OJc8tfxKfQC1_/exec', { method:'POST', mode:'no-cors', body: body });
         if (rp && rp.catch) rp.catch(function(){});
+      } catch(e){}
+    }
+    /* ==================== CLOUD SAVE / RESTORE ====================
+       Progress also lives in the cloud, keyed by learner name + family code.
+       Saves are debounced off the normal save() path; restores happen when a
+       profile is created, switched to, or auto-resumed on load. Any failure is
+       silent — the app always works fully offline from localStorage. */
+    var CLOUD_URL = 'https://script.google.com/macros/s/AKfycbxegryw0mu0Uo2RtjYsqflY5lWNAAkinpHamQ2mCvCEpyqVXYFIUt_OJc8tfxKfQC1_/exec';
+    var CLOUD_APP = 'Family Course';
+    var cloudTimer = null;
+    var cloudApplying = false;   // true while cloud state is being applied locally (blocks save loops)
+    var cloudRestored = {};      // name -> true once a restore was attempted this session
+    var cloudPending = {};       // name -> true while a restore load is in flight
+    function scheduleCloudSave(){
+      if (cloudApplying) return;
+      try {
+        if (!hasProfile()) return;
+        if (cloudTimer) clearTimeout(cloudTimer);
+        cloudTimer = setTimeout(cloudSaveNow, 1200);
+      } catch(e){}
+    }
+    function cloudSaveNow(){
+      cloudTimer = null;
+      if (cloudApplying) return;
+      try {
+        if (!hasProfile()) return;
+        var p = P_();
+        // never overwrite the cloud copy before a pending restore for this learner has answered
+        if (cloudPending[String(p.name || '').toLowerCase()]){ cloudTimer = setTimeout(cloudSaveNow, 800); return; }
+        var body = new URLSearchParams();
+        body.set('name', p.name || '');
+        body.set('app', CLOUD_APP);
+        body.set('state', JSON.stringify(p));
+        var fp = fetch(CLOUD_URL, { method:'POST', mode:'no-cors', body: body });
+        if (fp && fp.catch) fp.catch(function(){});
+      } catch(e){}
+    }
+    function cloudLoad(name, cb){
+      var done = false;
+      var cbName = 'cloudCb' + Date.now().toString(36) + Math.floor(Math.random() * 99999);
+      var script = document.createElement('script');
+      function cleanup(){ try { delete window[cbName]; } catch(e){ window[cbName] = undefined; } if (script.parentNode) script.parentNode.removeChild(script); }
+      window[cbName] = function(resp){
+        if (done) return; done = true; cleanup();
+        var st = null;
+        try { if (resp && resp.ok && resp.state) st = JSON.parse(resp.state); } catch(e){ st = null; }
+        cb(st);
+      };
+      script.onerror = function(){ if (!done){ done = true; cleanup(); cb(null); } };
+      try {
+        script.src = CLOUD_URL + '?action=getstate&name=' + encodeURIComponent(name || '') + '&app=' + encodeURIComponent(CLOUD_APP) + '&code=' + encodeURIComponent(famCode(name || '')) + '&callback=' + cbName;
+        document.head.appendChild(script);
+      } catch(e){ if (!done){ done = true; cb(null); } }
+      setTimeout(function(){ if (!done){ done = true; cleanup(); cb(null); } }, 10000);
+    }
+    function cloudRestore(p){
+      try {
+        if (!p || !p.name) return;
+        var key = String(p.name).toLowerCase();
+        if (cloudRestored[key]) return;
+        cloudRestored[key] = true;
+        cloudPending[key] = true;
+        cloudLoad(p.name, function(cloud){
+          cloudPending[key] = false;
+          try {
+            if (!cloud) return;
+            var target = null;
+            for (var k in state.profiles){ if (state.profiles[k] === p){ target = p; break; } }
+            if (!target){
+              for (var k2 in state.profiles){ if (String(state.profiles[k2].name || '').toLowerCase() === key){ target = state.profiles[k2]; break; } }
+            }
+            if (!target) return;
+            var localXp = target.xp || 0;
+            var cloudXp = (typeof cloud.xp === 'number') ? cloud.xp : 0;
+            var localFresh = (localXp === 0) && (countDone(target) === 0);
+            if (!localFresh && cloudXp <= localXp) return; // local is ahead — next cloudSave pushes it up
+            cloudApplying = true;
+            if (typeof cloud.xp === 'number') target.xp = cloud.xp;
+            if (cloud.done) target.done = cloud.done;
+            if (typeof cloud.streak === 'number') target.streak = cloud.streak;
+            if (typeof cloud.bestStreak === 'number') target.bestStreak = cloud.bestStreak;
+            if (typeof cloud.lastDay === 'string') target.lastDay = cloud.lastDay;
+            if (typeof cloud.todayDate === 'string') target.todayDate = cloud.todayDate;
+            if (typeof cloud.todayCount === 'number') target.todayCount = cloud.todayCount;
+            if (typeof cloud.perfect === 'number') target.perfect = cloud.perfect;
+            if (typeof cloud.unlocked === 'boolean') target.unlocked = cloud.unlocked;
+            save();
+            cloudApplying = false;
+            renderAll();
+            if (target === state.profiles[state.current]) showResumeBanner();
+            toast('☁️ Progress restored / Progress tiklandi');
+          } catch(e){ cloudApplying = false; }
+        });
       } catch(e){}
     }
     function P_(){ return state.profiles[state.current] || freshProfile('Learner', 0); }
@@ -924,6 +1017,7 @@
             state.current = row.key;
             save(); $('profileModal').classList.remove('open');
             renderAll();
+            cloudRestore(row.p);
             toast('Salom, ' + row.p.name + '! Let\'s speak English! 🎤');
           });
           list.appendChild(b);
@@ -948,6 +1042,7 @@
       state.profiles[id] = freshProfile(name, selectedColor);
       state.current = id;
       reportProgress(name, 'Family Course', '', 0, 0, state.profiles[id].streak, 'profile_created');
+      cloudRestore(state.profiles[id]);
       $('newName').value = '';
       save();
       $('profileModal').classList.remove('open');
@@ -1382,6 +1477,7 @@
       }
       showResumeBanner();
     }
+    if (hasProfile()) cloudRestore(P_());
     </script>
   </body>
 </html>

@@ -565,6 +565,7 @@
     try{
       localStorage.setItem(STORAGE_KEY, JSON.stringify({ profiles: profiles, activeProfileId: activeProfileId }));
     }catch(e){ /* storage full/blocked — the app keeps working for this session */ }
+    scheduleCloudSave();
   }
   function reportProgress(name, app, lesson, xp, stars, streak, event){
     try {
@@ -574,6 +575,112 @@
       body.set('event', event || '');
       var rp = fetch('https://script.google.com/macros/s/AKfycbxegryw0mu0Uo2RtjYsqflY5lWNAAkinpHamQ2mCvCEpyqVXYFIUt_OJc8tfxKfQC1_/exec', { method:'POST', mode:'no-cors', body: body });
       if (rp && rp.catch) rp.catch(function(){});
+    } catch(e){}
+  }
+  /* ---------------- cloud save / restore ----------------
+     Progress also lives in the cloud, keyed by learner name + family code.
+     Saves are debounced off the normal saveState() path; restores happen when
+     a profile becomes active (created, switched to, or resumed on load). Any
+     failure is silent — the app always works fully from localStorage. */
+  var CLOUD_URL = 'https://script.google.com/macros/s/AKfycbxegryw0mu0Uo2RtjYsqflY5lWNAAkinpHamQ2mCvCEpyqVXYFIUt_OJc8tfxKfQC1_/exec';
+  var CLOUD_APP = 'To Be';
+  function famCode(name){ var s=(name||'').trim().toLowerCase()+'|vera-fam-2026'; var h=5381; for(var i=0;i<s.length;i++){ h=((h*33) ^ s.charCodeAt(i))>>>0; } var chars='ABCDEFGHJKMNPQRSTUVWXYZ23456789'; var out=''; for(var j=0;j<6;j++){ h=((h*33) ^ (h>>>13) ^ (j+11))>>>0; out+=chars[h % chars.length]; } return out; }
+  var cloudTimer = null;
+  var cloudApplying = false;   // true while cloud state is being applied locally (blocks save loops)
+  var cloudRestored = {};      // name -> true once a restore was attempted this session
+  var cloudPending = {};       // name -> true while a restore load is in flight
+  var cloudToastTimer = null;
+  function cloudToast(msg){
+    try {
+      var t = document.getElementById('cloud-toast');
+      if(!t){
+        t = document.createElement('div');
+        t.id = 'cloud-toast';
+        t.style.cssText = 'position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(20px);background:#122647;color:#fff;font-family:Nunito,sans-serif;font-weight:800;font-size:14px;padding:11px 18px;border-radius:999px;box-shadow:0 8px 24px rgba(0,0,0,.35);opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;z-index:9999;max-width:88vw;text-align:center;';
+        document.body.appendChild(t);
+      }
+      t.textContent = msg;
+      t.style.opacity = '1';
+      t.style.transform = 'translateX(-50%) translateY(0)';
+      if(cloudToastTimer) clearTimeout(cloudToastTimer);
+      cloudToastTimer = setTimeout(function(){ t.style.opacity = '0'; t.style.transform = 'translateX(-50%) translateY(20px)'; }, 3400);
+    } catch(e){}
+  }
+  function scheduleCloudSave(){
+    if (cloudApplying) return;
+    try {
+      if (!getActiveProfile()) return;
+      if (cloudTimer) clearTimeout(cloudTimer);
+      cloudTimer = setTimeout(cloudSaveNow, 1200);
+    } catch(e){}
+  }
+  function cloudSaveNow(){
+    cloudTimer = null;
+    if (cloudApplying) return;
+    try {
+      var p = getActiveProfile();
+      if (!p) return;
+      // never overwrite the cloud copy before a pending restore for this learner has answered
+      if (cloudPending[String(p.name || '').toLowerCase()]){ cloudTimer = setTimeout(cloudSaveNow, 800); return; }
+      var body = new URLSearchParams();
+      body.set('name', p.name || '');
+      body.set('app', CLOUD_APP);
+      body.set('state', JSON.stringify(p));
+      var fp = fetch(CLOUD_URL, { method:'POST', mode:'no-cors', body: body });
+      if (fp && fp.catch) fp.catch(function(){});
+    } catch(e){}
+  }
+  function cloudLoad(name, cb){
+    var done = false;
+    var cbName = 'cloudCb' + Date.now().toString(36) + Math.floor(Math.random() * 99999);
+    var script = document.createElement('script');
+    function cleanup(){ try { delete window[cbName]; } catch(e){ window[cbName] = undefined; } if (script.parentNode) script.parentNode.removeChild(script); }
+    window[cbName] = function(resp){
+      if (done) return; done = true; cleanup();
+      var st = null;
+      try { if (resp && resp.ok && resp.state) st = JSON.parse(resp.state); } catch(e){ st = null; }
+      cb(st);
+    };
+    script.onerror = function(){ if (!done){ done = true; cleanup(); cb(null); } };
+    try {
+      script.src = CLOUD_URL + '?action=getstate&name=' + encodeURIComponent(name || '') + '&app=' + encodeURIComponent(CLOUD_APP) + '&code=' + encodeURIComponent(famCode(name || '')) + '&callback=' + cbName;
+      document.head.appendChild(script);
+    } catch(e){ if (!done){ done = true; cb(null); } }
+    setTimeout(function(){ if (!done){ done = true; cleanup(); cb(null); } }, 10000);
+  }
+  function cloudRestore(p){
+    try {
+      if (!p || !p.name) return;
+      var key = String(p.name).toLowerCase();
+      if (cloudRestored[key]) return;
+      cloudRestored[key] = true;
+      cloudPending[key] = true;
+      cloudLoad(p.name, function(cloud){
+        cloudPending[key] = false;
+        try {
+          if (!cloud) return;
+          var target = null;
+          for (var i=0;i<profiles.length;i++){ if (profiles[i] === p || String(profiles[i].name || '').toLowerCase() === key){ target = profiles[i]; break; } }
+          if (!target) return;
+          var localXp = target.xp || 0;
+          var cloudXp = (typeof cloud.xp === 'number') ? cloud.xp : 0;
+          var localFresh = (localXp === 0) && (doneCountOf(target) === 0);
+          if (!localFresh && cloudXp <= localXp) return; // local is ahead — next cloudSave pushes it up
+          cloudApplying = true;
+          if (typeof cloud.xp === 'number') target.xp = cloud.xp;
+          if (typeof cloud.streak === 'number') target.streak = cloud.streak;
+          if (typeof cloud.hearts === 'number') target.hearts = cloud.hearts;
+          if (cloud.done) target.done = cloud.done;
+          if (cloud.stars) target.stars = cloud.stars;
+          if (target === getActiveProfile()) state = target;
+          saveState();
+          cloudApplying = false;
+          renderPath();
+          updateLearnerBar();
+          if (typeof wbEl !== 'undefined' && wbEl && wbEl.className.indexOf('show') !== -1) refreshWelcomeBack();
+          cloudToast('☁️ Progress restored / Progress tiklandi');
+        } catch(e){ cloudApplying = false; }
+      });
     } catch(e){}
   }
   function loadState(){
@@ -618,6 +725,7 @@
     renderPath();
     updateLearnerBar();
     if(typeof wbEl !== 'undefined' && wbEl && wbEl.className.indexOf('show') !== -1) refreshWelcomeBack();
+    if(p) cloudRestore(p);
   }
   function updateLearnerBar(){
     var p = getActiveProfile();
