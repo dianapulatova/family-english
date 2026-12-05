@@ -627,7 +627,21 @@
       { id:'l30', day:30, unit:4, title:'FINAL: My 3-Minute Speech', goal:'The final speech: myself, my family, my day, my plans',
         phrases:[ P('Hello, my name is ...','he-LOH, may neym iz','Salom, mening ismim ...'), P('This is my family','this iz may FA-mi-li','Bu mening oilam'), P('I wake up and I go to work','ay weyk ap and ay gou tu work','Men uyg\'onaman va ishga boraman'), P('Tomorrow I will travel','tu-MO-rou ay wil TRA-vel','Ertaga men sayohat qilaman'), P('Thank you very much','thank yu VE-ri mach','Katta rahmat') ],
         fill: F('Tomorrow I','travel.', ['will','would','am'], 'will', 'Ertaga men sayohat qilaman'),
-        speak:'Hello. I am from Uzbekistan. This is my family. Tomorrow I will travel. Thank you.' }
+        speak:'Hello. I am from Uzbekistan. This is my family. Tomorrow I will travel. Thank you.' },
+      { id:'artA', day:0, unit:4, bonus:true, title:'Bonus: A / An', goal:'A or an? The first sound decides — A yoki an? Birinchi tovush hal qiladi',
+        phrases:[ P('I see a cat','ay see a kat','Men mushukni ko\'ryapman'), P('This is an apple','this iz an A-pl','Bu olma'), P('I have a dog','ay hav a dog','Mening itim bor'), P('It is an egg','it iz an eg','Bu tuxum'), P('She has an umbrella','shi haz an am-BRE-la','Unda soyabon bor (ayol)'), P('He has a car','hi haz a kar','Unda mashina bor (erkak)'), P('a house','a haus','uy'), P('an elephant','an E-le-fant','fil') ],
+        fill: F('It is','orange.', ['a','an','the'], 'an', 'Bu apelsin'),
+        speak:'I see a cat. I have a dog. This is an apple.',
+        dialogue:[ D('A','What is this?','Bu nima?'), D('B','It is an apple.','Bu olma.'), D('A','And this?','Bunisi-chi?'), D('B','It is a book.','Bu kitob.'), D('A','And this?','Bunisi-chi?'), D('B','It is a banana.','Bu banan.') ] },
+      { id:'artB', day:0, unit:4, bonus:true, title:'Bonus: The', goal:'THE for the one we see or know — THE: ko\'rib turgan, ma\'lum narsa uchun',
+        phrases:[ P('The sun is big','the san iz big','Quyosh katta'), P('Open the door, please','OU-pen the dor, pleez','Eshikni oching, iltimos'), P('The book is on the table','the buk iz on the TEY-bl','Kitob stol ustida'), P('Where is the cat?','weyr iz the kat','Mushuk qayerda?'), P('The cat is in the house','the kat iz in the haus','Mushuk uyda'), P('I see a cat','ay see a kat','Men bir mushukni ko\'ryapman (har qanday)'), P('The cat is black','the kat iz blak','Mushuk (o\'sha) qora') ],
+        fill: F('I see a dog.','dog is big.', ['A','The','An'], 'The', 'Men itni ko\'ryapman. It (o\'sha) katta.'),
+        speak:'The sun is big. Open the door, please. The book is on the table.',
+        dialogue:[ D('A','Where is the book?','Kitob qayerda?'), D('B','The book is on the table.','Kitob stol ustida.'), D('A','Where is the cat?','Mushuk qayerda?'), D('B','The cat is in the house.','Mushuk uyda.') ] },
+      { id:'artC', day:0, unit:4, bonus:true, title:'Bonus: A, An, The, or Nothing?', goal:'Sometimes English needs NO word — Ba\'zan hech qanday so\'z kerak emas',
+        phrases:[ P('I play tennis','ay pley TE-nis','Men tennis o\'ynayman'), P('I play football','ay pley FUT-bol','Men futbol o\'ynayman'), P('I speak Uzbek','ay speek Uz-BEK','Men o\'zbekcha gapiraman'), P('I speak English','ay speek ING-glish','Men inglizcha gapiraman'), P('I like music','ay layk MYU-zik','Men musiqani yoqtiraman'), P('I love life','ay lav layf','Men hayotni sevaman'), P('at home, at work','at houm, at work','uyda, ishda') ],
+        fill: F('She plays','tennis.', ['a','the','no word'], 'no word', 'U tennis o\'ynaydi — bu yerda hech qanday so\'z qo\'yilmaydi'),
+        speak:'I have a phone. I play football. I speak Uzbek. The sun is hot. I like music.' }
     ];
     var BADGES = [
       { id:'first',  name:'First Steps',    uz:'Birinchi qadam',  desc:'Finish your first lesson',            icon:'flag',   test:function(p){ return countDone(p) >= 1; } },
@@ -1432,7 +1446,7 @@
       p.todayCount++;
       var newBadges = BADGES.filter(function(b){ return b.test(p); }).length;
       save();
-      reportProgress(p.name, 'Family Course', L.bonus ? 'To Be Bonus' : 'Lesson ' + L.day, p.xp, stars, p.streak, 'lesson_completed');
+      reportProgress(p.name, 'Family Course', L.bonus ? L.title : 'Lesson ' + L.day, p.xp, stars, p.streak, 'lesson_completed');
       session.i = session.steps.length; setProgress();
       var body = $('pBody'); var foot = $('pFoot'); foot.innerHTML = '';
       var starHtml = '';
