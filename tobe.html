@@ -1,0 +1,1112 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="dark" />
+<link rel="icon" href="data:," />
+<title>To Be Formula — Practice App</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;800;900&family=Nunito+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#071224; --bg2:#0a1a33; --card:#122647; --card2:#162d55; --card3:#0e2040;
+    --line:#24406e; --ink:#f2f6ff; --muted:#9db4d6; --muted2:#6f8ab3;
+    --blue:#2f7bff; --blue-d:#1f5fd6; --sky:#4db2ff;
+    --green:#2ecc71; --green-d:#1da851; --green-bg:#0f3524;
+    --red:#ff5a5a; --red-bg:#3d1620;
+    --gold:#ffc531; --orange:#ff8a3d;
+    --r-lg:22px; --r-md:16px; --r-sm:12px;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--bg); color:var(--ink);
+    font-family:"Nunito Sans",system-ui,sans-serif;
+    min-height:100vh;
+  }
+  h1,h2,h3,.display{font-family:"Nunito",system-ui,sans-serif;}
+  button{font-family:inherit; cursor:pointer; border:none; background:none; color:inherit;}
+  button, [role="button"]{min-height:44px;}
+  .wrap{max-width:480px; margin:0 auto; padding:0 16px 48px; position:relative;}
+
+  /* ---------- top stats bar ---------- */
+  .stats{
+    position:sticky; top:0; z-index:30;
+    background:rgba(7,18,36,.92); backdrop-filter:blur(10px);
+    margin:0 -16px; padding:12px 16px 10px;
+    display:flex; align-items:center; gap:8px;
+    border-bottom:1px solid rgba(36,64,110,.5);
+  }
+  .brand{display:flex; align-items:center; gap:8px; margin-right:auto; font-family:"Nunito"; font-weight:900; font-size:15px; letter-spacing:.2px;}
+  .brand .dot{width:30px;height:30px;border-radius:9px;background:var(--blue);display:grid;place-items:center;font-size:13px;color:#fff;flex:none;}
+  .pill{display:flex; align-items:center; gap:5px; background:var(--card); border:1px solid var(--line); border-radius:999px; padding:6px 11px; font-family:"Nunito"; font-weight:800; font-size:14px; min-height:36px;}
+  .pill svg{width:17px;height:17px;flex:none;}
+  .pill.xp{color:var(--gold);} .pill.streak{color:var(--orange);} .pill.hearts{color:var(--red);}
+
+  /* ---------- hero / formula card ---------- */
+  .unit-tag{margin:22px 0 4px; font-size:12px; font-weight:800; letter-spacing:.14em; color:var(--sky); text-transform:uppercase; font-family:"Nunito";}
+  h1.title{font-size:34px; line-height:1.08; margin:0 0 6px; font-weight:900;}
+  .subtitle{color:var(--muted); font-size:15.5px; line-height:1.5; margin:0 0 18px;}
+  .subtitle b{color:var(--ink);}
+
+  .formula-card{background:linear-gradient(180deg,var(--card2),var(--card)); border:1px solid var(--line); border-radius:var(--r-lg); padding:18px 16px 10px; margin-bottom:14px;}
+  .formula-head{display:flex; align-items:center; gap:12px; margin-bottom:6px;}
+  .mascot{width:54px;height:54px;flex:none;}
+  .formula-head h2{font-size:18px;margin:0;line-height:1.25;}
+  .formula-head p{margin:2px 0 0; color:var(--muted); font-size:13px;}
+  .equation{
+    background:var(--card3); border:1.5px dashed #31548c; border-radius:var(--r-md);
+    text-align:center; padding:12px 8px; margin:12px 0 14px;
+    font-family:"Nunito"; font-weight:900; font-size:17px; letter-spacing:.2px;
+  }
+  .equation span{color:var(--sky);} .equation .plus{color:var(--muted2); font-weight:700;}
+  .trow{
+    display:flex; align-items:center; gap:10px; width:100%; text-align:left;
+    padding:10px 8px; border-radius:var(--r-sm); border-bottom:1px solid rgba(36,64,110,.45);
+  }
+  .trow:last-child{border-bottom:none;}
+  .trow:active{background:rgba(47,123,255,.12);}
+  .trow .who{font-family:"Nunito"; font-weight:900; font-size:17px; min-width:86px;}
+  .trow .who em{font-style:normal; color:var(--sky);}
+  .trow .uz{color:var(--muted); font-size:13.5px; line-height:1.35; flex:1;}
+  .trow .uz .ex{display:block; color:var(--ink); font-size:13.5px; font-weight:700;}
+  .spk{width:40px;height:40px;flex:none;border-radius:50%;background:var(--blue);display:grid;place-items:center;}
+  .spk svg{width:18px;height:18px;fill:#fff;}
+  .spk:active{transform:scale(.93);}
+
+  .rule-banner{
+    display:flex; gap:10px; align-items:center;
+    background:#2a2103; border:1px solid #6b5510; color:#ffe9a8;
+    border-radius:var(--r-md); padding:12px 14px; font-size:14.5px; line-height:1.45; margin-bottom:26px;
+  }
+  .rule-banner svg{width:22px;height:22px;flex:none;}
+  .rule-banner b{color:#fff;}
+
+  /* ---------- path ---------- */
+  .path-head{display:flex; align-items:baseline; justify-content:space-between; margin:0 2px 14px;}
+  .path-head h2{font-size:20px; margin:0; font-weight:900;}
+  .path-head span{color:var(--muted2); font-size:13px; font-weight:700;}
+  .path{position:relative; padding-left:8px;}
+  .path::before{content:""; position:absolute; left:39px; top:26px; bottom:26px; width:4px; border-radius:4px; background:#1b3560;}
+  .level{position:relative; display:flex; gap:14px; margin-bottom:14px; width:100%; text-align:left; align-items:stretch;}
+  .node{
+    width:64px;height:64px;flex:none;border-radius:50%; z-index:1;
+    display:grid; place-items:center; font-family:"Nunito"; font-weight:900; font-size:20px;
+    background:var(--card); border:3px solid var(--line); color:var(--muted);
+  }
+  .node svg{width:26px;height:26px;}
+  .level.open .node{background:var(--blue); border-color:#6aa5ff; color:#fff; box-shadow:0 6px 20px rgba(47,123,255,.45);}
+  .level.done .node{background:var(--green); border-color:#5fe08f; color:#fff; box-shadow:none;}
+  .level.locked{opacity:.55;}
+  .lcard{flex:1; background:var(--card); border:1px solid var(--line); border-radius:var(--r-lg); padding:14px 16px;}
+  .level.open .lcard{border-color:#3a63a5;}
+  .lcard h3{margin:0 0 2px; font-size:17px; font-weight:900;}
+  .lcard .uz{color:var(--muted); font-size:13.5px; margin:0 0 8px; line-height:1.4;}
+  .lmeta{display:flex; align-items:center; gap:8px; flex-wrap:wrap;}
+  .chip{font-size:12px; font-weight:800; font-family:"Nunito"; background:var(--card3); border:1px solid var(--line); color:var(--muted); border-radius:999px; padding:4px 9px;}
+  .chip.gold{color:var(--gold);}
+  .stars{color:var(--gold); font-size:14px; letter-spacing:2px;}
+  .stars .off{color:#33507f;}
+  .lstatus{margin-left:auto; font-family:"Nunito"; font-weight:900; font-size:13px; color:var(--sky);}
+  .level.done .lstatus{color:var(--green);}
+  .level.locked .lstatus{color:var(--muted2);}
+
+  .final-card{
+    margin-top:22px; background:var(--card3); border:1.5px dashed #31548c; border-radius:var(--r-lg);
+    padding:18px; text-align:center;
+  }
+  .final-card .badge-ic{width:58px;height:58px;margin:0 auto 8px;border-radius:50%;background:#2a2103;border:2px solid #6b5510;display:grid;place-items:center;}
+  .final-card .badge-ic svg{width:28px;height:28px;}
+  .final-card h3{margin:0 0 4px; font-size:17px;}
+  .final-card p{margin:0; color:var(--muted); font-size:13.5px; line-height:1.5;}
+  .foot-note{margin:22px 4px 0; color:var(--muted2); font-size:12.5px; text-align:center; line-height:1.5;}
+
+  /* ---------- lesson player ---------- */
+  #view-lesson, #view-complete{display:none;}
+  .l-top{display:flex; align-items:center; gap:12px; padding:16px 0 6px;}
+  .x-btn{width:44px;height:44px;border-radius:50%;background:var(--card);border:1px solid var(--line);display:grid;place-items:center;font-size:18px;color:var(--muted);flex:none;}
+  .progress{flex:1; height:14px; background:#16294d; border-radius:999px; overflow:hidden;}
+  .progress i{display:block; height:100%; width:0%; background:var(--green); border-radius:999px; transition:width .4s ease;}
+  .l-hearts{display:flex;align-items:center;gap:4px;font-family:"Nunito";font-weight:900;color:var(--red);font-size:16px;}
+  .l-hearts svg{width:20px;height:20px;}
+  .step-tag{color:var(--sky); font-family:"Nunito"; font-weight:800; font-size:12.5px; letter-spacing:.1em; text-transform:uppercase; margin:16px 2px 8px;}
+  .q-card{background:var(--card); border:1px solid var(--line); border-radius:var(--r-lg); padding:22px 18px; margin-bottom:16px;}
+  .q-sentence{font-family:"Nunito"; font-weight:900; font-size:26px; line-height:1.35; text-align:center; margin:4px 0 6px;}
+  .q-sentence .blank{color:var(--sky); border-bottom:3px solid var(--sky); padding:0 10px;}
+  .q-uz{text-align:center; color:var(--muted); font-size:15px; margin:0 0 4px; line-height:1.5;}
+  .q-pron{text-align:center; color:var(--muted2); font-size:13.5px; font-style:italic; margin:0;}
+  .listen-row{display:flex; justify-content:center; margin:14px 0 4px;}
+  .listen-btn{display:flex; align-items:center; gap:9px; background:var(--blue); color:#fff; font-family:"Nunito"; font-weight:900; font-size:16px; border-radius:999px; padding:12px 22px; min-height:52px;}
+  .listen-btn svg{width:20px;height:20px;fill:#fff;}
+  .listen-btn:active{transform:scale(.96); background:var(--blue-d);}
+  .mic-btn{background:var(--card3); border:2px solid var(--line); color:var(--ink);}
+  .mic-btn.rec{border-color:var(--red); color:var(--red);}
+  .heard{text-align:center; font-size:14px; color:var(--muted); min-height:20px; margin:10px 0 0;}
+  .heard b{color:var(--ink);}
+
+  .options{display:grid; gap:10px;}
+  .opt{
+    width:100%; text-align:left; background:var(--card); border:2px solid var(--line);
+    border-radius:var(--r-md); padding:15px 16px; font-family:"Nunito"; font-weight:800; font-size:18px;
+    display:flex; align-items:center; gap:12px; min-height:58px; color:var(--ink);
+  }
+  .opt .key{width:30px;height:30px;flex:none;border-radius:9px;background:var(--card3);border:1px solid var(--line);display:grid;place-items:center;font-size:13px;color:var(--muted);}
+  .opt small{display:block; font-family:"Nunito Sans"; font-weight:600; font-size:13px; color:var(--muted); margin-top:1px;}
+  .opt.sel{border-color:var(--blue); background:rgba(47,123,255,.14);}
+  .opt.right{border-color:var(--green); background:var(--green-bg);}
+  .opt.right .key{background:var(--green); color:#fff; border-color:var(--green);}
+  .opt.wrong{border-color:var(--red); background:var(--red-bg);}
+  .opt.wrong .key{background:var(--red); color:#fff; border-color:var(--red);}
+  .opt:disabled{opacity:1;}
+
+  .check-bar{margin-top:18px;}
+  .btn-primary{
+    width:100%; background:var(--blue); color:#fff; font-family:"Nunito"; font-weight:900; font-size:18px;
+    border-radius:var(--r-md); padding:16px; min-height:58px; box-shadow:0 4px 0 var(--blue-d);
+  }
+  .btn-primary:active{transform:translateY(2px); box-shadow:0 2px 0 var(--blue-d);}
+  .btn-primary:disabled{background:#223c68; box-shadow:0 4px 0 #16294d; color:#5f7cab;}
+  .btn-ghost{width:100%; background:transparent; color:var(--muted); font-family:"Nunito"; font-weight:800; font-size:15px; padding:12px; min-height:48px;}
+
+  .feedback{display:none; border-radius:var(--r-lg); padding:16px 18px; margin-top:16px;}
+  .feedback.show{display:block;}
+  .feedback.good{background:var(--green-bg); border:1.5px solid var(--green);}
+  .feedback.bad{background:var(--red-bg); border:1.5px solid var(--red);}
+  .feedback h3{margin:0 0 4px; font-size:18px; display:flex; align-items:center; gap:8px;}
+  .feedback.good h3{color:#5fe08f;} .feedback.bad h3{color:#ff8f8f;}
+  .feedback p{margin:0 0 12px; font-size:14.5px; line-height:1.55; color:var(--ink);}
+  .feedback p .uz{color:var(--muted);}
+  .feedback .btn-primary.good-btn{background:var(--green); box-shadow:0 4px 0 var(--green-d);}
+  .feedback .btn-primary.bad-btn{background:var(--red); box-shadow:0 4px 0 #c23333;}
+
+  /* ---------- complete ---------- */
+  .complete-hero{text-align:center; padding:38px 10px 8px;}
+  .complete-hero .mascot-big{width:110px;height:110px;margin:0 auto 10px;}
+  .complete-hero h2{font-size:28px; margin:0 0 6px; font-weight:900;}
+  .complete-hero p{color:var(--muted); margin:0; font-size:15px; line-height:1.55;}
+  .big-stars{font-size:40px; color:var(--gold); letter-spacing:8px; margin:14px 0 4px;}
+  .big-stars .off{color:#2a4470;}
+  .reward-row{display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:18px 0;}
+  .reward{background:var(--card); border:1px solid var(--line); border-radius:var(--r-md); padding:16px; text-align:center;}
+  .reward .num{font-family:"Nunito"; font-weight:900; font-size:24px;}
+  .reward .lab{color:var(--muted); font-size:12.5px; font-weight:700; letter-spacing:.06em; text-transform:uppercase; margin-top:2px;}
+  .reward.xp .num{color:var(--gold);} .reward.acc .num{color:var(--green);}
+  .say-card{background:var(--card); border:1px solid var(--line); border-radius:var(--r-lg); padding:18px; margin-bottom:16px;}
+  .say-card h3{margin:0 0 10px; font-size:15px; color:var(--sky); font-family:"Nunito"; letter-spacing:.05em; text-transform:uppercase;}
+  .say-card p{font-family:"Nunito"; font-weight:800; font-size:18px; line-height:1.6; margin:0 0 12px;}
+  .stack{display:grid; gap:10px;}
+
+  /* ---------- learner profiles ---------- */
+  .learner-bar{display:flex; align-items:center; gap:10px; margin-top:14px; background:var(--card); border:1px solid var(--line); border-radius:999px; padding:6px 6px 6px 8px;}
+  .learner-chip{display:flex; align-items:center; gap:9px; min-height:44px; padding:2px 8px 2px 2px; border-radius:999px; text-align:left; flex:1; min-width:0;}
+  .learner-chip:active{background:rgba(47,123,255,.12);}
+  .avatar{width:38px;height:38px;flex:none;border-radius:50%;display:grid;place-items:center;font-family:"Nunito";font-weight:900;font-size:17px;color:#fff;border:2px solid rgba(255,255,255,.25);}
+  .learner-chip .lname{font-family:"Nunito";font-weight:900;font-size:15.5px;line-height:1.1; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+  .learner-chip .lsub{font-size:12px;color:var(--muted);font-weight:700; line-height:1.2;}
+  .btn-small{flex:none;background:var(--card3);border:1px solid var(--line);color:var(--ink);font-family:"Nunito";font-weight:800;font-size:13px;border-radius:999px;padding:9px 13px;min-height:40px;}
+  .btn-small.blue{background:var(--blue);border-color:var(--blue);color:#fff;}
+  #view-setup,#view-profiles{display:none;}
+  .setup-wrap{padding-top:28px; text-align:center;}
+  .setup-wrap .mascot-big{width:96px;height:96px;margin:0 auto 6px;}
+  .setup-wrap h2{font-size:28px;line-height:1.15;margin:8px 0 6px;font-weight:900;}
+  .setup-wrap .lead{color:var(--muted);font-size:15.5px;line-height:1.55;margin:0 auto 20px;max-width:340px;}
+  .setup-wrap .lead b{color:var(--ink);}
+  .field{text-align:left; margin:0 0 14px;}
+  .field label{display:block;font-family:"Nunito";font-weight:800;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--sky);margin:0 0 8px 4px;}
+  .name-input{width:100%;background:var(--card);border:2px solid var(--line);border-radius:var(--r-md);color:var(--ink);font-family:"Nunito";font-weight:800;font-size:20px;padding:16px 16px;outline:none;}
+  .name-input::placeholder{color:var(--muted2);font-weight:700;}
+  .name-input:focus{border-color:var(--blue);background:rgba(47,123,255,.08);}
+  .color-grid{display:flex;gap:10px;flex-wrap:wrap;padding:2px 2px 4px;}
+  .color-dot{width:48px;height:48px;border-radius:50%;border:3px solid transparent;display:grid;place-items:center;font-family:"Nunito";font-weight:900;font-size:18px;color:#fff;}
+  .color-dot.sel{border-color:#fff;box-shadow:0 0 0 3px var(--blue);}
+  .form-error{display:none;background:var(--red-bg);border:1px solid var(--red);color:#ffb3b3;border-radius:var(--r-sm);padding:11px 13px;font-size:14px;line-height:1.45;text-align:left;margin:0 0 14px;}
+  .form-error.show{display:block;}
+  .setup-note{margin-top:14px;background:var(--card3);border:1px dashed #31548c;border-radius:var(--r-md);padding:13px 14px;font-size:13.5px;line-height:1.55;color:var(--muted);text-align:left;}
+  .setup-note b{color:var(--ink);}
+  .profiles-head{display:flex;align-items:center;gap:12px;padding:16px 0 4px;}
+  .profiles-head h2{font-size:24px;margin:0;font-weight:900;line-height:1.15;}
+  .profiles-head p{margin:3px 0 0;color:var(--muted);font-size:14px;line-height:1.45;}
+  .learner-card{display:flex;gap:13px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:var(--r-lg);padding:15px 15px;margin-bottom:11px;text-align:left;width:100%;}
+  .learner-card.active{border-color:#3a63a5;background:linear-gradient(180deg,var(--card2),var(--card));}
+  .learner-card .avatar{width:52px;height:52px;font-size:21px;}
+  .learner-card .info{flex:1;min-width:0;}
+  .learner-card .info h3{margin:0;font-size:17px;font-weight:900;display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+  .badge-current{font-size:11px;letter-spacing:.06em;text-transform:uppercase;background:var(--blue);color:#fff;border-radius:999px;padding:3px 8px;font-family:"Nunito";}
+  .learner-card .meta{color:var(--muted);font-size:13.5px;line-height:1.45;margin-top:3px;}
+  .learner-card .meta b{color:var(--ink);}
+  .mini-progress{height:8px;background:#16294d;border-radius:999px;overflow:hidden;margin-top:8px;}
+  .mini-progress i{display:block;height:100%;background:var(--green);border-radius:999px;}
+  .empty-learners{background:var(--card3);border:1.5px dashed #31548c;border-radius:var(--r-lg);padding:20px;text-align:center;color:var(--muted);line-height:1.55;font-size:14.5px;}
+
+  /* ---------- welcome back ---------- */
+  .welcome-banner{display:none; align-items:center; gap:12px; background:linear-gradient(180deg,var(--card2),var(--card)); border:1px solid #3a63a5; border-radius:var(--r-lg); padding:14px 16px; margin-top:14px;}
+  .welcome-banner.show{display:flex;}
+  .welcome-banner .wb-text{flex:1; min-width:0;}
+  .welcome-banner h3{margin:0 0 2px; font-size:17px; font-weight:900;}
+  .welcome-banner p{margin:0; color:var(--muted); font-size:13.5px; line-height:1.4;}
+  .welcome-banner .btn-small{white-space:nowrap;}
+
+  @media (prefers-reduced-motion: no-preference){
+    .pop{animation:pop .35s ease;}
+    @keyframes pop{0%{transform:scale(.92);opacity:.4;}100%{transform:scale(1);opacity:1;}}
+    .bounce{animation:bob 2.4s ease-in-out infinite;}
+    @keyframes bob{0%,100%{transform:translateY(0);}50%{transform:translateY(-6px);}}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- ================= HOME ================= -->
+  <div id="view-home">
+    <div class="stats">
+      <div class="brand"><span class="dot">BE</span> To Be</div>
+      <div class="pill streak" title="Streak">
+        <svg viewBox="0 0 24 24" fill="#ff8a3d"><path d="M12 2c1 3-2 4.5-2 7a2 2 0 0 0 4 .5C15.5 8 17 9.5 17 12a5 5 0 1 1-10 0c0-2 1-3.5 2-5 .3 1 .8 1.7 1.5 2C10.3 6.5 11 4 12 2z"/></svg>
+        <span id="stat-streak">0</span>
+      </div>
+      <div class="pill xp" title="XP">
+        <svg viewBox="0 0 24 24" fill="#ffc531"><path d="M12 2l2.6 6.2L21 9l-4.8 4.2L17.6 20 12 16.6 6.4 20l1.4-6.8L3 9l6.4-.8z"/></svg>
+        <span id="stat-xp">0</span>
+      </div>
+      <div class="pill hearts" title="Hearts">
+        <svg viewBox="0 0 24 24" fill="#ff5a5a"><path d="M12 21s-7.5-4.7-10-9.3C.4 8.6 2.3 5 5.7 5c2 0 3.4 1.1 4.3 2.4h4C15 6.1 16.4 5 18.4 5c3.4 0 5.3 3.6 3.6 6.7C19.5 16.3 12 21 12 21z" transform="scale(0.92) translate(1,0)"/></svg>
+        <span id="stat-hearts">5</span>
+      </div>
+    </div>
+
+    <div class="learner-bar" id="learner-bar">
+      <button class="learner-chip" id="learner-chip" aria-label="Change learner">
+        <span class="avatar" id="learner-avatar" style="background:#2f7bff;">?</span>
+        <span><span class="lname" id="learner-name">Learner</span><br><span class="lsub" id="learner-sub">Tap to switch learner</span></span>
+      </button>
+      <button class="btn-small" id="btn-all-learners">All learners</button>
+    </div>
+
+    <div class="welcome-banner" id="welcome-banner">
+      <div class="wb-text">
+        <h3 id="wb-title">Welcome back!</h3>
+        <p id="wb-sub">Pick up right where you left off.</p>
+      </div>
+      <button class="btn-small blue" id="wb-continue">Continue →</button>
+    </div>
+
+    <p class="unit-tag">Special Lesson · Maxsus dars</p>
+    <h1 class="title">The TO BE Formula</h1>
+    <p class="subtitle">The most important formula in English. In Uzbek one word does everything — <b>“Men o‘qituvchiman.”</b> In English you always need the middle word: <b>am / is / are</b>. Never skip it!</p>
+
+    <div class="formula-card">
+      <div class="formula-head">
+        <svg class="mascot bounce" viewBox="0 0 100 100" aria-hidden="true">
+          <ellipse cx="22" cy="42" rx="9" ry="15" fill="#2f7bff" transform="rotate(-18 22 42)"/>
+          <ellipse cx="78" cy="42" rx="9" ry="15" fill="#2f7bff" transform="rotate(18 78 42)"/>
+          <path d="M50 8c17 0 28 13 28 34 0 24-10 50-28 50S22 66 22 42C22 21 33 8 50 8z" fill="#4db2ff"/>
+          <ellipse cx="50" cy="34" rx="19" ry="13" fill="#fff"/>
+          <path d="M41 33q3-4 6 0M53 33q3-4 6 0" stroke="#122647" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+        </svg>
+        <div>
+          <h2>Memorize it like a song</h2>
+          <p>Tap any row to hear it — then repeat out loud 5 times.</p>
+        </div>
+      </div>
+      <div class="equation">Person <span class="plus">+</span> <span>am / is / are</span> <span class="plus">+</span> word</div>
+      <div id="formula-table"></div>
+    </div>
+
+    <div class="rule-banner">
+      <svg viewBox="0 0 24 24" fill="#ffc531"><path d="M12 2l2.6 6.2L21 9l-4.8 4.2L17.6 20 12 16.6 6.4 20l1.4-6.8L3 9l6.4-.8z"/></svg>
+      <div><b>The whole secret:</b> I → <b>am</b> &nbsp;·&nbsp; He / She / It → <b>is</b> &nbsp;·&nbsp; You / We / They → <b>are</b></div>
+    </div>
+
+    <div class="path-head"><h2>Practice Path</h2><span id="path-progress">0 / 5 levels</span></div>
+    <div class="path" id="path"></div>
+
+    <div class="final-card">
+      <div class="badge-ic"><svg viewBox="0 0 24 24" fill="#ffc531"><path d="M12 2l2.6 6.2L21 9l-4.8 4.2L17.6 20 12 16.6 6.4 20l1.4-6.8L3 9l6.4-.8z"/></svg></div>
+      <h3>Finish all 5 levels → TO BE Master</h3>
+      <p>Complete the Boss Challenge to earn the badge and say the full champion sentence out loud: <i>“I am from Uzbekistan. He is my father. She is my mother. They are my family.”</i></p>
+    </div>
+
+    <p class="foot-note">Speak out loud in every exercise — never just read silently.<br>Har bir mashqda ovoz chiqarib gapiring.</p>
+  </div>
+
+  <!-- ================= LESSON ================= -->
+  <div id="view-lesson">
+    <div class="l-top">
+      <button class="x-btn" id="btn-quit" aria-label="Close lesson">✕</button>
+      <div class="progress"><i id="l-progress"></i></div>
+      <div class="l-hearts">
+        <svg viewBox="0 0 24 24" fill="#ff5a5a"><path d="M12 21s-7.5-4.7-10-9.3C.4 8.6 2.3 5 5.7 5c2 0 3.4 1.1 4.3 2.4h4C15 6.1 16.4 5 18.4 5c3.4 0 5.3 3.6 3.6 6.7C19.5 16.3 12 21 12 21z" transform="scale(0.92) translate(1,0)"/></svg>
+        <span id="l-hearts-num">5</span>
+      </div>
+    </div>
+    <p class="step-tag" id="l-steptag"></p>
+    <div id="l-body"></div>
+    <div class="feedback" id="l-feedback">
+      <h3 id="fb-title"></h3>
+      <p id="fb-text"></p>
+      <button class="btn-primary" id="fb-continue">Continue</button>
+    </div>
+    <div class="check-bar" id="l-checkbar">
+      <button class="btn-primary" id="btn-check" disabled>Check</button>
+    </div>
+  </div>
+
+  <!-- ================= COMPLETE ================= -->
+  <div id="view-complete">
+    <div class="complete-hero">
+      <svg class="mascot-big pop" viewBox="0 0 100 100" aria-hidden="true">
+        <ellipse cx="22" cy="42" rx="9" ry="15" fill="#2f7bff" transform="rotate(-18 22 42)"/>
+        <ellipse cx="78" cy="42" rx="9" ry="15" fill="#2f7bff" transform="rotate(18 78 42)"/>
+        <path d="M50 8c17 0 28 13 28 34 0 24-10 50-28 50S22 66 22 42C22 21 33 8 50 8z" fill="#4db2ff"/>
+        <ellipse cx="50" cy="34" rx="19" ry="13" fill="#fff"/>
+        <path d="M41 33q3-4 6 0M53 33q3-4 6 0" stroke="#122647" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+      </svg>
+      <h2 id="c-title">Level Complete!</h2>
+      <div class="big-stars" id="c-stars">★★★</div>
+      <p id="c-sub"></p>
+    </div>
+    <div class="reward-row">
+      <div class="reward xp"><div class="num" id="c-xp">+0</div><div class="lab">XP earned</div></div>
+      <div class="reward acc"><div class="num" id="c-acc">0%</div><div class="lab">Accuracy</div></div>
+    </div>
+    <div class="say-card" id="c-saycard">
+      <h3>Say it out loud — final practice</h3>
+      <p id="c-say"></p>
+      <button class="listen-btn" id="c-listen" style="width:100%; justify-content:center;">
+        <svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/></svg>
+        Listen, then repeat 3 times
+      </button>
+    </div>
+    <div class="stack">
+      <button class="btn-primary" id="c-next">Next Level</button>
+      <button class="btn-ghost" id="c-home">Back to path</button>
+    </div>
+  </div>
+
+  <!-- ================= NAME SETUP (START) ================= -->
+  <div id="view-setup">
+    <div class="setup-wrap">
+      <svg class="mascot-big bounce" viewBox="0 0 100 100" aria-hidden="true">
+        <ellipse cx="22" cy="42" rx="9" ry="15" fill="#2f7bff" transform="rotate(-18 22 42)"/>
+        <ellipse cx="78" cy="42" rx="9" ry="15" fill="#2f7bff" transform="rotate(18 78 42)"/>
+        <path d="M50 8c17 0 28 13 28 34 0 24-10 50-28 50S22 66 22 42C22 21 33 8 50 8z" fill="#4db2ff"/>
+        <ellipse cx="50" cy="34" rx="19" ry="13" fill="#fff"/>
+        <path d="M41 33q3-4 6 0M53 33q3-4 6 0" stroke="#122647" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+      </svg>
+      <h2 id="setup-title">Who is learning?</h2>
+      <p class="lead" id="setup-sub">Write <b>your name</b> first. Your XP, levels and stars will be saved under your name only — separate from everyone else.<br><span style="color:var(--muted2);">Avval ismingizni yozing. Sizning ballaringiz faqat sizning ismingizda saqlanadi.</span></p>
+
+      <div class="field">
+        <label for="setup-name">Your name · Ismingiz</label>
+        <input class="name-input" id="setup-name" type="text" autocomplete="name" autocapitalize="words" placeholder="e.g. Dad, Mum, Akmal…" maxlength="24" />
+      </div>
+
+      <div class="field">
+        <label>Pick your colour · Rang tanlang</label>
+        <div class="color-grid" id="setup-colors"></div>
+      </div>
+
+      <div class="form-error" id="setup-error"></div>
+
+      <button class="btn-primary" id="setup-start">Start learning →</button>
+      <button class="btn-ghost" id="setup-back" style="display:none;">← Back to all learners</button>
+
+      <div class="setup-note"><b>For Diana:</b> every name gets its own progress. Open <b>All learners</b> any time to see each person separately — who finished which level, how much XP and how many stars.</div>
+    </div>
+  </div>
+
+  <!-- ================= ALL LEARNERS ================= -->
+  <div id="view-profiles">
+    <div class="profiles-head">
+      <button class="x-btn" id="btn-profiles-back" aria-label="Back">←</button>
+      <div>
+        <h2>All Learners</h2>
+        <p>Each person has separate progress.<br>Har bir o‘quvchining natijasi alohida.</p>
+      </div>
+    </div>
+    <div id="profiles-list" style="margin-top:16px;"></div>
+    <button class="btn-primary" id="btn-add-learner" style="margin-top:6px;">+ Add a new learner</button>
+    <p class="foot-note">Tap a name to learn as that person. Progress never mixes — XP, levels, stars and streak stay under that name only.</p>
+  </div>
+
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  /* ---------------- speech ---------------- */
+  function speak(text){
+    try{
+      var u = new SpeechSynthesisUtterance(text);
+      u.lang = "en-US"; u.rate = 0.88;
+      speechSynthesis.cancel();
+      speechSynthesis.speak(u);
+    }catch(e){}
+  }
+
+  /* ---------------- formula table ---------------- */
+  var FORMULA = [
+    {who:'I <em>am</em>',        uz:'Men …man',            ex:'I am fine.',              full:'I am fine'},
+    {who:'You <em>are</em>',     uz:'Siz / Sen …siz / …san', ex:'You are my brother.',   full:'You are my brother'},
+    {who:'He <em>is</em>',       uz:'U … (erkak)',         ex:'He is my father.',        full:'He is my father'},
+    {who:'She <em>is</em>',      uz:'U … (ayol)',          ex:'She is my mother.',       full:'She is my mother'},
+    {who:'It <em>is</em>',       uz:'Bu …',                ex:'It is good.',             full:'It is good'},
+    {who:'We <em>are</em>',      uz:'Biz …miz',            ex:'We are from Uzbekistan.', full:'We are from Uzbekistan'},
+    {who:'They <em>are</em>',    uz:'Ular …',              ex:'They are my family.',     full:'They are my family'}
+  ];
+  var tableEl = document.getElementById('formula-table');
+  FORMULA.forEach(function(r){
+    var b = document.createElement('button');
+    b.className = 'trow';
+    b.innerHTML = '<span class="who">'+r.who+'</span><span class="uz">'+r.uz+'<span class="ex">'+r.ex+'</span></span>'+
+      '<span class="spk"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16 8.5a5 5 0 0 1 0 7" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/></svg></span>';
+    b.addEventListener('click', function(){ speak(r.full); });
+    tableEl.appendChild(b);
+  });
+
+  /* ---------------- lesson data ---------------- */
+  // type: choice | speak
+  var LEVELS = [
+    {
+      name:"The Formula", uz:"Formula — am / is / are ni tanlang", xp:70,
+      say:"I am fine. He is my father. She is my mother.",
+      steps:[
+        {type:"speak", tag:"Listen & repeat", sentence:"I am fine.", uz:"Men yaxshiman.", pron:"[ ay am fayn ]"},
+        {type:"choice", tag:"Fill in the blank", sentence:'I ___ fine.', uz:"Men yaxshiman.", options:["am","is","are"], correct:0, why:"<b>I</b> always goes with <b>am</b>. <span class='uz'>I → am, doim.</span>"},
+        {type:"choice", tag:"Fill in the blank", sentence:'He ___ my father.', uz:"U mening otam.", options:["am","is","are"], correct:1, why:"<b>He</b> (erkak) goes with <b>is</b>. <span class='uz'>He / She / It → is.</span>"},
+        {type:"choice", tag:"Fill in the blank", sentence:'She ___ my mother.', uz:"U mening onam.", options:["is","are","am"], correct:0, why:"<b>She</b> (ayol) goes with <b>is</b>."},
+        {type:"choice", tag:"Fill in the blank", sentence:'You ___ my brother.', uz:"Siz mening akamsiz.", options:["am","is","are"], correct:2, why:"<b>You</b> goes with <b>are</b>. <span class='uz'>You / We / They → are.</span>"},
+        {type:"choice", tag:"Fill in the blank", sentence:'They ___ my family.', uz:"Ular mening oilam.", options:["is","are","am"], correct:1, why:"<b>They</b> (ular) goes with <b>are</b>."},
+        {type:"choice", tag:"Fill in the blank", sentence:'We ___ from Uzbekistan.', uz:"Biz O‘zbekistondanmiz.", options:["am","is","are"], correct:2, why:"<b>We</b> (biz) goes with <b>are</b>."},
+        {type:"choice", tag:"Fill in the blank", sentence:'It ___ good.', uz:"Bu yaxshi.", options:["are","am","is"], correct:2, why:"<b>It</b> goes with <b>is</b>."}
+      ]
+    },
+    {
+      name:"Short Forms", uz:"Qisqa shakllar — I'm, He's, She's…", xp:70,
+      say:"I'm from Uzbekistan. He's my father. She's my mother.",
+      steps:[
+        {type:"speak", tag:"Listen & repeat", sentence:"I'm from Uzbekistan.", uz:"Men O‘zbekistondanman.", pron:"[ aym from Uz-be-ki-STAN ]"},
+        {type:"choice", tag:"Short form", sentence:'I am → ?', uz:"“I am” ning qisqa shakli?", options:["I'm","I's","I are"], correct:0, why:"<b>I am → I'm</b> [ aym ]. People speak with short forms."},
+        {type:"choice", tag:"Short form", sentence:'He is → ?', uz:"“He is” ning qisqa shakli?", options:["He's","His","He am"], correct:0, why:"<b>He is → He's</b> [ hiz ]."},
+        {type:"choice", tag:"Short form", sentence:'She is → ?', uz:"“She is” ning qisqa shakli?", options:["She are","She's","Shes"], correct:1, why:"<b>She is → She's</b> [ shiz ]."},
+        {type:"choice", tag:"Short form", sentence:'___ my father.', uz:"U mening otam. (qisqa shakl)", options:["He's","You're","They're"], correct:0, why:"Father = <b>he</b>, so <b>He's</b> my father."},
+        {type:"choice", tag:"Short form", sentence:'___ my family.', uz:"Ular mening oilam. (qisqa shakl)", options:["We're","It's","They're"], correct:2, why:"Family here = <b>they</b>, so <b>They're</b> my family."},
+        {type:"choice", tag:"Short form", sentence:'You are → ?', uz:"“You are” ning qisqa shakli?", options:["You's","You're","Your"], correct:1, why:"<b>You are → You're</b> [ yor ]."},
+        {type:"speak", tag:"Speak it", sentence:"She's my mother.", uz:"U mening onam.", pron:"[ shiz may MA-ther ]"}
+      ]
+    },
+    {
+      name:"Saying NO", uz:"Inkor — isn't / aren't / I'm not", xp:70,
+      say:"He isn't my brother. She isn't here. I'm not from America.",
+      steps:[
+        {type:"speak", tag:"Listen & repeat", sentence:"She is not my mother.", uz:"U mening onam emas.", pron:"[ shi iz not may MA-ther ]"},
+        {type:"choice", tag:"Rule check", sentence:'To say NO, add ___ after am / is / are.', uz:"Inkor qilish uchun am/is/are dan keyin nima qo‘shiladi?", options:["no","not","never"], correct:1, why:"Formula: am / is / are + <b>NOT</b>. <span class='uz'>Masalan: He is NOT my brother.</span>"},
+        {type:"choice", tag:"Fill in the blank", sentence:"He ___ my brother. (NO)", uz:"U mening akam emas.", options:["isn't","aren't","am not"], correct:0, why:"<b>is not → isn't</b> [ IZ-nt ] — for he / she / it."},
+        {type:"choice", tag:"Fill in the blank", sentence:"They ___ my family. (NO)", uz:"Ular mening oilam emas.", options:["isn't","aren't","not is"], correct:1, why:"<b>are not → aren't</b> [ arnt ] — for you / we / they."},
+        {type:"choice", tag:"Fill in the blank", sentence:"I ___ from America. (NO)", uz:"Men Amerikadan emasman.", options:["isn't","aren't","am not"], correct:2, why:"With <b>I</b>, there is no short form — say <b>I'm not</b> or <b>I am not</b>. Never “amn't”!"},
+        {type:"choice", tag:"Pick the correct sentence", sentence:'“U mening onam emas.”', uz:"To‘g‘ri inglizcha gapni tanlang.", options:["She is not my mother.","She not is my mother.","She am not my mother."], correct:0, why:"Order is always: She + <b>is</b> + <b>not</b> + my mother."},
+        {type:"speak", tag:"Speak it", sentence:"I'm not from America. I am from Uzbekistan.", uz:"Men Amerikadan emasman. Men O‘zbekistondanman.", pron:"[ aym not from a-MER-i-ka ]"}
+      ]
+    },
+    {
+      name:"Questions", uz:"Savollar — Are you…? Is he…?", xp:80,
+      say:"Are you fine? Yes, I am. Is he your brother? Yes, he is.",
+      steps:[
+        {type:"speak", tag:"Listen & repeat", sentence:"Are you fine?", uz:"Siz yaxshimisiz?", pron:"[ ar yu fayn ]"},
+        {type:"choice", tag:"Rule check", sentence:'To ask a question, move am / is / are to the ___.', uz:"Savol qilish uchun am/is/are gapning qayerga o‘tadi?", options:["end — oxiriga","front — boshiga","middle — o‘rtasiga"], correct:1, why:"Question formula: <b>Are</b> you…? <b>Is</b> he…? <span class='uz'>am/is/are boshiga o‘tadi.</span>"},
+        {type:"choice", tag:"Fill in the blank", sentence:'___ you from Uzbekistan?', uz:"Siz O‘zbekistondanmisiz?", options:["Is","Am","Are"], correct:2, why:"<b>You → are</b>, so the question starts with <b>Are</b>."},
+        {type:"choice", tag:"Fill in the blank", sentence:'___ he your brother?', uz:"U sizning akangizmi?", options:["Are","Is","Am"], correct:1, why:"<b>He → is</b>, so the question starts with <b>Is</b>."},
+        {type:"choice", tag:"Short answer", sentence:'Are you fine? → Yes, ___.', uz:"Qisqa javob bering.", options:["I am","I is","I'm are"], correct:0, why:"Short answers: <b>Yes, I am.</b> / No, I'm not."},
+        {type:"choice", tag:"Short answer", sentence:"Is she your sister? → No, ___.", uz:"Qisqa inkor javob bering.", options:["she aren't","she isn't","she am not"], correct:1, why:"<b>No, she isn't.</b> — she goes with <b>is</b>, so the negative is <b>isn't</b>."},
+        {type:"choice", tag:"Pick the correct question", sentence:'“U sizning otangizmi?”', uz:"To‘g‘ri savolni tanlang.", options:["He is your father?","Your father is he?","Is he your father?"], correct:2, why:"<b>Is</b> comes first: <b>Is he your father?</b>"},
+        {type:"speak", tag:"Speak it", sentence:"Is she your mother? Yes, she is.", uz:"U sizning onangizmi? Ha, u mening onam.", pron:"[ iz shi yor MA-ther ]"}
+      ]
+    },
+    {
+      name:"Boss Challenge", uz:"Final — o‘zbekchadan inglizchaga", xp:100,
+      say:"I am from Uzbekistan. He is my father. She is my mother. They are my family. We are a big family.",
+      steps:[
+        {type:"choice", tag:"Translate", sentence:'“Men yaxshiman.”', uz:"Inglizchasini tanlang.", options:["I is fine.","I am fine.","I are fine."], correct:1, why:"<b>I am fine.</b> — I → am."},
+        {type:"choice", tag:"Translate", sentence:'“U mening akam.”', uz:"Inglizchasini tanlang. (aka = brother)", options:["He is my brother.","She is my brother.","He are my brother."], correct:0, why:"A man = <b>he</b> → <b>He is my brother.</b>"},
+        {type:"choice", tag:"Translate", sentence:'“Ular mening oilam.”', uz:"Inglizchasini tanlang.", options:["They is my family.","They are my family.","We is my family."], correct:1, why:"<b>They are my family.</b> — they → are."},
+        {type:"choice", tag:"Translate", sentence:'“U mening onam emas.”', uz:"Inglizchasini tanlang.", options:["She isn't my mother.","She aren't my mother.","She not my mother."], correct:0, why:"<b>She isn't my mother.</b> — she → is → isn't."},
+        {type:"choice", tag:"Translate", sentence:'“Biz O‘zbekistondanmiz.”', uz:"Inglizchasini tanlang.", options:["We is from Uzbekistan.","We are from Uzbekistan.","We am from Uzbekistan."], correct:1, why:"<b>We are from Uzbekistan.</b> — we → are."},
+        {type:"choice", tag:"Translate", sentence:'“Siz yaxshimisiz?”', uz:"Inglizchasini tanlang.", options:["You are fine?","Is you fine?","Are you fine?"], correct:2, why:"Questions start with the verb: <b>Are you fine?</b>"},
+        {type:"choice", tag:"Translate", sentence:'“Bu yaxshi.”', uz:"Inglizchasini tanlang.", options:["It is good.","It are good.","This am good."], correct:0, why:"<b>It is good.</b> — it → is."},
+        {type:"speak", tag:"Champion sentence — speak it all", sentence:"I am from Uzbekistan. He is my father. She is my mother. They are my family.", uz:"Chempion gapi — hammasini ovoz chiqarib ayting!", pron:""}
+      ]
+    }
+  ];
+
+  /* ---------------- learner profiles (this session only, kept separate per name) ---------------- */
+  var PROFILE_COLORS = [
+    {name:'Blue', hex:'#2f7bff'},
+    {name:'Green', hex:'#1da851'},
+    {name:'Gold', hex:'#d99a00'},
+    {name:'Orange', hex:'#e86a1a'},
+    {name:'Pink', hex:'#d94f7a'},
+    {name:'Teal', hex:'#0e9a8b'},
+    {name:'Purple', hex:'#7c5cff'}
+  ];
+  var profiles = []; // each: {id, name, color, xp, streak, hearts, done, stars}
+  var activeProfileId = null;
+  var state = { xp:0, streak:0, hearts:5, done:{}, stars:{} }; // points to active profile once one exists
+  var cur = null; // {levelIdx, stepIdx, selected, xpEarned, correctCount, firstTry, locked}
+  var setupMode = 'first'; // 'first' | 'add'
+  var setupSelectedColor = PROFILE_COLORS[0].hex;
+
+  /* ---------------- persistence: the whole app state lives in localStorage ---------------- */
+  var STORAGE_KEY = 'tobe-formula-app-v1';
+  function saveState(){
+    try{
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({ profiles: profiles, activeProfileId: activeProfileId }));
+    }catch(e){ /* storage full/blocked — the app keeps working for this session */ }
+  }
+  function loadState(){
+    try{
+      var raw = localStorage.getItem(STORAGE_KEY);
+      if(!raw) return false;
+      var data = JSON.parse(raw);
+      if(!data || !Array.isArray(data.profiles) || !data.profiles.length) return false;
+      profiles = data.profiles.map(function(p, idx){
+        return {
+          id: p.id || ('p-' + Date.now() + '-' + idx),
+          name: p.name || 'Learner',
+          color: p.color || PROFILE_COLORS[0].hex,
+          xp: p.xp || 0,
+          streak: p.streak || 0,
+          hearts: (typeof p.hearts === 'number' ? p.hearts : 5),
+          done: p.done || {},
+          stars: p.stars || {}
+        };
+      });
+      activeProfileId = data.activeProfileId || profiles[0].id;
+      var found = false;
+      profiles.forEach(function(p){ if(p.id === activeProfileId) found = true; });
+      if(!found) activeProfileId = profiles[0].id;
+      return true;
+    }catch(e){ return false; }
+  }
+
+  function getActiveProfile(){
+    for(var i=0;i<profiles.length;i++){ if(profiles[i].id===activeProfileId) return profiles[i]; }
+    return null;
+  }
+  function totalStars(p){
+    var t=0; for(var k in p.stars){ t+=p.stars[k]||0; } return t;
+  }
+  function doneCountOf(p){ return Object.keys(p.done||{}).length; }
+  function setActiveProfile(id){
+    activeProfileId = id;
+    var p = getActiveProfile();
+    if(p) state = p;
+    saveState();
+    renderPath();
+    updateLearnerBar();
+    if(typeof wbEl !== 'undefined' && wbEl && wbEl.className.indexOf('show') !== -1) refreshWelcomeBack();
+  }
+  function updateLearnerBar(){
+    var p = getActiveProfile();
+    var av = document.getElementById('learner-avatar');
+    var nm = document.getElementById('learner-name');
+    var sub = document.getElementById('learner-sub');
+    if(!p){
+      if(av){ av.textContent='?'; av.style.background='#2f7bff'; }
+      if(nm) nm.textContent = 'Add your name to start';
+      if(sub) sub.textContent = 'Tap to add your name';
+      return;
+    }
+    if(av){ av.textContent = (p.name||'?').trim().charAt(0).toUpperCase() || '?'; av.style.background = p.color || '#2f7bff'; }
+    if(nm) nm.textContent = p.name;
+    if(sub) sub.textContent = doneCountOf(p) + ' / ' + LEVELS.length + ' levels · ' + p.xp + ' XP · ' + totalStars(p) + ' ★ — tap to switch';
+  }
+
+  var homeEl = document.getElementById('view-home');
+  var lessonEl = document.getElementById('view-lesson');
+  var completeEl = document.getElementById('view-complete');
+  var setupEl = document.getElementById('view-setup');
+  var profilesEl = document.getElementById('view-profiles');
+
+  function show(view){
+    // Starting always requires a name: no profile -> force setup
+    if((view==='home' || view==='lesson' || view==='complete') && !getActiveProfile()){
+      view = 'setup';
+    }
+    homeEl.style.display = view==='home' ? 'block':'none';
+    lessonEl.style.display = view==='lesson' ? 'block':'none';
+    completeEl.style.display = view==='complete' ? 'block':'none';
+    setupEl.style.display = view==='setup' ? 'block':'none';
+    profilesEl.style.display = view==='profiles' ? 'block':'none';
+    window.scrollTo(0,0);
+  }
+
+  /* ---------------- name setup ---------------- */
+  var setupNameEl = document.getElementById('setup-name');
+  var setupErrorEl = document.getElementById('setup-error');
+  var setupColorsEl = document.getElementById('setup-colors');
+  var setupTitleEl = document.getElementById('setup-title');
+  var setupSubEl = document.getElementById('setup-sub');
+  var setupBackBtn = document.getElementById('setup-back');
+  var setupStartBtn = document.getElementById('setup-start');
+
+  function renderSetupColors(){
+    setupColorsEl.innerHTML = '';
+    PROFILE_COLORS.forEach(function(c){
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'color-dot' + (c.hex===setupSelectedColor ? ' sel' : '');
+      b.style.background = c.hex;
+      b.setAttribute('aria-label', c.name);
+      b.textContent = '';
+      b.addEventListener('click', function(){
+        setupSelectedColor = c.hex;
+        renderSetupColors();
+        // show initial preview in first dot label via title only; keep dots clean
+      });
+      setupColorsEl.appendChild(b);
+    });
+  }
+  function showSetup(mode){
+    setupMode = mode;
+    setupNameEl.value = '';
+    setupErrorEl.className = 'form-error';
+    setupErrorEl.textContent = '';
+    setupSelectedColor = PROFILE_COLORS[profiles.length % PROFILE_COLORS.length].hex;
+    if(mode==='first'){
+      setupTitleEl.textContent = 'Who is learning?';
+      setupStartBtn.textContent = 'Start learning →';
+      setupBackBtn.style.display = 'none';
+    } else {
+      setupTitleEl.textContent = 'Add a new learner';
+      setupStartBtn.textContent = 'Add & start learning →';
+      setupBackBtn.style.display = 'block';
+    }
+    renderSetupColors();
+    show('setup');
+    setTimeout(function(){ try{ setupNameEl.focus(); }catch(e){} }, 60);
+  }
+  function showSetupError(msg){
+    setupErrorEl.textContent = msg;
+    setupErrorEl.className = 'form-error show';
+  }
+  setupStartBtn.addEventListener('click', function(){
+    var name = (setupNameEl.value||'').trim().replace(/\s+/g,' ');
+    if(!name){
+      showSetupError('Please write your name first — then your progress will be saved under your name. Iltimos, avval ismingizni yozing.');
+      setupNameEl.focus();
+      return;
+    }
+    if(name.length < 2){
+      showSetupError('Name is too short — write at least 2 letters so Diana can recognise it.');
+      return;
+    }
+    var lower = name.toLowerCase();
+    for(var i=0;i<profiles.length;i++){
+      if(profiles[i].name.toLowerCase()===lower){
+        showSetupError('“' + profiles[i].name + '” is already learning — tap All learners and choose that name, or write a different name.');
+        return;
+      }
+    }
+    var p = {
+      id: 'p-' + Date.now() + '-' + Math.random().toString(36).slice(2,7),
+      name: name,
+      color: setupSelectedColor,
+      xp:0, streak:0, hearts:5, done:{}, stars:{}
+    };
+    profiles.push(p);
+    saveState();
+    setActiveProfile(p.id);
+    show('home');
+  });
+  setupNameEl.addEventListener('keydown', function(e){
+    if(e.key==='Enter'){ e.preventDefault(); setupStartBtn.click(); }
+  });
+  setupNameEl.addEventListener('input', function(){
+    setupErrorEl.className = 'form-error';
+  });
+  setupBackBtn.addEventListener('click', function(){
+    renderProfiles();
+    show('profiles');
+  });
+
+  /* ---------------- all learners ---------------- */
+  function renderProfiles(){
+    var list = document.getElementById('profiles-list');
+    list.innerHTML = '';
+    if(!profiles.length){
+      var empty = document.createElement('div');
+      empty.className = 'empty-learners';
+      empty.innerHTML = 'No learners yet.<br>Add a name below to start — each person gets separate progress.';
+      list.appendChild(empty);
+      return;
+    }
+    // Show most XP first so Diana can compare at a glance, active still marked
+    var sorted = profiles.slice().sort(function(a,b){ return (b.xp||0)-(a.xp||0); });
+    sorted.forEach(function(p){
+      var isActive = p.id===activeProfileId;
+      var dc = doneCountOf(p);
+      var ts = totalStars(p);
+      var pct = Math.round(dc / LEVELS.length * 100);
+      var card = document.createElement('div');
+      card.className = 'learner-card' + (isActive ? ' active' : '');
+      card.innerHTML =
+        '<span class="avatar" style="background:'+p.color+'">'+ escapeHtml((p.name||'?').trim().charAt(0).toUpperCase()) +'</span>'+
+        '<span class="info"><h3>'+ escapeHtml(p.name) + (isActive ? ' <span class="badge-current">Learning now</span>' : '') +'</h3>'+
+        '<span class="meta"><b>'+p.xp+' XP</b> · <b>'+dc+' / '+LEVELS.length+' levels</b> · <b>'+ts+' ★</b> · Streak '+ (p.streak||0) +'</span>'+
+        '<span class="mini-progress"><i style="width:'+pct+'%"></i></span></span>';
+      var btn = document.createElement('button');
+      btn.className = 'btn-small' + (isActive ? '' : ' blue');
+      btn.textContent = isActive ? 'Continue' : 'Switch';
+      btn.addEventListener('click', function(){
+        setActiveProfile(p.id);
+        show('home');
+      });
+      card.appendChild(btn);
+      // tapping the card itself also switches (except when already active -> goes home)
+      card.addEventListener('click', function(e){
+        if(e.target===btn) return;
+        setActiveProfile(p.id);
+        show('home');
+      });
+      list.appendChild(card);
+    });
+  }
+  function escapeHtml(s){
+    return String(s).replace(/[&<>"']/g, function(ch){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]; });
+  }
+  document.getElementById('btn-all-learners').addEventListener('click', function(){
+    renderProfiles();
+    show('profiles');
+  });
+  document.getElementById('learner-chip').addEventListener('click', function(){
+    if(!getActiveProfile()){ showSetup('first'); return; }
+    renderProfiles();
+    show('profiles');
+  });
+  document.getElementById('btn-profiles-back').addEventListener('click', function(){
+    if(getActiveProfile()){ renderPath(); show('home'); } else { showSetup('first'); }
+  });
+  document.getElementById('btn-add-learner').addEventListener('click', function(){
+    showSetup('add');
+  });
+
+  /* ---------------- path rendering ---------------- */
+  var pathEl = document.getElementById('path');
+  function checkSvg(){ return '<svg viewBox="0 0 24 24" fill="#fff"><path d="M9.5 16.2L5.3 12l-1.8 1.8 6 6 12-12L19.7 6z"/></svg>'; }
+
+  function renderPath(){
+    pathEl.innerHTML = '';
+    var doneCount = 0;
+    LEVELS.forEach(function(lv, i){
+      var isDone = !!state.done[i];
+      if(isDone) doneCount++;
+      // All 5 levels are open — any level can be played at any time.
+      var cls = isDone ? 'done' : 'open';
+      var stars = '';
+      if(isDone){
+        var s = state.stars[i]||0;
+        stars = '<span class="stars">' + '★'.repeat(s) + '<span class="off">' + '★'.repeat(3-s) + '</span></span>';
+      }
+      var status = isDone ? 'Done — qayta o‘ynash' : 'START →';
+      var nodeInner = isDone ? checkSvg() : String(i+1);
+      var btn = document.createElement('button');
+      btn.className = 'level ' + cls;
+      btn.innerHTML =
+        '<span class="node">'+nodeInner+'</span>'+
+        '<span class="lcard"><h3>Level '+(i+1)+' — '+lv.name+'</h3>'+
+        '<p class="uz">'+lv.uz+'</p>'+
+        '<span class="lmeta"><span class="chip">'+lv.steps.length+' exercises</span>'+
+        '<span class="chip gold">+'+lv.xp+' XP</span>'+ stars +
+        '<span class="lstatus">'+status+'</span></span></span>';
+      btn.addEventListener('click', function(){ startLevel(i); });
+      pathEl.appendChild(btn);
+    });
+    document.getElementById('path-progress').textContent = doneCount + ' / ' + LEVELS.length + ' levels';
+    document.getElementById('stat-xp').textContent = state.xp;
+    document.getElementById('stat-streak').textContent = state.streak;
+    document.getElementById('stat-hearts').textContent = state.hearts;
+    updateLearnerBar();
+  }
+
+  /* ---------------- lesson player ---------------- */
+  var bodyEl = document.getElementById('l-body');
+  var fbEl = document.getElementById('l-feedback');
+  var checkBtn = document.getElementById('btn-check');
+  var checkBar = document.getElementById('l-checkbar');
+
+  function startLevel(i){
+    if(!getActiveProfile()){ showSetup('first'); return; }
+    state.hearts = 5;
+    saveState();
+    cur = { levelIdx:i, stepIdx:0, selected:-1, xpEarned:0, correctCount:0, attempts:0, answered:false };
+    show('lesson');
+    renderStep();
+  }
+
+  function step(){
+    return LEVELS[cur.levelIdx].steps[cur.stepIdx];
+  }
+
+  function renderStep(){
+    var lv = LEVELS[cur.levelIdx];
+    var st = step();
+    cur.selected = -1; cur.answered = false;
+    fbEl.className = 'feedback';
+    checkBar.style.display = 'block';
+    document.getElementById('l-hearts-num').textContent = state.hearts;
+    document.getElementById('l-progress').style.width = Math.round(cur.stepIdx / lv.steps.length * 100) + '%';
+    document.getElementById('l-steptag').textContent = 'Level ' + (cur.levelIdx+1) + ' · ' + st.tag + ' · ' + (cur.stepIdx+1) + ' / ' + lv.steps.length;
+
+    var html = '<div class="q-card pop">';
+    html += '<p class="q-sentence">' + st.sentence.replace('___','<span class="blank">&nbsp;?&nbsp;</span>') + '</p>';
+    if(st.uz) html += '<p class="q-uz">' + st.uz + '</p>';
+    if(st.pron) html += '<p class="q-pron">' + st.pron + '</p>';
+    html += '<div class="listen-row"><button class="listen-btn" id="btn-listen">' +
+      '<svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/></svg>' +
+      'Listen</button></div>';
+    if(st.type === 'speak'){
+      html += '<p class="heard" id="heard-line">Listen first, then say it out loud — loud and clear!<br>Avval tinglang, keyin ovoz chiqarib ayting.</p>';
+      html += '<div class="listen-row"><button class="listen-btn mic-btn" id="btn-mic">' +
+        '<svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M12 15a3.5 3.5 0 0 0 3.5-3.5v-5a3.5 3.5 0 1 0-7 0v5A3.5 3.5 0 0 0 12 15zm7-3.5a7 7 0 0 1-13.7 1.6L3.6 12.6A8.6 8.6 0 0 0 11 19.9V22h2v-2.1a8.6 8.6 0 0 0 7.7-7.3l-1.7-1.1z" transform="scale(0.95)"/></svg>' +
+        '<span id="mic-label">Tap &amp; speak</span></button></div>';
+    }
+    html += '</div>';
+
+    if(st.type === 'choice'){
+      html += '<div class="options" id="opts">';
+      st.options.forEach(function(opt, oi){
+        html += '<button class="opt" data-i="'+oi+'"><span class="key">'+'ABC'[oi]+'</span><span>'+opt+'</span></button>';
+      });
+      html += '</div>';
+      checkBtn.textContent = 'Check';
+    } else {
+      checkBtn.textContent = 'I said it out loud ✓';
+    }
+    checkBtn.disabled = st.type === 'choice';
+    bodyEl.innerHTML = html;
+
+    document.getElementById('btn-listen').addEventListener('click', function(){
+      speak(st.sentence.replace('___','…'));
+    });
+
+    if(st.type === 'choice'){
+      var opts = bodyEl.querySelectorAll('.opt');
+      opts.forEach(function(o){
+        o.addEventListener('click', function(){
+          if(cur.answered) return;
+          opts.forEach(function(x){ x.classList.remove('sel'); });
+          o.classList.add('sel');
+          cur.selected = parseInt(o.getAttribute('data-i'), 10);
+          checkBtn.disabled = false;
+        });
+      });
+    }
+
+    if(st.type === 'speak'){
+      setupMic(st);
+    }
+  }
+
+  var recog = null;
+  function setupMic(st){
+    var micBtn = document.getElementById('btn-mic');
+    var heard = document.getElementById('heard-line');
+    if(!micBtn) return;
+    var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if(!SR){
+      micBtn.style.display = 'none';
+      heard.innerHTML = 'Say it out loud 3 times, then tap the button below.<br>3 marta ovoz chiqarib ayting, keyin pastdagi tugmani bosing.';
+      return;
+    }
+    micBtn.addEventListener('click', function(){
+      try{
+        if(recog){ recog.stop(); }
+        recog = new SR();
+        recog.lang = 'en-US'; recog.interimResults = false; recog.maxAlternatives = 1;
+        micBtn.classList.add('rec');
+        document.getElementById('mic-label').textContent = 'Listening… speak now';
+        recog.onresult = function(ev){
+          var said = ev.results[0][0].transcript;
+          heard.innerHTML = 'You said: <b>“' + said + '”</b><br>Say it once more, then tap the button below.';
+          checkBtn.disabled = false;
+        };
+        recog.onerror = function(){
+          heard.innerHTML = 'Mic didn\'t catch that — no problem. Say it out loud 3 times, then tap below.';
+          checkBtn.disabled = false;
+        };
+        recog.onend = function(){
+          micBtn.classList.remove('rec');
+          document.getElementById('mic-label').textContent = 'Tap & speak';
+        };
+        recog.start();
+      }catch(e){
+        checkBtn.disabled = false;
+      }
+    });
+    // Speaking steps can always be confirmed by the learner after repeating aloud.
+    checkBtn.disabled = false;
+  }
+
+  checkBtn.addEventListener('click', function(){
+    var st = step();
+    if(st.type === 'speak'){
+      award(10, true);
+      showFeedback(true, 'Great speaking! +10 XP', 'You said: <b>' + st.sentence + '</b><br><span class="uz">' + (st.uz||'') + ' Ovoz chiqarib gapirish — eng muhim qoida!</span>');
+      return;
+    }
+    if(cur.selected < 0 || cur.answered) return;
+    cur.answered = true;
+    cur.attempts++;
+    var opts = bodyEl.querySelectorAll('.opt');
+    var isRight = cur.selected === st.correct;
+    opts.forEach(function(o, oi){
+      o.disabled = true;
+      if(oi === st.correct) o.classList.add('right');
+      if(oi === cur.selected && !isRight) o.classList.add('wrong');
+    });
+    if(isRight){
+      var gained = cur.attempts === 1 ? 10 : 10; // single attempt per step in this flow
+      award(gained, true);
+      cur.correctCount++;
+      showFeedback(true, 'Correct! +10 XP', st.why);
+    } else {
+      state.hearts = Math.max(0, state.hearts - 1);
+      document.getElementById('l-hearts-num').textContent = state.hearts;
+      document.getElementById('stat-hearts').textContent = state.hearts;
+      saveState();
+      award(0, false);
+      showFeedback(false, 'Not quite — here is the rule', st.why);
+    }
+  });
+
+  function award(xp){
+    cur.xpEarned += xp;
+    state.xp += xp;
+    document.getElementById('stat-xp').textContent = state.xp;
+    saveState();
+  }
+
+  function showFeedback(good, title, html){
+    checkBar.style.display = 'none';
+    fbEl.className = 'feedback show ' + (good ? 'good' : 'bad');
+    document.getElementById('fb-title').textContent = (good ? '✓ ' : '✕ ') + title;
+    document.getElementById('fb-text').innerHTML = html;
+    var cont = document.getElementById('fb-continue');
+    cont.className = 'btn-primary ' + (good ? 'good-btn' : 'bad-btn');
+    var last = cur.stepIdx === LEVELS[cur.levelIdx].steps.length - 1;
+    cont.textContent = last ? 'Finish level' : 'Continue';
+    window.scrollTo(0, document.body.scrollHeight);
+  }
+
+  document.getElementById('fb-continue').addEventListener('click', function(){
+    var lv = LEVELS[cur.levelIdx];
+    if(cur.stepIdx < lv.steps.length - 1){
+      cur.stepIdx++;
+      renderStep();
+    } else {
+      finishLevel();
+    }
+  });
+
+  document.getElementById('btn-quit').addEventListener('click', function(){
+    if(recog){ try{ recog.stop(); }catch(e){} }
+    renderPath();
+    show('home');
+  });
+
+  function finishLevel(){
+    var lv = LEVELS[cur.levelIdx];
+    var total = lv.steps.length;
+    var acc = Math.round(cur.correctCount / Math.max(1, total - countSpeak(lv)) * 100);
+    if(countSpeak(lv) === total) acc = 100;
+    var stars = acc >= 90 ? 3 : (acc >= 60 ? 2 : 1);
+    var firstTime = !state.done[cur.levelIdx];
+    state.done[cur.levelIdx] = true;
+    if(!state.stars[cur.levelIdx] || state.stars[cur.levelIdx] < stars) state.stars[cur.levelIdx] = stars;
+    if(firstTime) state.streak = Math.max(state.streak, Object.keys(state.done).length);
+    state.hearts = 5;
+    saveState();
+
+    var allDone = LEVELS.every(function(_, i){ return state.done[i]; });
+    var learnerName = getActiveProfile() ? getActiveProfile().name : '';
+    document.getElementById('c-title').textContent = allDone && cur.levelIdx === LEVELS.length-1 ? 'TO BE Master, ' + learnerName + '!' : 'Level ' + (cur.levelIdx+1) + ' Complete, ' + learnerName + '!';
+    document.getElementById('c-stars').innerHTML = '★'.repeat(stars) + '<span class="off">' + '★'.repeat(3-stars) + '</span>';
+    document.getElementById('c-sub').textContent = allDone && cur.levelIdx === LEVELS.length-1
+      ? learnerName + ' finished the whole To Be path — saved under ' + learnerName + '’s name. You are a TO BE Master — now use am / is / are in every conversation!'
+      : 'Great work, ' + learnerName + ' — this progress is saved under your name only. Keep the streak going!';
+    document.getElementById('c-xp').textContent = '+' + cur.xpEarned;
+    document.getElementById('c-acc').textContent = acc + '%';
+    document.getElementById('c-say').textContent = '“' + lv.say + '”';
+    var nextBtn = document.getElementById('c-next');
+    if(cur.levelIdx < LEVELS.length - 1){
+      nextBtn.style.display = 'block';
+      nextBtn.textContent = 'Start Level ' + (cur.levelIdx+2) + ' — ' + LEVELS[cur.levelIdx+1].name;
+    } else {
+      nextBtn.style.display = 'none';
+    }
+    show('complete');
+  }
+
+  function countSpeak(lv){
+    return lv.steps.filter(function(s){ return s.type==='speak'; }).length;
+  }
+
+  document.getElementById('c-listen').addEventListener('click', function(){
+    speak(LEVELS[cur.levelIdx].say);
+  });
+  document.getElementById('c-next').addEventListener('click', function(){
+    startLevel(cur.levelIdx + 1);
+  });
+  document.getElementById('c-home').addEventListener('click', function(){
+    renderPath();
+    show('home');
+  });
+
+  /* ---------------- welcome back / resume ---------------- */
+  var wbEl = document.getElementById('welcome-banner');
+  function nextIncompleteLevel(p){
+    for(var i = 0; i < LEVELS.length; i++){ if(!p.done[i]) return i; }
+    return -1;
+  }
+  function refreshWelcomeBack(){
+    var p = getActiveProfile();
+    if(!p){ wbEl.className = 'welcome-banner'; return; }
+    var n = nextIncompleteLevel(p);
+    document.getElementById('wb-title').textContent = 'Welcome back, ' + p.name + '!';
+    var contBtn = document.getElementById('wb-continue');
+    if(n === -1){
+      document.getElementById('wb-sub').textContent = 'You finished all 5 levels — replay any level to keep practising!';
+      contBtn.textContent = 'Review Level 1';
+    } else {
+      document.getElementById('wb-sub').textContent = 'You left off at Level ' + (n + 1) + ' — ' + LEVELS[n].name + '. Tap to jump straight in.';
+      contBtn.textContent = 'Continue — Level ' + (n + 1) + ' →';
+    }
+    wbEl.className = 'welcome-banner show';
+  }
+  document.getElementById('wb-continue').addEventListener('click', function(){
+    var p = getActiveProfile();
+    if(!p) return;
+    var n = nextIncompleteLevel(p);
+    if(n === -1) n = 0;
+    startLevel(n);
+  });
+
+  /* ---------------- init ---------------- */
+  if(loadState()){
+    // Saved profiles exist: skip the name screen and resume where they left off.
+    setActiveProfile(activeProfileId);
+    show('home');
+    refreshWelcomeBack();
+  } else {
+    renderPath();
+    // No saved profile yet — everyone starts by adding their name.
+    showSetup('first');
+  }
+})();
+</script>
+</body>
+</html>

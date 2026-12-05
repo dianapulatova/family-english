@@ -1,0 +1,1375 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="dark" />
+    <link rel="icon" href="data:," />
+    <title>Family English — Speak &amp; Play</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:ital,wght@0,400;0,600;0,700;0,800;0,900;1,700&display=swap" rel="stylesheet" />
+    <style>
+      :root{
+        --bg:#081226; --bg2:#0b1a36; --card:#10234a; --card2:#16305f; --line:#1e3a6e;
+        --blue:#1f6bff; --blue-d:#1553cc; --sky:#3ec6f3; --green:#2ecc71; --green-d:#1fa855;
+        --gold:#ffc531; --heart:#ff4d6d; --orange:#ff8a3d;
+        --text:#f2f6ff; --muted:#9db1d6; --muted2:#6e84ad;
+        --radius:20px;
+        color-scheme: dark;
+      }
+      *{ box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+      html,body{ margin:0; padding:0; }
+      body{
+        font-family:"Nunito", system-ui, -apple-system, "Segoe UI", sans-serif;
+        background:
+          radial-gradient(900px 500px at 85% -10%, rgba(31,107,255,.22), transparent 60%),
+          radial-gradient(700px 420px at -10% 30%, rgba(62,198,243,.10), transparent 55%),
+          linear-gradient(180deg, var(--bg2), var(--bg) 340px);
+        color:var(--text); min-height:100vh;
+      }
+      button{ font-family:inherit; cursor:pointer; border:none; background:none; color:inherit; min-height:44px; }
+      .wrap{ max-width:560px; margin:0 auto; padding:0 16px 110px; }
+
+      /* ---------- top stats bar ---------- */
+      .topbar{
+        position:sticky; top:0; z-index:40; padding:12px 16px 10px;
+        background:linear-gradient(180deg, rgba(8,18,38,.97) 70%, rgba(8,18,38,0));
+        max-width:560px; margin:0 auto;
+      }
+      .topbar-row{ display:flex; align-items:center; gap:10px; }
+      .profile-chip{
+        display:flex; align-items:center; gap:8px; background:var(--card); border:2px solid var(--line);
+        border-radius:999px; padding:5px 14px 5px 6px; font-weight:900; font-size:15px;
+      }
+      .avatar{
+        width:34px; height:34px; border-radius:50%; display:flex; align-items:center; justify-content:center;
+        font-weight:900; font-size:16px; color:#fff; flex:none;
+      }
+      .avatar.dad{ background:linear-gradient(145deg,#f59e0b,#ea580c); }
+      .avatar.brother{ background:linear-gradient(145deg,#06b6d4,#2563eb); }
+      .avatar.c0{ background:linear-gradient(145deg,#f59e0b,#ea580c); }
+      .avatar.c1{ background:linear-gradient(145deg,#06b6d4,#2563eb); }
+      .avatar.c2{ background:linear-gradient(145deg,#34d399,#059669); }
+      .avatar.c3{ background:linear-gradient(145deg,#f472b6,#db2777); }
+      .avatar.c4{ background:linear-gradient(145deg,#a78bfa,#7c3aed); }
+      .avatar.c5{ background:linear-gradient(145deg,#fb7185,#e11d48); }
+      .stat{
+        margin-left:auto; display:flex; align-items:center; gap:5px; font-weight:900; font-size:16px;
+        background:var(--card); border:2px solid var(--line); border-radius:999px; padding:7px 13px;
+      }
+      .stat svg{ width:19px; height:19px; flex:none; }
+      .stat.streak{ color:var(--orange); } .stat.xp{ color:var(--gold); } .stat.hearts{ color:var(--heart); }
+      .level-row{ display:flex; align-items:center; gap:10px; margin-top:10px; }
+      .level-badge{
+        background:linear-gradient(145deg,#7c3aed,#4f46e5); color:#fff; font-weight:900; font-size:12px;
+        border-radius:10px; padding:4px 9px; letter-spacing:.4px; white-space:nowrap;
+        box-shadow:0 3px 0 #312e81;
+      }
+      .level-track{ flex:1; height:12px; background:#0d1e40; border-radius:99px; overflow:hidden; border:1px solid var(--line); }
+      .level-fill{ height:100%; background:linear-gradient(90deg,var(--sky),var(--blue)); border-radius:99px; transition:width .6s ease; }
+      .level-next{ font-size:12px; font-weight:800; color:var(--muted); white-space:nowrap; }
+
+      /* ---------- hero / daily goal ---------- */
+      .hero{
+        margin-top:8px; background:linear-gradient(150deg, var(--card2), var(--card));
+        border:2px solid var(--line); border-radius:24px; padding:18px; display:flex; gap:14px; align-items:center;
+      }
+      .hero h1{ font-size:21px; margin:0 0 4px; font-weight:900; line-height:1.2; }
+      .hero p{ margin:0; color:var(--muted); font-size:14px; font-weight:700; line-height:1.45; }
+      .mascot{ flex:none; animation:bob 3s ease-in-out infinite; }
+      @keyframes bob{ 0%,100%{ transform:translateY(0);} 50%{ transform:translateY(-6px);} }
+      .goal-ring{ flex:none; text-align:center; }
+      .goal-ring svg{ transform:rotate(-90deg); }
+      .goal-ring .gr-bg{ stroke:#0d1e40; } .goal-ring .gr-fg{ stroke:var(--green); stroke-linecap:round; transition:stroke-dashoffset .6s ease; }
+      .goal-label{ font-size:11px; font-weight:900; color:var(--muted); margin-top:2px; letter-spacing:.4px; }
+
+      /* ---------- unit headers ---------- */
+      .unit-head{
+        margin:30px 0 6px; border-radius:20px; padding:16px 18px; color:#fff; position:relative; overflow:hidden;
+        box-shadow:0 6px 0 rgba(0,0,0,.35);
+      }
+      .unit-head .u-kicker{ font-size:12px; font-weight:900; letter-spacing:1.6px; opacity:.85; text-transform:uppercase; }
+      .unit-head h2{ margin:2px 0 2px; font-size:24px; font-weight:900; }
+      .unit-head p{ margin:0; font-size:13.5px; font-weight:700; opacity:.92; }
+      .unit-head .u-count{ position:absolute; right:16px; top:16px; background:rgba(0,0,0,.28); padding:5px 11px; border-radius:99px; font-weight:900; font-size:13px; }
+      .u1{ background:linear-gradient(140deg,#1f6bff,#0e3f9e); } .u2{ background:linear-gradient(140deg,#0ea5a4,#065f5c); }
+      .u3{ background:linear-gradient(140deg,#8b5cf6,#5b21b6); } .u4{ background:linear-gradient(140deg,#f59e0b,#b45309); }
+
+      /* ---------- path ---------- */
+      .path{ position:relative; padding:14px 0 4px; }
+      .node-row{ display:flex; margin:14px 0; }
+      .node-row.off-0{ justify-content:center; } .node-row.off-1{ justify-content:flex-start; padding-left:16%; }
+      .node-row.off-2{ justify-content:flex-end; padding-right:16%; }
+      .node-wrap{ display:flex; flex-direction:column; align-items:center; width:150px; text-align:center; position:relative; }
+      .node{
+        width:78px; height:78px; border-radius:50%; display:flex; align-items:center; justify-content:center;
+        position:relative; transition:transform .12s ease;
+      }
+      .node:active{ transform:scale(.93); }
+      .node svg{ width:36px; height:36px; }
+      .node.done{ background:linear-gradient(160deg,#34d399,#059669); box-shadow:0 7px 0 #065f46, 0 12px 22px rgba(0,0,0,.35); color:#fff; }
+      .node.current{ background:linear-gradient(160deg,#4f8dff,#1f6bff); box-shadow:0 7px 0 #123f8f, 0 12px 22px rgba(0,0,0,.35); color:#fff; animation:pulse 1.8s ease-in-out infinite; }
+      .node.bonus{ background:linear-gradient(160deg,#fbbf24,#d97706); box-shadow:0 7px 0 #92400e, 0 12px 22px rgba(0,0,0,.35); color:#fff; }
+      .node.locked{ background:#16294f; box-shadow:0 7px 0 #0b1830; color:#54678c; cursor:not-allowed; }
+      @keyframes pulse{ 0%,100%{ box-shadow:0 7px 0 #123f8f, 0 0 0 0 rgba(79,141,255,.55);} 50%{ box-shadow:0 7px 0 #123f8f, 0 0 0 14px rgba(79,141,255,0);} }
+      .node-label{ margin-top:10px; font-weight:900; font-size:14.5px; line-height:1.25; }
+      .node-sub{ font-size:12px; color:var(--muted); font-weight:700; margin-top:1px; }
+      .node-stars{ display:flex; gap:2px; margin-top:4px; }
+      .node-stars svg{ width:16px; height:16px; }
+      .start-bubble{
+        position:absolute; top:-34px; left:50%; transform:translateX(-50%); background:#fff; color:var(--blue);
+        font-weight:900; font-size:13px; padding:5px 14px; border-radius:12px; letter-spacing:.6px; white-space:nowrap;
+        animation:bob 1.6s ease-in-out infinite; box-shadow:0 4px 12px rgba(0,0,0,.35); z-index:2;
+      }
+      .start-bubble::after{ content:""; position:absolute; left:50%; bottom:-6px; transform:translateX(-50%); border:6px solid transparent; border-top-color:#fff; border-bottom:none; }
+
+      /* ---------- bottom nav ---------- */
+      .bottomnav{
+        position:fixed; left:0; right:0; bottom:0; z-index:40; background:rgba(9,20,43,.97); border-top:2px solid var(--line);
+        backdrop-filter:blur(8px);
+      }
+      .bottomnav-in{ max-width:560px; margin:0 auto; display:flex; }
+      .nav-btn{ flex:1; display:flex; flex-direction:column; align-items:center; gap:2px; padding:9px 0 12px; color:var(--muted2); font-weight:900; font-size:12px; min-height:58px; }
+      .nav-btn svg{ width:24px; height:24px; }
+      .nav-btn.active{ color:var(--sky); }
+
+      /* ---------- generic cards / buttons ---------- */
+      .btn{
+        display:flex; align-items:center; justify-content:center; gap:8px; width:100%;
+        background:var(--blue); color:#fff; font-weight:900; font-size:17px; padding:15px 18px;
+        border-radius:16px; box-shadow:0 5px 0 var(--blue-d); transition:transform .1s ease, box-shadow .1s ease;
+      }
+      .btn:active{ transform:translateY(4px); box-shadow:0 1px 0 var(--blue-d); }
+      .btn.green{ background:var(--green); box-shadow:0 5px 0 var(--green-d); }
+      .btn.green:active{ box-shadow:0 1px 0 var(--green-d); }
+      .btn.ghost{ background:var(--card); color:var(--text); box-shadow:0 5px 0 #0a1830; border:2px solid var(--line); }
+      .btn:disabled{ opacity:.45; pointer-events:none; }
+      .card{ background:var(--card); border:2px solid var(--line); border-radius:var(--radius); padding:18px; }
+
+      /* ---------- badges & leaderboard ---------- */
+      .section-title{ font-size:20px; font-weight:900; margin:22px 0 4px; }
+      .section-sub{ color:var(--muted); font-weight:700; font-size:14px; margin:0 0 14px; }
+      .badge-grid{ display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+      .badge-card{ background:var(--card); border:2px solid var(--line); border-radius:18px; padding:16px 12px; text-align:center; }
+      .badge-card .b-ic{ width:60px; height:60px; margin:0 auto 8px; border-radius:50%; display:flex; align-items:center; justify-content:center; }
+      .badge-card .b-ic svg{ width:30px; height:30px; }
+      .badge-card.earned .b-ic{ background:linear-gradient(150deg,#fbbf24,#d97706); color:#fff; box-shadow:0 4px 0 #92400e; }
+      .badge-card.locked{ opacity:.55; } .badge-card.locked .b-ic{ background:#16294f; color:#54678c; }
+      .badge-card h3{ margin:0 0 2px; font-size:14.5px; font-weight:900; }
+      .badge-card p{ margin:0; font-size:12px; color:var(--muted); font-weight:700; line-height:1.35; }
+      .lb-row{ display:flex; align-items:center; gap:12px; background:var(--card); border:2px solid var(--line); border-radius:18px; padding:14px 16px; margin-bottom:12px; }
+      .lb-row.leader{ border-color:var(--gold); }
+      .lb-row .rank{ font-size:22px; font-weight:900; width:30px; text-align:center; }
+      .lb-row .who{ flex:1; } .lb-row .who b{ font-size:17px; } .lb-row .who span{ display:block; color:var(--muted); font-size:12.5px; font-weight:700; }
+      .lb-row .xp-big{ font-weight:900; color:var(--gold); font-size:17px; text-align:right; }
+      .lb-row .xp-big span{ display:block; color:var(--muted); font-size:11.5px; }
+
+      /* ---------- lesson player ---------- */
+      .player{ position:fixed; inset:0; z-index:60; background:linear-gradient(180deg,var(--bg2),var(--bg)); overflow-y:auto; display:none; }
+      .player.open{ display:block; }
+      .player-in{ max-width:560px; margin:0 auto; padding:14px 16px 40px; min-height:100%; display:flex; flex-direction:column; }
+      .p-top{ display:flex; align-items:center; gap:12px; }
+      .p-close{ width:44px; height:44px; flex:none; display:flex; align-items:center; justify-content:center; color:var(--muted); }
+      .p-close svg{ width:26px; height:26px; }
+      .p-track{ flex:1; height:16px; background:#0d1e40; border-radius:99px; overflow:hidden; }
+      .p-fill{ height:100%; background:linear-gradient(90deg,#34d399,#2ecc71); border-radius:99px; transition:width .4s ease; }
+      .p-hearts{ display:flex; align-items:center; gap:4px; font-weight:900; color:var(--heart); font-size:17px; }
+      .p-hearts svg{ width:22px; height:22px; }
+      .p-body{ flex:1; display:flex; flex-direction:column; justify-content:center; padding:22px 0; }
+      #pFoot{ position:sticky; bottom:0; padding:14px 0 6px; background:linear-gradient(180deg, rgba(8,18,38,0), var(--bg) 38%); z-index:5; }
+      .p-kicker{ text-align:center; color:var(--sky); font-weight:900; letter-spacing:1.4px; font-size:12.5px; text-transform:uppercase; margin-bottom:10px; }
+      .p-title{ text-align:center; font-size:26px; font-weight:900; margin:0 0 8px; line-height:1.25; }
+      .p-sub{ text-align:center; color:var(--muted); font-weight:700; font-size:15.5px; margin:0 auto 20px; max-width:420px; line-height:1.5; }
+      .phrase-card{ background:var(--card); border:2px solid var(--line); border-radius:24px; padding:26px 20px; text-align:center; }
+      .phrase-en{ font-size:31px; font-weight:900; line-height:1.25; margin:0 0 6px; }
+      .phrase-ph{ color:var(--sky); font-weight:800; font-size:16.5px; margin:0 0 8px; }
+      .phrase-uz{ color:var(--muted); font-weight:800; font-size:17px; margin:0; }
+      .listen-row{ display:flex; gap:12px; justify-content:center; margin-top:20px; }
+      .round-btn{
+        width:76px; height:76px; border-radius:50%; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:1px;
+        font-size:10.5px; font-weight:900;
+      }
+      .round-btn svg{ width:30px; height:30px; }
+      .round-btn.listen{ background:linear-gradient(160deg,#4f8dff,#1f6bff); box-shadow:0 6px 0 #123f8f; color:#fff; }
+      .round-btn.mic{ background:linear-gradient(160deg,#ff6b8a,#e11d48); box-shadow:0 6px 0 #9f1239; color:#fff; }
+      .round-btn.mic.recording{ animation:pulse-red 1s ease-in-out infinite; }
+      @keyframes pulse-red{ 0%,100%{ box-shadow:0 6px 0 #9f1239, 0 0 0 0 rgba(255,77,109,.5);} 50%{ box-shadow:0 6px 0 #9f1239, 0 0 0 16px rgba(255,77,109,0);} }
+      .heard{ text-align:center; margin-top:14px; font-weight:800; color:var(--muted); min-height:24px; font-size:15px; }
+      .heard.good{ color:var(--green); } .heard.try{ color:var(--gold); }
+      .opt{
+        display:block; width:100%; text-align:left; background:var(--card); border:2.5px solid var(--line); border-radius:16px;
+        padding:16px 18px; font-size:17.5px; font-weight:800; margin-bottom:12px; transition:border-color .15s, background .15s;
+      }
+      .opt:active{ transform:scale(.99); }
+      .opt.correct{ border-color:var(--green); background:rgba(46,204,113,.14); }
+      .opt.wrong{ border-color:var(--heart); background:rgba(255,77,109,.13); }
+      .opt:disabled{ opacity:.85; }
+      .feedback{ border-radius:18px; padding:16px 18px; font-weight:900; font-size:17px; display:none; margin-top:6px; align-items:flex-start; gap:10px; }
+      .feedback.show{ display:flex; }
+      .feedback.good{ background:rgba(46,204,113,.16); color:#4ade80; }
+      .feedback.bad{ background:rgba(255,77,109,.14); color:#fb7185; }
+      .feedback small{ display:block; font-weight:700; color:var(--text); opacity:.85; margin-top:2px; font-size:14.5px; }
+      .fill-sentence{ text-align:center; font-size:27px; font-weight:900; line-height:1.5; margin:10px 0 4px; }
+      .fill-blank{ display:inline-block; min-width:74px; border-bottom:4px solid var(--sky); color:var(--sky); padding:0 6px; }
+      .dlg{ display:flex; flex-direction:column; gap:10px; margin-bottom:8px; }
+      .dlg-line{ max-width:88%; padding:13px 16px; border-radius:18px; font-size:17px; font-weight:800; line-height:1.4; }
+      .dlg-line small{ display:block; color:inherit; opacity:.75; font-weight:700; font-size:13.5px; margin-top:2px; }
+      .dlg-line.a{ background:var(--card2); align-self:flex-start; border-bottom-left-radius:6px; }
+      .dlg-line.b{ background:#123f8f; align-self:flex-end; border-bottom-right-radius:6px; }
+      .dlg-line .who{ font-size:11px; letter-spacing:1px; opacity:.8; font-weight:900; }
+      .speak-target{ background:var(--card); border:2px dashed var(--sky); border-radius:20px; padding:20px; text-align:center; font-size:23px; font-weight:900; line-height:1.45; }
+      .xp-float{ position:fixed; z-index:80; font-weight:900; color:var(--gold); font-size:20px; pointer-events:none; animation:floatUp 1.1s ease forwards; text-shadow:0 2px 8px rgba(0,0,0,.5); }
+      @keyframes floatUp{ 0%{ opacity:0; transform:translateY(8px);} 15%{ opacity:1;} 100%{ opacity:0; transform:translateY(-56px);} }
+      .complete-stars{ display:flex; justify-content:center; gap:8px; margin:14px 0 6px; }
+      .complete-stars svg{ width:54px; height:54px; }
+      .star-pop{ animation:pop .5s ease both; } .star-pop.d1{ animation-delay:.15s; } .star-pop.d2{ animation-delay:.35s; }
+      @keyframes pop{ 0%{ transform:scale(0) rotate(-30deg); opacity:0;} 70%{ transform:scale(1.25);} 100%{ transform:scale(1); opacity:1;} }
+      .reward-row{ display:flex; gap:12px; margin:18px 0; }
+      .reward{ flex:1; border-radius:16px; padding:14px; text-align:center; font-weight:900; }
+      .reward .r-num{ font-size:24px; } .reward .r-lab{ font-size:12px; letter-spacing:.6px; opacity:.85; }
+      .reward.xp{ background:rgba(255,197,49,.15); color:var(--gold); border:2px solid rgba(255,197,49,.4); }
+      .reward.gem{ background:rgba(62,198,243,.12); color:var(--sky); border:2px solid rgba(62,198,243,.35); }
+      .confetti{ position:fixed; inset:0; pointer-events:none; z-index:70; overflow:hidden; display:none; }
+      .confetti.on{ display:block; }
+      .confetti i{ position:absolute; top:-14px; width:10px; height:16px; border-radius:3px; animation:fall linear forwards; }
+      @keyframes fall{ to{ transform:translateY(105vh) rotate(560deg); } }
+
+      /* ---------- profile picker modal ---------- */
+      .modal{ position:fixed; inset:0; z-index:90; background:rgba(4,10,24,.82); display:none; align-items:flex-end; justify-content:center; }
+      .modal.open{ display:flex; }
+      .modal-sheet{ background:var(--bg2); border-radius:28px 28px 0 0; border-top:2px solid var(--line); padding:26px 20px 34px; width:100%; max-width:560px; text-align:center; max-height:92vh; overflow-y:auto; }
+      .profile-list{ display:flex; flex-direction:column; gap:10px; margin-bottom:6px; }
+      .profile-row{ display:flex; align-items:center; gap:12px; width:100%; text-align:left; background:var(--card); border:2.5px solid var(--line); border-radius:18px; padding:12px 14px; font-weight:900; }
+      .profile-row.current{ border-color:var(--green); }
+      .profile-row .avatar{ width:46px; height:46px; font-size:20px; }
+      .profile-row .pr-who{ flex:1; min-width:0; }
+      .profile-row .pr-who b{ font-size:17px; display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+      .profile-row .pr-who span{ color:var(--muted); font-size:12.5px; font-weight:800; }
+      .profile-row .pr-check{ color:var(--green); font-weight:900; font-size:13px; white-space:nowrap; }
+      .add-box{ border-top:2px dashed var(--line); padding-top:18px; margin-top:16px; }
+      .add-box label{ display:block; font-weight:900; font-size:16px; margin-bottom:10px; }
+      .name-input{ width:100%; background:var(--card); border:2.5px solid var(--line); border-radius:16px; padding:15px 16px; font-size:18px; font-weight:800; color:var(--text); font-family:inherit; outline:none; text-align:center; }
+      .name-input:focus{ border-color:var(--sky); }
+      .name-input::placeholder{ color:var(--muted2); font-weight:700; }
+      .swatch-row{ display:flex; gap:10px; justify-content:center; margin:14px 0 16px; flex-wrap:wrap; }
+      .swatch{ width:44px; height:44px; min-height:44px; border-radius:50%; border:3px solid transparent; padding:0; }
+      .swatch.sel{ border-color:#fff; transform:scale(1.14); }
+      .modal-sheet h2{ margin:10px 0 4px; font-size:23px; font-weight:900; }
+      .modal-sheet p{ color:var(--muted); font-weight:700; margin:0 0 20px; }
+      .pick-row{ display:flex; gap:14px; }
+      .pick{
+        flex:1; background:var(--card); border:2.5px solid var(--line); border-radius:20px; padding:20px 10px;
+        display:flex; flex-direction:column; align-items:center; gap:8px; font-weight:900; font-size:18px;
+      }
+      .pick .avatar{ width:58px; height:58px; font-size:26px; }
+      .pick small{ color:var(--muted); font-size:12.5px; font-weight:800; }
+      .toast{
+        position:fixed; left:50%; bottom:92px; transform:translateX(-50%) translateY(20px); z-index:95;
+        background:#fff; color:#0b1a36; font-weight:900; font-size:15px; padding:12px 20px; border-radius:99px;
+        opacity:0; pointer-events:none; transition:all .3s ease; box-shadow:0 10px 30px rgba(0,0,0,.45); max-width:88vw; text-align:center;
+      }
+      .toast.show{ opacity:1; transform:translateX(-50%) translateY(0); }
+      .btn svg{ width:22px; height:22px; flex:none; }
+      .view{ display:none; } .view.active{ display:block; }
+      .hidden{ display:none !important; }
+
+      /* ---------- resume banner ---------- */
+      .resume-banner{
+        margin-top:8px; background:linear-gradient(140deg,#14532d,#166534); border:2px solid #22c55e;
+        border-radius:20px; padding:14px 16px; display:flex; align-items:center; gap:12px;
+      }
+      .resume-banner .rb-text{ flex:1; min-width:0; }
+      .resume-banner .rb-text b{ display:block; font-size:17px; font-weight:900; line-height:1.25; }
+      .resume-banner .rb-text span{ color:#bbf7d0; font-size:13px; font-weight:700; line-height:1.4; display:block; margin-top:2px; }
+      .rb-btn{ background:#fff; color:#14532d; font-weight:900; font-size:15px; border-radius:12px; padding:10px 16px; box-shadow:0 4px 0 rgba(0,0,0,.3); white-space:nowrap; flex:none; }
+      .rb-btn:active{ transform:translateY(3px); box-shadow:0 1px 0 rgba(0,0,0,.3); }
+      .rb-close{ color:#bbf7d0; font-size:15px; font-weight:900; padding:6px; min-height:36px; flex:none; }
+
+      /* ---------- speak fallbacks ---------- */
+      .heard.say-now{ color:var(--gold); font-size:18px; animation:sayPulse .8s ease-in-out infinite; }
+      @keyframes sayPulse{ 0%,100%{ transform:scale(1);} 50%{ transform:scale(1.07);} }
+      .heard audio{ width:100%; margin-top:8px; }
+      .node-wrap.flash .node{ box-shadow:0 0 0 4px var(--gold), 0 7px 0 #0b1830 !important; }
+
+      /* ---------- paywall ---------- */
+      .pay-price{ background:var(--card); border:2px solid var(--line); border-radius:16px; padding:14px; font-weight:900; font-size:17px; margin-bottom:12px; line-height:1.55; }
+      .pay-price span{ color:var(--muted); font-size:14px; font-weight:800; }
+      .pay-fam{ color:var(--gold) !important; font-weight:800 !important; }
+      .pay-fam span{ color:var(--muted); font-size:13px; }
+      .pay-error{ background:rgba(255,77,109,.14); color:#fb7185; border-radius:14px; padding:11px 14px; font-weight:800; font-size:14.5px; margin-top:10px; line-height:1.45; text-align:left; }
+      .pay-helper{ color:var(--muted); font-weight:700; font-size:14px; margin-top:12px; line-height:1.5; }
+      .name-input.code-flash{ border-color:var(--gold); box-shadow:0 0 0 4px rgba(255,197,49,.35); }
+      @media (prefers-reduced-motion: reduce){ *{ animation-duration:.01ms !important; transition-duration:.01ms !important; } }
+    </style>
+  </head>
+  <body>
+
+    <!-- ======= TOP BAR ======= -->
+    <header class="topbar">
+      <div class="topbar-row">
+        <button class="profile-chip" id="profileChip" aria-label="Switch learner profile">
+          <span class="avatar dad" id="chipAvatar">D</span>
+          <span id="chipName">Dad</span>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg>
+        </button>
+        <div class="stat streak" title="Day streak">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2c1 3-1.5 4.5-2.7 6C8.6 9.2 8 10.4 8 12a4.5 4.5 0 0 0 9 0c0-1-.4-1.9-1-2.7-.4 1-1 1.7-2 2.2.3-2.3-.5-5.4-2-7.5zM12 22a7 7 0 0 1-7-7c0-2 1-3.8 2.3-5.4C8.9 7.6 10.8 5.9 11 2c2.8 2.3 4.2 5 4 7.6 1.2 1.3 2 3 2 5.4a7 7 0 0 1-7 7z" transform="scale(.92) translate(1,0)"/></svg>
+          <span id="statStreak">0</span>
+        </div>
+        <div class="stat xp" title="Experience points">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M13 2L4.5 13.5H11L9.5 22 19 9.5h-6.5L13 2z"/></svg>
+          <span id="statXp">0</span>
+        </div>
+        <div class="stat hearts" title="Hearts">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 21s-7.5-4.9-9.8-9.2C.6 8.6 2.3 5 5.7 5c2 0 3.4 1.1 4.3 2.4h4C15 6.1 16.4 5 18.4 5c3.4 0 5.1 3.6 3.5 6.8C19.5 16.1 12 21 12 21z" transform="scale(.92) translate(1,1)"/></svg>
+          <span id="statHearts">5</span>
+        </div>
+      </div>
+      <div class="level-row">
+        <span class="level-badge" id="levelBadge">LEVEL 1</span>
+        <div class="level-track"><div class="level-fill" id="levelFill" style="width:0%"></div></div>
+        <span class="level-next" id="levelNext"></span>
+      </div>
+    </header>
+
+    <main class="wrap">
+      <!-- ======= LEARN VIEW ======= -->
+      <section class="view active" id="view-learn">
+        <div class="resume-banner hidden" id="resumeBanner">
+          <div class="rb-text">
+            <b id="resumeTitle">Welcome back!</b>
+            <span id="resumeSub">Pick up right where you left off.</span>
+          </div>
+          <button class="rb-btn" id="resumeBtn">Continue →</button>
+          <button class="rb-close" id="resumeClose" aria-label="Dismiss">✕</button>
+        </div>
+        <div class="hero">
+          <div class="mascot" id="mascotHero"></div>
+          <div style="flex:1; min-width:0;">
+            <h1 id="heroTitle">Salom! Ready to speak?</h1>
+            <p id="heroText">Tap the blue lesson and say every phrase OUT LOUD. Speaking is the goal — mistakes are fine!</p>
+          </div>
+          <div class="goal-ring">
+            <svg width="72" height="72" viewBox="0 0 72 72">
+              <circle class="gr-bg" cx="36" cy="36" r="30" fill="none" stroke-width="8"/>
+              <circle class="gr-fg" id="goalRingFg" cx="36" cy="36" r="30" fill="none" stroke-width="8" stroke-dasharray="188.5" stroke-dashoffset="188.5"/>
+              <text x="36" y="41" text-anchor="middle" fill="#f2f6ff" font-size="15" font-weight="900" id="goalRingText" transform="rotate(90 36 36)">0/1</text>
+            </svg>
+            <div class="goal-label">TODAY'S GOAL</div>
+          </div>
+        </div>
+        <div id="pathRoot"></div>
+      </section>
+
+      <!-- ======= BADGES VIEW ======= -->
+      <section class="view" id="view-badges">
+        <h2 class="section-title">Badges 🏅</h2>
+        <p class="section-sub">Finish lessons and keep your streak to unlock them all.</p>
+        <div class="badge-grid" id="badgeGrid"></div>
+      </section>
+
+      <!-- ======= LEADERBOARD VIEW ======= -->
+      <section class="view" id="view-board">
+        <h2 class="section-title">Family Leaderboard</h2>
+        <p class="section-sub">Everyone learns under their own name — so you can see each person's XP, streak, stars and lessons separately.</p>
+        <div id="boardRoot"></div>
+        <button class="btn ghost" id="addLearnerBtn" style="margin-bottom:14px;">+ Add a learner</button>
+        <div class="card" style="margin-top:6px;">
+          <b style="font-size:16px;">How to win</b>
+          <p style="color:var(--muted); font-weight:700; margin:6px 0 0; line-height:1.55; font-size:14.5px;">
+            Every lesson gives XP. A perfect lesson (no mistakes) gives bonus stars.
+            Practice every day to keep the flame alive — miss a day and the streak restarts!
+          </p>
+        </div>
+      </section>
+    </main>
+
+    <!-- ======= BOTTOM NAV ======= -->
+    <nav class="bottomnav">
+      <div class="bottomnav-in">
+        <button class="nav-btn active" data-view="learn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V4H6.5A2.5 2.5 0 0 0 4 6.5v13z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></svg>
+          Learn
+        </button>
+        <button class="nav-btn" data-view="badges">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="9" r="6"/><path d="M8.5 14L7 22l5-3 5 3-1.5-8"/></svg>
+          Badges
+        </button>
+        <button class="nav-btn" data-view="board">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8M12 17v4M7 4h10v6a5 5 0 0 1-10 0V4z"/><path d="M7 6H4a2 2 0 0 0 0 4h3M17 6h3a2 2 0 0 1 0 4h-3"/></svg>
+          Family
+        </button>
+      </div>
+    </nav>
+
+    <!-- ======= LESSON PLAYER ======= -->
+    <div class="player" id="player" role="dialog" aria-modal="true">
+      <div class="player-in">
+        <div class="p-top">
+          <button class="p-close" id="pClose" aria-label="Close lesson">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M5 5l14 14M19 5L5 19"/></svg>
+          </button>
+          <div class="p-track"><div class="p-fill" id="pFill" style="width:0%"></div></div>
+          <div class="p-hearts">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 21s-7.5-4.9-9.8-9.2C.6 8.6 2.3 5 5.7 5c2 0 3.4 1.1 4.3 2.4h4C15 6.1 16.4 5 18.4 5c3.4 0 5.1 3.6 3.5 6.8C19.5 16.1 12 21 12 21z" transform="scale(.92) translate(1,1)"/></svg>
+            <span id="pHearts">5</span>
+          </div>
+        </div>
+        <div class="p-body" id="pBody"></div>
+        <div id="pFoot"></div>
+      </div>
+    </div>
+
+    <!-- ======= PROFILE PICKER / ADD YOUR NAME ======= -->
+    <div class="modal" id="profileModal">
+      <div class="modal-sheet">
+        <div id="mascotModal" style="display:flex; justify-content:center;"></div>
+        <h2 id="profileModalTitle">Who is learning?</h2>
+        <p id="profileModalSub">Each person learns under their own name, with their own XP, streak and badges on this phone.</p>
+        <div class="profile-list" id="profileList"></div>
+        <div class="add-box">
+          <label for="newName" id="addBoxTitle">✏️ Add your name to start</label>
+          <input class="name-input" id="newName" type="text" maxlength="24" autocomplete="off" placeholder="Your name — Ismingiz" />
+          <div class="swatch-row" id="swatchRow" aria-label="Pick your color"></div>
+          <button class="btn green" id="addProfileBtn">Start learning →</button>
+        </div>
+        <button class="btn ghost hidden" id="profileCloseBtn" style="margin-top:12px;">Close</button>
+      </div>
+    </div>
+
+    <!-- ======= PAYWALL / UNLOCK ======= -->
+    <div class="modal" id="paywallModal">
+      <div class="modal-sheet">
+        <div style="font-size:46px; line-height:1.1;">🔒</div>
+        <h2>Unlock the full course</h2>
+        <p>To'liq kursni oching — barcha darslar sizniki bo'ladi</p>
+        <div class="pay-price">All 30 lessons — $29 (one time)<br /><span>or $2.99 per lesson</span></div>
+        <p class="pay-fam">Family? Ask Diana for your personal code 💛<br /><span>Oila a'zosimisiz? Dianadan shaxsiy kodingizni so'rang</span></p>
+        <input class="name-input" id="unlockCode" type="text" maxlength="24" autocomplete="off" placeholder="Unlock code — Kod" />
+        <div class="pay-error hidden" id="unlockError"></div>
+        <div class="pay-helper hidden" id="payHelper">After payment you'll receive your unlock code — enter it here.<br />To'lovdan so'ng sizga ochish kodi keladi — uni shu yerga kiriting.</div>
+        <button class="btn green" id="unlockBtn" style="margin-top:14px;">Unlock — Ochish</button>
+        <button class="btn" id="buyBtn" style="margin-top:12px;">Get the full course — $29</button>
+        <button class="btn ghost" id="paywallCloseBtn" style="margin-top:12px;">Not now — Hozir emas</button>
+      </div>
+    </div>
+
+    <div class="confetti" id="confetti"></div>
+    <div class="toast" id="toast"></div>
+
+    <script>
+    /* ==================== ICONS & MASCOT ==================== */
+    var IC = {
+      check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5 5L20 6.5"/></svg>',
+      play: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.8v14.4c0 .9 1 1.5 1.8 1L20 13a1.25 1.25 0 0 0 0-2L8.8 3.9C8 3.4 7 4 7 4.8z"/></svg>',
+      lock: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><rect x="5" y="10.5" width="14" height="9.5" rx="2.5" fill="currentColor" stroke="none"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg>',
+      star: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.6l2.8 5.9 6.5.8-4.8 4.4 1.3 6.4L12 17l-5.8 3.1 1.3-6.4L2.7 9.3l6.5-.8L12 2.6z"/></svg>',
+      starOff: '<svg viewBox="0 0 24 24" fill="#22365e"><path d="M12 2.6l2.8 5.9 6.5.8-4.8 4.4 1.3 6.4L12 17l-5.8 3.1 1.3-6.4L2.7 9.3l6.5-.8L12 2.6z"/></svg>',
+      book: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V4H6.5A2.5 2.5 0 0 0 4 6.5v13z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></svg>',
+      speaker: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 9v6h4l5 4.5v-15L8 9H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>',
+      mic: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor" stroke="none"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3"/></svg>',
+      trophy: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8M12 17v4M7 4h10v6a5 5 0 0 1-10 0V4z"/><path d="M7 6H4a2 2 0 0 0 0 4h3M17 6h3a2 2 0 0 1 0 4h-3"/></svg>',
+      flag: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V4"/><path d="M5 4h13l-2.5 4L18 12H5"/></svg>',
+      bolt: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M13 2L4.5 13.5H11L9.5 22 19 9.5h-6.5L13 2z"/></svg>',
+      chat: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-8 8H4l2.3-2.9A8 8 0 1 1 21 12z"/></svg>'
+    };
+    function mascotSVG(size){
+      return '<svg width="'+size+'" height="'+size+'" viewBox="0 0 100 100" aria-hidden="true">'
+        + '<defs><linearGradient id="mbg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5ea0ff"/><stop offset="1" stop-color="#1f6bff"/></linearGradient></defs>'
+        + '<ellipse cx="22" cy="58" rx="8" ry="13" fill="#1f6bff" transform="rotate(18 22 58)"/>'
+        + '<ellipse cx="78" cy="58" rx="8" ry="13" fill="#1f6bff" transform="rotate(-18 78 58)"/>'
+        + '<path d="M50 6c22 0 36 17 36 42 0 24-15 42-36 42S14 72 14 48C14 23 28 6 50 6z" fill="url(#mbg)"/>'
+        + '<ellipse cx="50" cy="42" rx="25" ry="19" fill="#ffffff"/>'
+        + '<path d="M36 40a4.5 5 0 1 0 9 0a4.5 5 0 1 0-9 0" fill="#12264d"/>'
+        + '<path d="M55 40a4.5 5 0 1 0 9 0a4.5 5 0 1 0-9 0" fill="#12264d"/>'
+        + '<path d="M42 51q8 6 16 0" fill="none" stroke="#12264d" stroke-width="3" stroke-linecap="round"/>'
+        + '<circle cx="29" cy="50" r="4" fill="#ffb3c2" opacity=".8"/><circle cx="71" cy="50" r="4" fill="#ffb3c2" opacity=".8"/>'
+        + '</svg>';
+    }
+
+    /* ==================== COURSE DATA ==================== */
+    var UNITS = [
+      { n:1, cls:'u1', name:'The Basics',        uz:'Asoslar — Week 1' },
+      { n:2, cls:'u2', name:'Real Life',         uz:'Haqiqiy hayot — Week 2' },
+      { n:3, cls:'u3', name:'Going Further',     uz:'Oldinga — Week 3' },
+      { n:4, cls:'u4', name:'Real Conversation', uz:'Jonli suhbat — Week 4' }
+    ];
+    function P(en, ph, uz){ return { en:en, ph:ph, uz:uz }; }
+    function F(before, after, options, answer, uz){ return { before:before, after:after, options:options, answer:answer, uz:uz }; }
+    function D(who, en, uz){ return { who:who, en:en, uz:uz }; }
+
+    var LESSONS = [
+      { id:'l1', day:1, unit:1, title:'Hello, My Name Is', goal:'Introduce yourself in English — O\'zingizni tanishtiring',
+        phrases:[ P('Hello','he-LOH','Salom'), P('Good morning','gud MOR-ning','Xayrli tong'), P('My name is ...','may neym iz','Mening ismim ...'), P('I am from Uzbekistan','ay am from Uz-be-ki-STAN','Men O\'zbekistondanman'), P('How are you?','hau ar yu','Qalaysiz?'), P('I\'m fine, thank you','aym fayn, thank yu','Yaxshiman, rahmat'), P('Nice to meet you','nays tu meet yu','Tanishganimdan xursandman') ],
+        fill: F('I','from Uzbekistan.', ['am','is','are'], 'am', 'Men O\'zbekistondanman'),
+        speak:'Hello. I am from Uzbekistan. Nice to meet you.',
+        dialogue:[ D('A','Hello! Good morning.','Salom! Xayrli tong.'), D('B','Hello! Good morning.','Salom! Xayrli tong.'), D('A','What is your name?','Ismingiz nima?'), D('B','My name is ... And you?','Mening ismim ... Sizchi?'), D('A','I am from Uzbekistan. How are you?','Men O\'zbekistondanman. Qalaysiz?'), D('B','I\'m fine, thank you. Nice to meet you!','Yaxshiman, rahmat. Tanishganimdan xursandman!') ] },
+      { id:'tobe', day:0, unit:1, bonus:true, title:'To Be Formula', goal:'The most important formula: I am, you are, he is — Eng muhim formula',
+        phrases:[ P('I am','ay am','Men ...man'), P('You are','yu ar','Siz ...siz'), P('He is','hi iz','U ... (erkak)'), P('She is','shi iz','U ... (ayol)'), P('It is','it iz','Bu ...'), P('We are','wi ar','Biz ...miz'), P('They are','they ar','Ular ...') ],
+        fill: F('She','my mother.', ['am','is','are'], 'is', 'U mening onam'),
+        speak:'I am fine. He is my father. She is my mother. They are my family.' },
+      { id:'l2', day:2, unit:1, title:'My Family', goal:'Talk about your family — Oilangiz haqida gapiring',
+        phrases:[ P('family','FA-mi-li','oila'), P('This is my father','this iz may FA-ther','Bu mening otam'), P('This is my mother','this iz may MA-ther','Bu mening onam'), P('He is my brother','hi iz may BRA-ther','U mening akam / ukam'), P('She is my sister','shi iz may SIS-ter','U mening opam / singlim'), P('His name is ...','hiz neym iz','Uning ismi ... (erkak)'), P('Her name is ...','her neym iz','Uning ismi ... (ayol)'), P('I have a big family','ay hav a big FA-mi-li','Mening katta oilam bor') ],
+        fill: F('This','my mother.', ['am','is','are'], 'is', 'Bu mening onam'),
+        speak:'This is my family. This is my father. This is my mother.',
+        dialogue:[ D('A','Is this your family?','Bu sizning oilangizmi?'), D('B','Yes. This is my father. His name is ...','Ha. Bu mening otam. Uning ismi ...'), D('A','And this?','Bu kim?'), D('B','This is my mother. Her name is ...','Bu mening onam. Uning ismi ...'), D('A','Do you have a brother?','Akangiz / ukangiz bormi?'), D('B','Yes, I have one brother. I have a big family.','Ha, bitta akam bor. Mening katta oilam bor.') ] },
+      { id:'l3', day:3, unit:1, title:'Numbers', goal:'Numbers 1–100, your age and phone number — Raqamlar, yosh, telefon',
+        phrases:[ P('One, two, three, four, five','wan, tu, three, for, fayv','Bir, ikki, uch, to\'rt, besh'), P('Six, seven, eight, nine, ten','siks, SE-ven, eyt, nayn, ten','Olti, yetti, sakkiz, to\'qqiz, o\'n'), P('How old are you?','hau old ar yu','Yoshingiz nechada?'), P('I am ... years old','ay am ... yirz old','Mening yoshim ... da'), P('What is your phone number?','wat iz yor foun NAM-ber','Telefon raqamingiz nima?'), P('My phone number is ...','may foun NAM-ber iz','Mening telefon raqamim ...') ],
+        fill: F('I','thirty years old.', ['am','is','are'], 'am', 'Mening yoshim o\'ttizda'),
+        speak:'How old are you? I am forty years old.' },
+      { id:'l4', day:4, unit:1, title:'My Day', goal:'Talk about your day — Kun tartibingiz haqida gapiring',
+        phrases:[ P('I wake up','ay weyk ap','Men uyg\'onaman'), P('I eat breakfast','ay eet BREK-fast','Men nonushta qilaman'), P('I drink tea','ay drink tee','Men choy ichaman'), P('I go to work','ay gou tu work','Men ishga boraman'), P('I sleep','ay sleep','Men uxlayman') ],
+        fill: F('I','up in the morning.', ['wake','wakes','sleep'], 'wake', 'Men ertalab uyg\'onaman'),
+        speak:'I wake up. I eat breakfast. I go to work.' },
+      { id:'l5', day:5, unit:1, title:'I Like / I Don\'t Like', goal:'Say what you like — Yoqtirgan narsangizni ayting',
+        phrases:[ P('I like tea','ay layk tee','Men choyni yoqtiraman'), P('I don\'t like coffee','ay dont layk KO-fi','Men qahvani yoqtirmayman'), P('I like bread','ay layk bred','Men nonni yoqtiraman'), P('I like meat','ay layk meet','Men go\'shtni yoqtiraman'), P('I like fruit','ay layk frut','Men mevani yoqtiraman') ],
+        fill: F('I','tea very much.', ['like','likes','liking'], 'like', 'Men choyni juda yoqtiraman'),
+        speak:'I like tea. I like bread. I don\'t like coffee.' },
+      { id:'l6', day:6, unit:1, title:'I Have, I Need, I Want', goal:'Have, need, want — Bor, kerak, xohlayman',
+        phrases:[ P('I have a house','ay hav a haus','Mening uyim bor'), P('I need water','ay need WO-ter','Menga suv kerak'), P('I want tea','ay wont tee','Men choy xohlayman'), P('I need help','ay need help','Menga yordam kerak'), P('I want to go','ay wont tu gou','Men bormoqchiman') ],
+        fill: F('I','a big family.', ['have','has','am'], 'have', 'Mening katta oilam bor'),
+        speak:'I have a family. I need water. I want tea.' },
+      { id:'l7', day:7, unit:1, title:'Review: About Myself', goal:'Week 1 review — 1-minute talk about yourself',
+        phrases:[ P('My name is ...','may neym iz','Mening ismim ...'), P('I am from Uzbekistan','ay am from Uz-be-ki-STAN','Men O\'zbekistondanman'), P('I have a big family','ay hav a big FA-mi-li','Mening katta oilam bor'), P('I like tea','ay layk tee','Men choyni yoqtiraman'), P('I wake up early','ay weyk ap ER-li','Men erta uyg\'onaman') ],
+        fill: F('They','my family.', ['am','is','are'], 'are', 'Ular mening oilam'),
+        speak:'Hello. My name is ... I am from Uzbekistan. I have a big family.' },
+      { id:'l8', day:8, unit:2, title:'At the Restaurant', goal:'Order food and drinks — Restoranda buyurtma bering',
+        phrases:[ P('The menu, please','the MEN-yu, pleez','Menyu, iltimos'), P('Water, please','WO-ter, pleez','Suv, iltimos'), P('It is delicious','it iz di-LI-shas','Bu juda mazali'), P('The bill, please','the bil, pleez','Hisobni bering, iltimos'), P('Thank you very much','thank yu VE-ri mach','Katta rahmat') ],
+        fill: F('Water,','.', ['please','thanks','yes'], 'please', 'Suv, iltimos'),
+        speak:'Water, please. The bill, please. Thank you very much.',
+        dialogue:[ D('A','Hello! The menu, please.','Salom! Menyu, iltimos.'), D('B','Here you are.','Marhamat.'), D('A','Water, please.','Suv, iltimos.'), D('B','Anything else?','Yana biror narsa?'), D('A','No, thank you. It is delicious! The bill, please.','Yo\'q, rahmat. Juda mazali! Hisobni bering.') ] },
+      { id:'l9', day:9, unit:2, title:'Shopping', goal:'Ask prices and buy things — Narx so\'rang va xarid qiling',
+        phrases:[ P('How much is it?','hau mach iz it','Bu qancha turadi?'), P('It is expensive','it iz ik-SPEN-siv','Bu qimmat'), P('It is cheap','it iz cheep','Bu arzon'), P('I will buy it','ay wil bay it','Men buni olaman'), P('Thank you, goodbye','thank yu, gud-BAY','Rahmat, xayr') ],
+        fill: F('How','is it?', ['much','many','old'], 'much', 'Bu qancha turadi?'),
+        speak:'How much is it? I will buy it.' },
+      { id:'l10', day:10, unit:2, title:'Directions', goal:'Ask the way — Yo\'l so\'rang',
+        phrases:[ P('Where is the market?','weyr iz the MAR-kit','Bozor qayerda?'), P('Go left','gou left','Chapga boring'), P('Go right','gou rayt','O\'ngga boring'), P('Go straight','gou streyt','To\'g\'riga boring'), P('Thank you for your help','thank yu for yor help','Yordamingiz uchun rahmat') ],
+        fill: F('Where','the hotel?', ['am','is','are'], 'is', 'Mehmonxona qayerda?'),
+        speak:'Where is the market? Go straight. Go left.' },
+      { id:'l11', day:11, unit:2, title:'Time & Days', goal:'Tell the time, today and tomorrow — Soat, bugun, ertaga',
+        phrases:[ P('What time is it?','wat taym iz it','Soat necha bo\'ldi?'), P('It is five o\'clock','it iz fayv a-KLOK','Soat besh'), P('Today','tu-DEY','Bugun'), P('Tomorrow','tu-MO-rou','Ertaga'), P('See you tomorrow','see yu tu-MO-rou','Ertaga ko\'rishamiz') ],
+        fill: F('See you','.', ['tomorrow','yesterday','today'], 'tomorrow', 'Ertaga ko\'rishamiz'),
+        speak:'What time is it? It is five o\'clock. See you tomorrow.' },
+      { id:'l12', day:12, unit:2, title:'Weather & Small Talk', goal:'Small talk and the weather — Ob-havo va qisqa suhbat',
+        phrases:[ P('How are you today?','hau ar yu tu-DEY','Bugun qalaysiz?'), P('I am fine, and you?','aym fayn, and yu','Yaxshiman, sizchi?'), P('It is sunny today','it iz SA-ni tu-DEY','Bugun havo quyoshli'), P('It is cold today','it iz kould tu-DEY','Bugun havo sovuq'), P('Have a nice day','hav a nays dey','Kuningiz xayrli o\'tsin') ],
+        fill: F('It','sunny today.', ['am','is','are'], 'is', 'Bugun havo quyoshli'),
+        speak:'How are you today? I am fine. It is sunny today.' },
+      { id:'l13', day:13, unit:2, title:'On the Phone', goal:'Speak on the phone — Telefonda gaplashing',
+        phrases:[ P('Hello?','he-LOH','Allo?'), P('Can I speak to Diana?','kan ay speek tu Di-A-na','Diana bilan gaplashsam bo\'ladimi?'), P('Please call me later','pleez kol mi LEY-ter','Iltimos, keyinroq qo\'ng\'iroq qiling'), P('I can\'t hear you','ay kant hir yu','Sizni eshitmayapman'), P('I will call you tomorrow','ay wil kol yu tu-MO-rou','Ertaga qo\'ng\'iroq qilaman') ],
+        fill: F('Please','me later.', ['call','calls','calling'], 'call', 'Iltimos, keyinroq qo\'ng\'iroq qiling'),
+        speak:'Hello. Can I speak to Diana? Please call me later.' },
+      { id:'l14', day:14, unit:2, title:'Review: Out & About', goal:'Week 2 review — shopping and restaurant role-play',
+        phrases:[ P('How much is it?','hau mach iz it','Bu qancha turadi?'), P('Water, please','WO-ter, pleez','Suv, iltimos'), P('Where is the market?','weyr iz the MAR-kit','Bozor qayerda?'), P('The bill, please','the bil, pleez','Hisobni bering, iltimos'), P('Thank you very much','thank yu VE-ri mach','Katta rahmat') ],
+        fill: F('Where','the market?', ['am','is','are'], 'is', 'Bozor qayerda?'),
+        speak:'Hello. How much is it? I will buy it. Thank you.' },
+      { id:'l15', day:15, unit:3, title:'Work & Jobs', goal:'Talk about work — Ish haqida gapiring',
+        phrases:[ P('What do you do?','wat du yu du','Nima ish qilasiz?'), P('I work','ay work','Men ishlayman'), P('This is my job','this iz may job','Bu mening ishim'), P('I work every day','ay work EV-ri dey','Men har kuni ishlayman'), P('I like my job','ay layk may job','Men ishimni yoqtiraman') ],
+        fill: F('What','you do?', ['do','does','are'], 'do', 'Nima ish qilasiz?'),
+        speak:'What do you do? I work. I like my job.' },
+      { id:'l16', day:16, unit:3, title:'Health', goal:'Say how you feel — Sog\'lig\'ingiz haqida ayting',
+        phrases:[ P('I feel sick','ay feel sik','Men o\'zimni yomon his qilyapman'), P('My head hurts','may hed herts','Boshim og\'riyapti'), P('I need a doctor','ay need a DOK-ter','Menga shifokor kerak'), P('I need medicine','ay need ME-di-sin','Menga dori kerak'), P('I feel better now','ay feel BE-ter nau','Endi o\'zimni yaxshi his qilyapman') ],
+        fill: F('I','a doctor.', ['need','needs','am'], 'need', 'Menga shifokor kerak'),
+        speak:'I feel sick. My head hurts. I need a doctor.' },
+      { id:'l17', day:17, unit:3, title:'Travel', goal:'Airport, hotel, tickets — Sayohat so\'zlari',
+        phrases:[ P('I need a room','ay need a rum','Menga xona kerak'), P('I have a ticket','ay hav a TI-kit','Mening chiptam bor'), P('Where is the airport?','weyr iz the EYR-port','Aeroport qayerda?'), P('I want to travel','ay wont tu TRA-vel','Men sayohat qilmoqchiman'), P('How much is the room?','hau mach iz the rum','Xona qancha turadi?') ],
+        fill: F('I','a room, please.', ['need','needs','am'], 'need', 'Menga xona kerak, iltimos'),
+        speak:'I need a room. I have a ticket. I want to travel.' },
+      { id:'l18', day:18, unit:3, title:'Yesterday — The Past', goal:'Talk about yesterday — Kecha haqida gapiring',
+        phrases:[ P('Yesterday I went to the market','YES-ter-dey ay went tu the MAR-kit','Kecha men bozorga bordim'), P('I ate lunch','ay eyt lanch','Men tushlik qildim'), P('I saw my friend','ay so may frend','Men do\'stimni ko\'rdim'), P('I was at home','ay woz at houm','Men uyda edim'), P('It was a good day','it woz a gud dey','Yaxshi kun edi') ],
+        fill: F('Yesterday I','to the market.', ['went','go','goes'], 'went', 'Kecha men bozorga bordim'),
+        speak:'Yesterday I went to the market. I was at home.' },
+      { id:'l19', day:19, unit:3, title:'Tomorrow — The Future', goal:'Talk about your plans — Rejalaringiz haqida gapiring',
+        phrases:[ P('Tomorrow I will go to the market','tu-MO-rou ay wil gou tu the MAR-kit','Ertaga men bozorga boraman'), P('I will call you','ay wil kol yu','Men sizga qo\'ng\'iroq qilaman'), P('I will visit my family','ay wil VI-zit may FA-mi-li','Men oilamnikiga boraman'), P('I want to travel','ay wont tu TRA-vel','Men sayohat qilmoqchiman'), P('Next week','nekst week','Keyingi hafta') ],
+        fill: F('Tomorrow I','go to the market.', ['will','would','am'], 'will', 'Ertaga men bozorga boraman'),
+        speak:'Tomorrow I will go to the market. I will call you.' },
+      { id:'l20', day:20, unit:3, title:'Question Master', goal:'Ask every question — Savol berishni o\'rganing',
+        phrases:[ P('What is this?','wat iz this','Bu nima?'), P('Where are you?','weyr ar yu','Siz qayerdasiz?'), P('When do we go?','wen du wi gou','Qachon boramiz?'), P('Why?','way','Nima uchun? / Nega?'), P('Can you help me?','kan yu help mi','Menga yordam bera olasizmi?') ],
+        fill: F('','you help me?', ['Can','Is','Am'], 'Can', 'Menga yordam bera olasizmi?'),
+        speak:'What is this? Where are you? Can you help me?' },
+      { id:'l21', day:21, unit:3, title:'Review: My Story', goal:'Week 3 review — yesterday and tomorrow in one talk',
+        phrases:[ P('Yesterday I went to work','YES-ter-dey ay went tu work','Kecha men ishga bordim'), P('Today I am at home','tu-DEY ay am at houm','Bugun men uydaman'), P('Tomorrow I will travel','tu-MO-rou ay wil TRA-vel','Ertaga men sayohat qilaman'), P('I was happy','ay woz HA-pi','Men xursand edim'), P('I will be happy','ay wil bi HA-pi','Men xursand bo\'laman') ],
+        fill: F('Yesterday I','at home.', ['was','were','am'], 'was', 'Kecha men uyda edim'),
+        speak:'Yesterday I was at home. Tomorrow I will travel.' },
+      { id:'l22', day:22, unit:4, title:'Talk About My Family', goal:'A 2-minute talk about your family',
+        phrases:[ P('I love my family','ay lav may FA-mi-li','Men oilamni sevaman'), P('My father works every day','may FA-ther works EV-ri dey','Otam har kuni ishlaydi'), P('My mother is kind','may MA-ther iz kaynd','Onam mehribon'), P('We eat together','wi eet tu-GE-ther','Biz birga ovqatlanamiz'), P('We are happy','wi ar HA-pi','Biz xursandmiz') ],
+        fill: F('We','happy.', ['am','is','are'], 'are', 'Biz xursandmiz'),
+        speak:'I love my family. We eat together. We are happy.' },
+      { id:'l23', day:23, unit:4, title:'My Home & My City', goal:'Talk about your home and city',
+        phrases:[ P('I live in a house','ay liv in a haus','Men uyda yashayman'), P('My home is big','may houm iz big','Mening uyim katta'), P('My city is beautiful','may SI-ti iz BYU-ti-ful','Mening shahrim chiroyli'), P('There is a market near my home','they-iz a MAR-kit nir may houm','Uyim yaqinida bozor bor'), P('I like my city','ay layk may SI-ti','Men shahrimni yoqtiraman') ],
+        fill: F('My city','beautiful.', ['am','is','are'], 'is', 'Mening shahrim chiroyli'),
+        speak:'I live in a house. My city is beautiful. I like my city.' },
+      { id:'l24', day:24, unit:4, title:'Opinions', goal:'Say what you think — Fikringizni ayting',
+        phrases:[ P('I think it is good','ay think it iz gud','Menimcha, bu yaxshi'), P('I think so','ay think sou','Menimcha ham shunday'), P('I don\'t think so','ay dont think sou','Menimcha unday emas'), P('Because I like it','bi-KOZ ay layk it','Chunki men uni yoqtiraman'), P('I like it because it is good','ay layk it bi-KOZ it iz gud','Men uni yoqtiraman, chunki u yaxshi') ],
+        fill: F('I','it is good.', ['think','thinks','am'], 'think', 'Menimcha, bu yaxshi'),
+        speak:'I think it is good because I like it.' },
+      { id:'l25', day:25, unit:4, title:'Tell a Short Story', goal:'Tell a story about yesterday',
+        phrases:[ P('Yesterday was a good day','YES-ter-dey woz a gud dey','Kecha yaxshi kun edi'), P('First, I went to the market','ferst, ay went tu the MAR-kit','Avval, men bozorga bordim'), P('Then, I ate lunch','then, ay eyt lanch','Keyin, men tushlik qildim'), P('After that, I went home','AF-ter that, ay went houm','Shundan so\'ng, men uyga bordim'), P('I was very happy','ay woz VE-ri HA-pi','Men juda xursand edim') ],
+        fill: F('First, I','to the market.', ['went','go','goes'], 'went', 'Avval, men bozorga bordim'),
+        speak:'Yesterday was a good day. First, I went to the market. Then, I ate lunch. I was happy.' },
+      { id:'l26', day:26, unit:4, title:'Polite English', goal:'Be polite in English — Xushmuomala bo\'ling',
+        phrases:[ P('Excuse me','ik-SKYUZ mi','Kechirasiz'), P('I am sorry','ay am SO-ri','Uzr so\'rayman'), P('Thank you very much','thank yu VE-ri mach','Katta rahmat'), P('You are welcome','yu ar WEL-kam','Arzimaydi'), P('Please','pleez','Iltimos') ],
+        fill: F('Thank you','much.', ['very','so','too'], 'very', 'Katta rahmat'),
+        speak:'Excuse me. I am sorry. Thank you very much. You are welcome.' },
+      { id:'l27', day:27, unit:4, title:'Help Phrases', goal:'Ask for help in English — Yordam so\'rang',
+        phrases:[ P('I don\'t understand','ay dont an-der-STAND','Men tushunmayapman'), P('Please speak slowly','pleez speek SLOU-li','Iltimos, sekin gapiring'), P('Please repeat','pleez ri-PEET','Iltimos, qaytaring'), P('What does it mean?','wat daz it meen','Bu nima degani?'), P('How do you say it in English?','hau du yu sey it in ING-lish','Bu inglizcha qanday aytiladi?') ],
+        fill: F('I don\'t','.', ['understand','understands','understanding'], 'understand', 'Men tushunmayapman'),
+        speak:'I don\'t understand. Please speak slowly. Please repeat.' },
+      { id:'l28', day:28, unit:4, title:'Big Role-Play', goal:'Everything together: directions + shopping + restaurant',
+        phrases:[ P('Excuse me, where is the market?','ik-SKYUZ mi, weyr iz the MAR-kit','Kechirasiz, bozor qayerda?'), P('How much is it?','hau mach iz it','Bu qancha turadi?'), P('I will buy it','ay wil bay it','Men buni olaman'), P('Water, please','WO-ter, pleez','Suv, iltimos'), P('Thank you very much','thank yu VE-ri mach','Katta rahmat') ],
+        fill: F('Excuse',', where is the market?', ['me','my','I'], 'me', 'Kechirasiz, bozor qayerda?'),
+        speak:'Excuse me. Where is the market? How much is it? I will buy it.',
+        dialogue:[ D('A','Excuse me, where is the market?','Kechirasiz, bozor qayerda?'), D('B','Go straight, then go left.','To\'g\'riga boring, keyin chapga.'), D('A','Thank you. How much is it?','Rahmat. Bu qancha turadi?'), D('B','Ten dollars.','O\'n dollar.'), D('A','I will buy it. Thank you very much!','Men olaman. Katta rahmat!') ] },
+      { id:'l29', day:29, unit:4, title:'Fast Answers', goal:'Answer fast — no translating in your head!',
+        phrases:[ P('I am fine, thank you','aym fayn, thank yu','Yaxshiman, rahmat'), P('I am from Uzbekistan','ay am from Uz-be-ki-STAN','Men O\'zbekistondanman'), P('I have a big family','ay hav a big FA-mi-li','Mening katta oilam bor'), P('I will go tomorrow','ay wil gou tu-MO-rou','Men ertaga boraman'), P('Yes, I can','yes, ay kan','Ha, qila olaman') ],
+        fill: F('Are you from Uzbekistan? — Yes, I','.', ['am','is','are'], 'am', 'Ha, men O\'zbekistondanman'),
+        speak:'I am from Uzbekistan. I am fine, thank you.' },
+      { id:'l30', day:30, unit:4, title:'FINAL: My 3-Minute Speech', goal:'The final speech: myself, my family, my day, my plans',
+        phrases:[ P('Hello, my name is ...','he-LOH, may neym iz','Salom, mening ismim ...'), P('This is my family','this iz may FA-mi-li','Bu mening oilam'), P('I wake up and I go to work','ay weyk ap and ay gou tu work','Men uyg\'onaman va ishga boraman'), P('Tomorrow I will travel','tu-MO-rou ay wil TRA-vel','Ertaga men sayohat qilaman'), P('Thank you very much','thank yu VE-ri mach','Katta rahmat') ],
+        fill: F('Tomorrow I','travel.', ['will','would','am'], 'will', 'Ertaga men sayohat qilaman'),
+        speak:'Hello. I am from Uzbekistan. This is my family. Tomorrow I will travel. Thank you.' }
+    ];
+    var BADGES = [
+      { id:'first',  name:'First Steps',    uz:'Birinchi qadam',  desc:'Finish your first lesson',            icon:'flag',   test:function(p){ return countDone(p) >= 1; } },
+      { id:'tobe',   name:'To Be Master',   uz:'"To be" ustasi',  desc:'Finish the To Be Formula lesson',     icon:'star',   test:function(p){ return !!p.done['tobe']; } },
+      { id:'xp100',  name:'100 XP',         uz:'100 ball',        desc:'Earn 100 XP',                         icon:'bolt',   test:function(p){ return p.xp >= 100; } },
+      { id:'week1',  name:'Week 1 Hero',    uz:'1-hafta qahramoni', desc:'Finish all of Unit 1 (7 lessons)',  icon:'trophy', test:function(p){ return unitDone(p,1) >= 7; } },
+      { id:'perfect',name:'Perfect Voice',  uz:'Mukammal ovoz',   desc:'Get 3 stars in a lesson',             icon:'mic',    test:function(p){ return p.perfect >= 1; } },
+      { id:'streak3',name:'3-Day Streak',   uz:'3 kunlik seriya', desc:'Practice 3 days in a row',            icon:'chat',   test:function(p){ return p.bestStreak >= 3; } },
+      { id:'half',   name:'Halfway There',  uz:'Yarmi tayyor',    desc:'Finish 15 lessons',                   icon:'book',   test:function(p){ return countDone(p) >= 15; } },
+      { id:'xp500',  name:'500 XP',         uz:'500 ball',        desc:'Earn 500 XP',                         icon:'bolt',   test:function(p){ return p.xp >= 500; } },
+      { id:'streak7',name:'7-Day Streak',   uz:'7 kunlik seriya', desc:'Practice 7 days in a row',            icon:'chat',   test:function(p){ return p.bestStreak >= 7; } },
+      { id:'champ',  name:'Champion',       uz:'Chempion',        desc:'Finish all 30 lessons!',              icon:'trophy', test:function(p){ return countDone(p) >= 30; } }
+    ];
+</script>
+
+    <script>
+    /* ==================== STATE (saved on this phone) ==================== */
+    var LS_KEY = 'familyEnglishSpeakingApp.v1';
+    var SWATCH_GRADIENTS = [
+      'linear-gradient(145deg,#f59e0b,#ea580c)',
+      'linear-gradient(145deg,#06b6d4,#2563eb)',
+      'linear-gradient(145deg,#34d399,#059669)',
+      'linear-gradient(145deg,#f472b6,#db2777)',
+      'linear-gradient(145deg,#a78bfa,#7c3aed)',
+      'linear-gradient(145deg,#fb7185,#e11d48)'
+    ];
+    function freshProfile(name, color){ return { name: name || 'Learner', color: (typeof color === 'number' ? color : 0), xp:0, done:{}, streak:0, bestStreak:0, lastDay:'', todayDate:'', todayCount:0, perfect:0, unlocked:false }; }
+    function letterOf(name){ var c = String(name || '?').trim().charAt(0); return c ? c.toUpperCase() : '?'; }
+    function avatarCls(p){ return 'c' + (((p && p.color) || 0) % 6); }
+    function totalStars(p){ var n = 0; for (var k in p.done) n += (p.done[k].stars || 0); return n; }
+    var state = { current:null, profiles:{} };
+    try {
+      var saved = localStorage.getItem(LS_KEY);
+      if (saved) {
+        var parsed = JSON.parse(saved);
+        if (parsed && parsed.profiles) {
+          state = parsed;
+          // migrate the old fixed Dad / Brother profiles into named profiles, keeping all progress
+          for (var key in state.profiles) {
+            var pr = state.profiles[key];
+            if (!pr.name) {
+              if (key === 'dad') { pr.name = 'Dad'; pr.color = 0; }
+              else if (key === 'brother') { pr.name = 'Brother'; pr.color = 1; }
+              else { pr.name = 'Learner'; pr.color = 0; }
+            }
+            if (typeof pr.color !== 'number') pr.color = (key === 'brother' ? 1 : 0);
+            if (typeof pr.unlocked !== 'boolean') pr.unlocked = false;
+          }
+        }
+      }
+    } catch(e){}
+    function save(){ try { localStorage.setItem(LS_KEY, JSON.stringify(state)); } catch(e){} }
+    function P_(){ return state.profiles[state.current] || freshProfile('Learner', 0); }
+    function hasProfile(){ return !!state.profiles[state.current]; }
+    function todayStr(){ var d=new Date(); return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2); }
+    function countDone(p){ var n=0; for (var k in p.done) n++; return n; }
+    function unitDone(p,u){ var n=0; LESSONS.forEach(function(l){ if (l.unit===u && p.done[l.id]) n++; }); return n; }
+    function lessonById(id){ for (var i=0;i<LESSONS.length;i++) if (LESSONS[i].id===id) return LESSONS[i]; return null; }
+    function isUnlocked(p, idx){
+      if (idx===0) return true;
+      if (p.done[LESSONS[idx-1].id]) return true;
+      // a bonus lesson never blocks the path: the lesson after it can open from the one before it
+      if (LESSONS[idx-1].bonus && idx >= 2 && p.done[LESSONS[idx-2].id]) return true;
+      return false;
+    }
+    /* Lessons 1 and 2 are free for everyone; everything else (Lessons 3-30 and the
+       To Be Bonus) stays locked until this profile is unlocked with a code. */
+    function isPayLocked(p, lesson){
+      if (!p || p.unlocked) return false;
+      return lesson.id !== 'l1' && lesson.id !== 'l2';
+    }
+    function famCode(name){ var s=(name||'').trim().toLowerCase()+'|vera-fam-2026'; var h=5381; for(var i=0;i<s.length;i++){ h=((h*33) ^ s.charCodeAt(i))>>>0; } var chars='ABCDEFGHJKMNPQRSTUVWXYZ23456789'; var out=''; for(var j=0;j<6;j++){ h=((h*33) ^ (h>>>13) ^ (j+11))>>>0; out+=chars[h % chars.length]; } return out; }
+    var LEVELS = [0,50,120,220,350,500,700,950,1250,1600,2000];
+    function levelOf(xp){ var lv=1; for (var i=0;i<LEVELS.length;i++) if (xp>=LEVELS[i]) lv=i+1; return lv; }
+
+    /* ==================== HELPERS ==================== */
+    function $(id){ return document.getElementById(id); }
+    function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;'); }
+    function shuffle(a){ a=a.slice(); for (var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=a[i]; a[i]=a[j]; a[j]=t; } return a; }
+    var toastTimer=null;
+    function toast(msg){ var t=$('toast'); t.textContent=msg; t.classList.add('show'); clearTimeout(toastTimer); toastTimer=setTimeout(function(){ t.classList.remove('show'); }, 3400); }
+    function speakText(text, slow){
+      try {
+        window.speechSynthesis.cancel();
+        var u = new SpeechSynthesisUtterance(text.replace(/\.\.\./g,''));
+        u.lang='en-US'; u.rate = slow ? 0.62 : 0.88;
+        var voices = window.speechSynthesis.getVoices();
+        for (var i=0;i<voices.length;i++){ if (voices[i].lang && voices[i].lang.indexOf('en')===0){ u.voice=voices[i]; break; } }
+        window.speechSynthesis.speak(u);
+      } catch(e){}
+    }
+    if ('speechSynthesis' in window) { try { window.speechSynthesis.getVoices(); } catch(e){} }
+    function xpFloat(anchor, amount){
+      var r = anchor.getBoundingClientRect();
+      var el = document.createElement('div'); el.className='xp-float'; el.textContent='+'+amount+' XP';
+      el.style.left = (r.left + r.width/2 - 30)+'px'; el.style.top = (r.top - 6)+'px';
+      document.body.appendChild(el); setTimeout(function(){ el.remove(); }, 1150);
+    }
+    function confetti(){
+      var c=$('confetti'); c.innerHTML=''; c.classList.add('on');
+      var colors=['#1f6bff','#2ecc71','#ffc531','#ff4d6d','#3ec6f3','#a78bfa'];
+      for (var i=0;i<44;i++){
+        var p=document.createElement('i');
+        p.style.left=(Math.random()*100)+'%';
+        p.style.background=colors[i%colors.length];
+        p.style.animationDuration=(1.4+Math.random()*1.4)+'s';
+        p.style.animationDelay=(Math.random()*0.35)+'s';
+        p.style.transform='rotate('+(Math.random()*360)+'deg)';
+        c.appendChild(p);
+      }
+      setTimeout(function(){ c.classList.remove('on'); c.innerHTML=''; }, 3400);
+    }
+
+    /* ==================== RENDER: TOP BAR / HOME ==================== */
+    function renderTop(){
+      var p = P_(); var has = hasProfile();
+      $('chipAvatar').textContent = has ? letterOf(p.name) : '+';
+      $('chipAvatar').className = 'avatar ' + avatarCls(p);
+      $('chipName').textContent = has ? p.name : 'Add your name';
+      $('statStreak').textContent = p.streak;
+      $('statXp').textContent = p.xp;
+      $('statHearts').textContent = 5;
+      var lv = levelOf(p.xp);
+      $('levelBadge').textContent = 'LEVEL ' + lv;
+      var cur = LEVELS[lv-1] || 0, next = LEVELS[lv] || cur + 500;
+      var pct = Math.min(100, Math.round((p.xp - cur) / (next - cur) * 100));
+      $('levelFill').style.width = pct + '%';
+      $('levelNext').textContent = (next - p.xp) + ' XP to level ' + (lv + 1);
+    }
+    function renderHero(){
+      var p = P_();
+      $('mascotHero').innerHTML = mascotSVG(84);
+      if (!hasProfile()){
+        $('heroTitle').textContent = 'Welcome! 👋';
+        $('heroText').textContent = 'First, add your name — tap "Add your name" at the top. Your XP, streak and lessons are saved under your name only, separate from everyone else.';
+        $('goalRingFg').style.strokeDashoffset = '188.5';
+        $('goalRingText').textContent = '0/1';
+        return;
+      }
+      var doneToday = (p.todayDate === todayStr()) ? p.todayCount : 0;
+      var circ = 188.5;
+      $('goalRingFg').style.strokeDashoffset = String(circ * (1 - Math.min(1, doneToday / 1)));
+      $('goalRingText').textContent = Math.min(doneToday,1) + '/1';
+      var nextIdx = -1;
+      for (var i=0;i<LESSONS.length;i++){ if (!p.done[LESSONS[i].id]){ nextIdx=i; break; } }
+      if (nextIdx === -1){ $('heroTitle').textContent = 'You finished everything! 🏆'; $('heroText').textContent = 'All 30 lessons done. Tap any lesson to practice again and keep your streak!'; }
+      else if (countDone(p) === 0){ $('heroTitle').textContent = 'Salom, ' + p.name + '! 👋'; $('heroText').textContent = 'Tap the blue lesson, listen, and say every phrase OUT LOUD. Speaking is the goal — mistakes are fine!'; }
+      else { $('heroTitle').textContent = 'Good to see you again!'; $('heroText').textContent = 'Next: Lesson ' + (LESSONS[nextIdx].day || '★') + ' — ' + LESSONS[nextIdx].title + '. Keep the streak alive!'; }
+    }
+    function starsRow(stars){
+      var h='';
+      for (var i=0;i<3;i++) h += '<span style="display:inline-block;width:16px;height:16px;">' + (i<stars ? '<svg viewBox="0 0 24 24" fill="#ffc531"><path d="M12 2.6l2.8 5.9 6.5.8-4.8 4.4 1.3 6.4L12 17l-5.8 3.1 1.3-6.4L2.7 9.3l6.5-.8L12 2.6z"/></svg>' : IC.starOff) + '</span>';
+      return h;
+    }
+    function renderPath(){
+      var p = P_(); var root = $('pathRoot'); root.innerHTML = '';
+      var offsets = [0,1,0,2];
+      var currentMarked = false;
+      LESSONS.forEach(function(lesson, idx){
+        if (idx===0 || LESSONS[idx-1].unit !== lesson.unit){
+          var u = UNITS[lesson.unit-1];
+          var head = document.createElement('div');
+          head.className = 'unit-head ' + u.cls;
+          head.innerHTML = '<div class="u-kicker">Unit ' + u.n + '</div><h2>' + esc(u.name) + '</h2><p>' + esc(u.uz) + '</p><div class="u-count">' + unitDone(p, lesson.unit) + ' / ' + LESSONS.filter(function(l){return l.unit===lesson.unit;}).length + '</div>';
+          root.appendChild(head);
+        }
+        var doneRec = p.done[lesson.id];
+        var unlocked = isUnlocked(p, idx);
+        var payLocked = isPayLocked(p, lesson);
+        var playable = unlocked && !payLocked;
+        var isCurrent = playable && !doneRec && !currentMarked;
+        if (isCurrent) currentMarked = true;
+        var row = document.createElement('div');
+        row.className = 'path';
+        var nodeRow = document.createElement('div');
+        nodeRow.className = 'node-row off-' + offsets[idx % offsets.length];
+        var wrap = document.createElement('div'); wrap.className = 'node-wrap';
+        wrap.setAttribute('data-lesson', lesson.id);
+        var cls = doneRec ? 'done' : (payLocked ? 'locked' : (playable ? 'current' : 'locked'));
+        if (lesson.bonus && playable && !doneRec) cls = 'bonus';
+        if (lesson.bonus && doneRec) cls = 'done';
+        var icon = doneRec ? IC.check : (payLocked ? IC.lock : (!playable ? IC.lock : IC.play));
+        if (lesson.bonus && playable) icon = IC.star;
+        var label = lesson.bonus ? 'BONUS ⭐' : 'DAY ' + lesson.day;
+        wrap.innerHTML =
+          (isCurrent ? '<div class="start-bubble">START</div>' : '') +
+          '<button class="node ' + cls + '" aria-label="' + esc(lesson.title) + '">' + icon + '</button>' +
+          '<div class="node-label">' + esc(lesson.title) + '</div>' +
+          '<div class="node-sub">' + label + ' · ' + esc(lesson.goal.split('—')[0].trim()) + '</div>' +
+          (doneRec ? '<div class="node-stars">' + starsRow(doneRec.stars) + '</div>' : '');
+        var btn = wrap.querySelector('.node');
+        if (payLocked){
+          btn.addEventListener('click', function(){
+            if (!hasProfile()){ openProfileModal(); toast('✏️ Add your name first — then your progress is saved under your name!'); return; }
+            openPaywall();
+          });
+        } else if (playable){
+          btn.addEventListener('click', function(){ startLesson(lesson.id); });
+        } else {
+          btn.addEventListener('click', function(){ toast('🔒 Finish the lesson before this one first! Avval oldingi darsni tugating.'); });
+        }
+        nodeRow.appendChild(wrap); row.appendChild(nodeRow); root.appendChild(row);
+      });
+    }
+    function renderBadges(){
+      var p = P_(); var grid = $('badgeGrid'); grid.innerHTML = '';
+      BADGES.forEach(function(b){
+        var earned = b.test(p);
+        var el = document.createElement('div');
+        el.className = 'badge-card ' + (earned ? 'earned' : 'locked');
+        el.innerHTML = '<div class="b-ic">' + (IC[b.icon] || IC.star) + '</div><h3>' + esc(b.name) + '</h3><p>' + esc(b.uz) + '<br>' + esc(b.desc) + '</p>';
+        grid.appendChild(el);
+      });
+    }
+    function renderBoard(){
+      var root = $('boardRoot'); root.innerHTML = '';
+      var arr = Object.keys(state.profiles).map(function(k){ return { key:k, p:state.profiles[k] }; });
+      if (!arr.length){
+        var empty = document.createElement('div');
+        empty.className = 'card'; empty.style.marginBottom = '12px';
+        empty.innerHTML = '<b style="font-size:16px;">No learners yet</b><p style="color:var(--muted); font-weight:700; margin:6px 0 0; line-height:1.55; font-size:14.5px;">Tap "+ Add a learner" below — each person adds their own name and gets their own progress here.</p>';
+        root.appendChild(empty);
+        return;
+      }
+      arr.sort(function(a,b){ return b.p.xp - a.p.xp; });
+      var medals = ['🥇','🥈','🥉'];
+      arr.forEach(function(row, i){
+        var el = document.createElement('div');
+        el.className = 'lb-row' + (i===0 && row.p.xp>0 ? ' leader' : '');
+        el.innerHTML = '<div class="rank">' + (medals[i] || (i+1)) + '</div>' +
+          '<span class="avatar ' + avatarCls(row.p) + '" style="width:46px;height:46px;font-size:20px;">' + letterOf(row.p.name) + '</span>' +
+          '<div class="who"><b>' + esc(row.p.name) + '</b> <span style="display:inline;color:var(--gold);font-weight:900;">' + (row.key===state.current ? '· YOU' : '') + '</span><span>Level ' + levelOf(row.p.xp) + ' · ' + countDone(row.p) + ' / 30 lessons · ⭐ ' + totalStars(row.p) + ' stars · 🔥 ' + row.p.streak + ' day streak</span></div>' +
+          '<div class="xp-big">' + row.p.xp + '<span>XP</span></div>';
+        root.appendChild(el);
+      });
+    }
+    function renderAll(){ renderTop(); renderHero(); renderPath(); renderBadges(); renderBoard(); }
+
+    /* ==================== VIEWS & PROFILE ==================== */
+    document.querySelectorAll('.nav-btn').forEach(function(btn){
+      btn.addEventListener('click', function(){
+        document.querySelectorAll('.nav-btn').forEach(function(b){ b.classList.remove('active'); });
+        btn.classList.add('active');
+        document.querySelectorAll('.view').forEach(function(v){ v.classList.remove('active'); });
+        $('view-' + btn.getAttribute('data-view')).classList.add('active');
+        window.scrollTo({ top:0 });
+      });
+    });
+    var selectedColor = 0;
+    function buildSwatches(){
+      var row = $('swatchRow'); row.innerHTML = '';
+      SWATCH_GRADIENTS.forEach(function(g, i){
+        var b = document.createElement('button');
+        b.className = 'swatch' + (i === selectedColor ? ' sel' : '');
+        b.style.background = g;
+        b.setAttribute('aria-label', 'Color ' + (i + 1));
+        b.addEventListener('click', function(){
+          selectedColor = i;
+          row.querySelectorAll('.swatch').forEach(function(s, j){ s.classList.toggle('sel', j === i); });
+        });
+        row.appendChild(b);
+      });
+    }
+    function renderProfilePicker(){
+      var keys = Object.keys(state.profiles);
+      selectedColor = keys.length % SWATCH_GRADIENTS.length;
+      buildSwatches();
+      $('profileModalTitle').textContent = keys.length === 0 ? 'Welcome! What is your name?' : 'Who is learning?';
+      $('profileModalSub').textContent = keys.length === 0
+        ? 'Everyone starts by adding their name. Your XP, streak, stars and lessons are saved under your name only — separate from everyone else.'
+        : 'Tap your name to continue — or add a new name below. Each person\'s progress stays separate.';
+      $('addBoxTitle').textContent = keys.length === 0 ? '✏️ Add your name to start' : '✏️ New learner? Add your name';
+      $('profileCloseBtn').classList.toggle('hidden', !hasProfile());
+      var list = $('profileList'); list.innerHTML = '';
+      keys.map(function(k){ return { key:k, p:state.profiles[k] }; })
+        .sort(function(a,b){ return b.p.xp - a.p.xp; })
+        .forEach(function(row){
+          var b = document.createElement('button');
+          b.className = 'profile-row' + (row.key === state.current ? ' current' : '');
+          b.innerHTML = '<span class="avatar ' + avatarCls(row.p) + '">' + letterOf(row.p.name) + '</span>' +
+            '<span class="pr-who"><b>' + esc(row.p.name) + '</b><span>Level ' + levelOf(row.p.xp) + ' · ' + countDone(row.p) + ' / 30 lessons · ⭐ ' + totalStars(row.p) + ' · 🔥 ' + row.p.streak + '</span></span>' +
+            (row.key === state.current ? '<span class="pr-check">✓ Playing</span>' : '<span class="pr-check" style="color:var(--sky);">Tap to play →</span>');
+          b.addEventListener('click', function(){
+            state.current = row.key;
+            save(); $('profileModal').classList.remove('open');
+            renderAll();
+            toast('Salom, ' + row.p.name + '! Let\'s speak English! 🎤');
+          });
+          list.appendChild(b);
+        });
+    }
+    function openProfileModal(){
+      renderProfilePicker();
+      $('profileModal').classList.add('open');
+      if (!hasProfile()) setTimeout(function(){ try { $('newName').focus(); } catch(e){} }, 250);
+    }
+    function addProfileFromForm(){
+      var name = $('newName').value.replace(/\s+/g, ' ').trim();
+      if (!name){ toast('✏️ Write your name first! Avval ismingizni yozing.'); $('newName').focus(); return; }
+      var lower = name.toLowerCase();
+      for (var k in state.profiles){
+        if (state.profiles[k].name.toLowerCase() === lower){
+          toast('👋 "' + name + '" is already here — tap that name above to continue!');
+          return;
+        }
+      }
+      var id = 'p' + Date.now().toString(36) + Math.floor(Math.random() * 9999);
+      state.profiles[id] = freshProfile(name, selectedColor);
+      state.current = id;
+      $('newName').value = '';
+      save();
+      $('profileModal').classList.remove('open');
+      renderAll();
+      confetti();
+      toast('Salom, ' + name + '! 🎉 Your own progress starts now — tap Lesson 1!');
+    }
+    $('profileChip').addEventListener('click', openProfileModal);
+    $('addLearnerBtn').addEventListener('click', openProfileModal);
+    $('addProfileBtn').addEventListener('click', addProfileFromForm);
+    $('newName').addEventListener('keydown', function(ev){ if (ev.key === 'Enter'){ ev.preventDefault(); addProfileFromForm(); } });
+    $('profileCloseBtn').addEventListener('click', function(){ $('profileModal').classList.remove('open'); });
+
+    /* ==================== PAYWALL / UNLOCK ==================== */
+    function openPaywall(){
+      $('unlockError').classList.add('hidden');
+      $('payHelper').classList.add('hidden');
+      $('unlockCode').value = '';
+      $('unlockCode').classList.remove('code-flash');
+      $('paywallModal').classList.add('open');
+    }
+    function closePaywall(){ $('paywallModal').classList.remove('open'); }
+    function tryUnlock(){
+      if (!hasProfile()){ closePaywall(); openProfileModal(); return; }
+      var p = P_();
+      var code = $('unlockCode').value.trim().toUpperCase();
+      if (code === 'SPEAK-FULL-7391' || code === famCode(p.name)){
+        p.unlocked = true;
+        save(); // unlock is permanent for this profile — persist immediately
+        closePaywall();
+        renderAll(); // refresh the path so every lock disappears for this profile
+        confetti();
+        toast('Unlocked! 🎉 All lessons are open — barcha darslar ochildi!');
+      } else {
+        var err = $('unlockError');
+        err.textContent = '🙂 Hmm, that code didn\'t work. Check it and try again! — Bu kod ishlamadi, tekshirib qayta urining.';
+        err.classList.remove('hidden');
+      }
+    }
+    $('unlockBtn').addEventListener('click', tryUnlock);
+    $('unlockCode').addEventListener('keydown', function(ev){ if (ev.key === 'Enter'){ ev.preventDefault(); tryUnlock(); } });
+    $('buyBtn').addEventListener('click', function(){
+      $('payHelper').classList.remove('hidden');
+      var inp = $('unlockCode');
+      inp.classList.add('code-flash');
+      try { inp.focus(); } catch(e){}
+    });
+    $('paywallCloseBtn').addEventListener('click', closePaywall);
+
+    /* ==================== RESUME BANNER ==================== */
+    function nextLessonTarget(p){
+      var firstIncomplete = null;
+      for (var i=0;i<LESSONS.length;i++){
+        if (p.done[LESSONS[i].id]) continue;
+        if (!firstIncomplete) firstIncomplete = LESSONS[i];
+        if (isUnlocked(p, i) && !isPayLocked(p, LESSONS[i])) return LESSONS[i];
+      }
+      return firstIncomplete;
+    }
+    function showResumeBanner(){
+      if (!hasProfile()) return;
+      var p = P_();
+      $('resumeTitle').textContent = 'Welcome back, ' + p.name + '! 👋';
+      var nxt = nextLessonTarget(p);
+      $('resumeSub').textContent = nxt
+        ? 'Xush kelibsiz! Next up: ' + (nxt.bonus ? 'Bonus — ' : 'Lesson ' + nxt.day + ' — ') + nxt.title
+        : 'Xush kelibsiz! You finished all 30 lessons 🏆 — tap any lesson to practice again.';
+      $('resumeBanner').classList.remove('hidden');
+    }
+    $('resumeBtn').addEventListener('click', function(){
+      var nxt = nextLessonTarget(P_());
+      if (!nxt){ window.scrollTo({ top:0, behavior:'smooth' }); return; }
+      var el = document.querySelector('[data-lesson="' + nxt.id + '"]');
+      if (el){
+        el.scrollIntoView({ behavior:'smooth', block:'center' });
+        el.classList.add('flash');
+        setTimeout(function(){ el.classList.remove('flash'); }, 1800);
+      }
+    });
+    $('resumeClose').addEventListener('click', function(){ $('resumeBanner').classList.add('hidden'); });
+    /* ==================== LESSON PLAYER ==================== */
+    var session = null;
+    function buildSteps(lesson){
+      var steps = [{ type:'intro' }];
+      lesson.phrases.forEach(function(ph){ steps.push({ type:'phrase', ph:ph }); });
+      var qs = buildQuizzes(lesson);
+      qs.forEach(function(q){ steps.push({ type:'quiz', q:q }); });
+      steps.push({ type:'fill', f:lesson.fill });
+      if (lesson.dialogue) steps.push({ type:'dialogue' });
+      steps.push({ type:'speak' });
+      return steps;
+    }
+    function buildQuizzes(lesson){
+      var phr = lesson.phrases; var qs = [];
+      var idxs = shuffle(phr.map(function(_,i){ return i; })).slice(0, Math.min(3, phr.length));
+      idxs.forEach(function(pi, n){
+        var target = phr[pi];
+        var others = shuffle(phr.filter(function(_,i){ return i!==pi; })).slice(0,2);
+        if (n % 2 === 0){
+          qs.push({ prompt:'How do you say this in English?', show: target.uz, options: shuffle([target.en].concat(others.map(function(o){ return o.en; }))), answer: target.en, sayIt: target.en });
+        } else {
+          qs.push({ prompt:'What does this mean? — Bu nima degani?', show: target.en, options: shuffle([target.uz].concat(others.map(function(o){ return o.uz; }))), answer: target.uz, sayIt: target.en });
+        }
+      });
+      return qs;
+    }
+    function startLesson(id){
+      var lesson = lessonById(id); if (!lesson) return;
+      if (!hasProfile()){ openProfileModal(); toast('✏️ Add your name first — then your progress is saved under your name!'); return; }
+      if (isPayLocked(P_(), lesson)){ openPaywall(); return; }
+      session = { lesson: lesson, steps: buildSteps(lesson), i: 0, hearts: 5, xp: 0, mistakes: 0, answered: {} };
+      $('player').classList.add('open');
+      document.body.style.overflow = 'hidden';
+      renderStep();
+    }
+    function closeLesson(){
+      $('player').classList.remove('open');
+      document.body.style.overflow = '';
+      try { window.speechSynthesis.cancel(); } catch(e){}
+      if (recog) { try { recog.stop(); } catch(e){} }
+      cancelRecording();
+      session = null;
+    }
+    $('pClose').addEventListener('click', closeLesson);
+    function setProgress(){
+      $('pFill').style.width = Math.round((session.i / session.steps.length) * 100) + '%';
+      $('pHearts').textContent = session.hearts;
+    }
+    function footBtn(label, cls, fn){
+      var foot = $('pFoot'); foot.innerHTML = '';
+      var b = document.createElement('button');
+      b.className = 'btn ' + (cls || ''); b.textContent = label;
+      b.addEventListener('click', function(){ fn(b); });
+      foot.appendChild(b); return b;
+    }
+    function gainXP(amount, anchor){ session.xp += amount; if (anchor) xpFloat(anchor, amount); }
+    function loseHeart(){
+      session.hearts--; session.mistakes++;
+      if (session.hearts <= 0){
+        session.hearts = 3;
+        toast('Hearts refilled ❤️ Davom etamiz — keep going!');
+      }
+      setProgress();
+    }
+    function next(){ session.i++; if (session.i >= session.steps.length) finishLesson(); else renderStep(); }
+    function renderStep(){
+      cancelRecording();
+      setProgress();
+      var step = session.steps[session.i];
+      var body = $('pBody'); var foot = $('pFoot'); foot.innerHTML = '';
+      var L = session.lesson;
+      if (step.type === 'intro'){
+        body.innerHTML = '<div style="text-align:center;">' + mascotSVG(110) + '</div>' +
+          '<div class="p-kicker">' + (L.bonus ? 'Bonus lesson' : 'Lesson ' + L.day + ' of 30') + '</div>' +
+          '<h2 class="p-title">' + esc(L.title) + '</h2>' +
+          '<p class="p-sub">' + esc(L.goal) + '</p>' +
+          '<p class="p-sub" style="margin-bottom:0;">🎧 Listen &nbsp;·&nbsp; 🗣 Speak out loud &nbsp;·&nbsp; ⭐ Earn XP</p>';
+        footBtn('Let\'s go! — Boshladik!', 'green', function(){ next(); });
+      }
+      else if (step.type === 'phrase'){
+        var ph = step.ph;
+        body.innerHTML = '<div class="p-kicker">Listen &amp; repeat — Eshiting va qaytaring</div>' +
+          '<div class="phrase-card"><p class="phrase-en">' + esc(ph.en) + '</p><p class="phrase-ph">[ ' + esc(ph.ph) + ' ]</p><p class="phrase-uz">' + esc(ph.uz) + '</p>' +
+          '<div class="listen-row">' +
+            '<button class="round-btn listen" id="btnListen">' + IC.speaker + 'LISTEN</button>' +
+            '<button class="round-btn listen" id="btnSlow" style="background:linear-gradient(160deg,#38bdf8,#0284c7);box-shadow:0 6px 0 #075985;">' + IC.speaker + 'SLOW</button>' +
+            '<button class="round-btn mic" id="btnMic">' + IC.mic + 'SPEAK</button>' +
+          '</div><div class="heard" id="heard">Tap LISTEN, then say it out loud 5 times!</div></div>';
+        $('btnListen').addEventListener('click', function(){ speakText(ph.en, false); });
+        $('btnSlow').addEventListener('click', function(){ speakText(ph.en, true); });
+        $('btnMic').addEventListener('click', function(){ startRecognition(ph.en, $('heard'), $('btnMic')); });
+        footBtn('I said it! — Aytdim! ✓', 'green', function(b){ gainXP(2, b); next(); });
+        setTimeout(function(){ speakText(ph.en, false); }, 350);
+      }
+      else if (step.type === 'quiz'){
+        var q = step.q; var key = 'q' + session.i;
+        body.innerHTML = '<div class="p-kicker">Quiz — Savol</div>' +
+          '<h2 class="p-title" style="font-size:22px;">' + esc(q.prompt) + '</h2>' +
+          '<div class="phrase-card" style="padding:18px;margin-bottom:18px;"><p class="phrase-en" style="font-size:24px;margin:0;">' + esc(q.show) + '</p></div>' +
+          '<div id="opts"></div><div class="feedback" id="fb"></div>';
+        var optsEl = $('opts');
+        q.options.forEach(function(opt){
+          var b = document.createElement('button'); b.className = 'opt'; b.textContent = opt;
+          b.addEventListener('click', function(){
+            var fb = $('fb');
+            if (opt === q.answer){
+              b.classList.add('correct');
+              optsEl.querySelectorAll('.opt').forEach(function(o){ o.disabled = true; });
+              var first = !session.answered[key];
+              fb.className = 'feedback show good'; fb.innerHTML = '✅ Correct! Juda yaxshi!<small>Say it out loud: "' + esc(q.sayIt) + '"</small>';
+              speakText(q.sayIt, false);
+              footBtn('Continue — Davom etish', 'green', function(bb){ if (first) gainXP(10, bb); else gainXP(4, bb); next(); });
+            } else {
+              b.classList.add('wrong'); b.disabled = true; session.answered[key] = true; loseHeart();
+              fb.className = 'feedback show bad'; fb.innerHTML = '❌ Try again! Yana urinib ko\'ring.<small>The correct answer is still hidden — you can do it!</small>';
+            }
+          });
+          optsEl.appendChild(b);
+        });
+      }
+      else if (step.type === 'fill'){
+        var f = step.f; var key2 = 'fill';
+        body.innerHTML = '<div class="p-kicker">Complete the sentence — Gapni to\'ldiring</div>' +
+          '<p class="p-sub">' + esc(f.uz) + '</p>' +
+          '<div class="fill-sentence">' + esc(f.before) + ' <span class="fill-blank" id="blank">?</span> ' + esc(f.after) + '</div>' +
+          '<div id="opts" style="margin-top:22px;"></div><div class="feedback" id="fb"></div>';
+        var optsEl2 = $('opts');
+        shuffle(f.options).forEach(function(opt){
+          var b = document.createElement('button'); b.className = 'opt'; b.textContent = opt; b.style.textAlign = 'center';
+          b.addEventListener('click', function(){
+            var fb = $('fb');
+            if (opt === f.answer){
+              b.classList.add('correct'); $('blank').textContent = opt;
+              optsEl2.querySelectorAll('.opt').forEach(function(o){ o.disabled = true; });
+              var full = (f.before + ' ' + opt + ' ' + f.after).replace(/\s+/g,' ').replace(' .','.');
+              fb.className = 'feedback show good'; fb.innerHTML = '✅ Perfect!<small>Listen and repeat the full sentence.</small>';
+              speakText(full, false);
+              var first = !session.answered[key2];
+              footBtn('Continue — Davom etish', 'green', function(bb){ gainXP(first ? 10 : 4, bb); next(); });
+            } else {
+              b.classList.add('wrong'); b.disabled = true; session.answered[key2] = true; loseHeart();
+              fb.className = 'feedback show bad'; fb.innerHTML = '❌ Not that one. Qayta urinib ko\'ring!';
+            }
+          });
+          optsEl2.appendChild(b);
+        });
+      }
+      else if (step.type === 'dialogue'){
+        var lines = L.dialogue.map(function(d, i){
+          return '<div class="dlg-line ' + (d.who === 'A' ? 'a' : 'b') + '"><span class="who">' + (d.who === 'A' ? 'PERSON A' : 'PERSON B') + '</span>' + esc(d.en) + '<small>' + esc(d.uz) + '</small></div>';
+        }).join('');
+        body.innerHTML = '<div class="p-kicker">Practice together — Birga mashq qiling</div>' +
+          '<p class="p-sub">Read the dialogue OUT LOUD together. One person is A, one is B — then switch! Repeat 3 times.</p>' +
+          '<div class="dlg">' + lines + '</div>' +
+          '<button class="btn ghost" id="dlgListen" style="margin-top:8px;">🔊 Listen to the dialogue</button>';
+        $('dlgListen').addEventListener('click', function(){ L.dialogue.forEach(function(d){ speakText(d.en, false); }); });
+        footBtn('We did it! — Bajardik! ✓', 'green', function(b){ gainXP(10, b); next(); });
+      }
+      else if (step.type === 'speak'){
+        body.innerHTML = '<div class="p-kicker">🎤 Speaking challenge</div>' +
+          '<h2 class="p-title" style="font-size:23px;">Say this out loud!</h2>' +
+          '<p class="p-sub">Gapni ovoz chiqarib ayting — this is your homework voice message too.</p>' +
+          '<div class="speak-target">"' + esc(L.speak) + '"</div>' +
+          '<div class="listen-row">' +
+            '<button class="round-btn listen" id="spListen">' + IC.speaker + 'LISTEN</button>' +
+            '<button class="round-btn mic" id="spMic">' + IC.mic + 'SPEAK</button>' +
+          '</div><div class="heard" id="spHeard">Listen first, then tap SPEAK and say it!</div>';
+        $('spListen').addEventListener('click', function(){ speakText(L.speak, false); });
+        $('spMic').addEventListener('click', function(){ startRecognition(L.speak, $('spHeard'), $('spMic'), true); });
+        footBtn('I said it out loud! — Aytdim! ✓', 'green', function(b){ gainXP(session.speakBonus ? 15 : 10, b); next(); });
+      }
+    }
+
+    /* ==================== SPEECH RECOGNITION ==================== */
+    var recog = null;
+    function normalize(s){ return s.toLowerCase().replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim(); }
+    function startRecognition(target, heardEl, btnEl, isChallenge){
+      if (recState){ finishRecording(); return; } // a second SPEAK tap stops the recording early
+      if (recPending) return;
+      var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR){
+        // No speech recognition on this phone/browser — SPEAK still works:
+        // record & compare if a microphone API exists, otherwise guided mode.
+        if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia && typeof MediaRecorder !== 'undefined'){
+          startRecordingFallback(target, heardEl, btnEl, isChallenge);
+        } else {
+          guidedSpeak(target, heardEl, btnEl, isChallenge);
+        }
+        return;
+      }
+      try { if (recog) recog.stop(); } catch(e){}
+      recog = new SR(); recog.lang = 'en-US'; recog.interimResults = false; recog.maxAlternatives = 3;
+      btnEl.classList.add('recording');
+      heardEl.textContent = 'Listening… gapiring! 🎧'; heardEl.className = 'heard';
+      recog.onresult = function(ev){
+        btnEl.classList.remove('recording');
+        var said = '';
+        for (var i=0;i<ev.results[0].length;i++){ said = ev.results[0][i].transcript; if (said) break; }
+        var tWords = normalize(target.replace(/\.\.\./g,'')).split(' ').filter(function(w){ return w.length > 1; });
+        var sNorm = ' ' + normalize(said) + ' ';
+        var hits = 0;
+        tWords.forEach(function(w){ if (sNorm.indexOf(' ' + w + ' ') >= 0 || sNorm.indexOf(' ' + w) >= 0) hits++; });
+        var ratio = tWords.length ? hits / tWords.length : 0;
+        if (ratio >= 0.5){
+          heardEl.textContent = '✅ Great speaking! You said: "' + said + '"';
+          heardEl.className = 'heard good';
+          if (isChallenge && session) session.speakBonus = true;
+        } else {
+          heardEl.textContent = '🙂 I heard: "' + said + '" — try once more, slowly and loudly!';
+          heardEl.className = 'heard try';
+        }
+      };
+      recog.onerror = function(){ btnEl.classList.remove('recording'); heardEl.textContent = '🎤 I could not hear that — say it out loud and tap "I said it!"'; heardEl.className = 'heard try'; };
+      recog.onend = function(){ btnEl.classList.remove('recording'); };
+      try { recog.start(); } catch(e){ btnEl.classList.remove('recording'); }
+    }
+
+    /* ---------- SPEAK fallbacks: record & compare, or guided say-it-out-loud ---------- */
+    var recState = null;
+    var recPending = false;
+    function cancelRecording(){
+      if (!recState) return;
+      var rs = recState; recState = null;
+      clearTimeout(rs.timer);
+      try { rs.mr.onstop = null; if (rs.mr.state !== 'inactive') rs.mr.stop(); } catch(e){}
+      if (rs.stream) rs.stream.getTracks().forEach(function(t){ try { t.stop(); } catch(e){} });
+      try { rs.btnEl.classList.remove('recording'); } catch(e){}
+    }
+    function finishRecording(){
+      if (recState && recState.mr && recState.mr.state !== 'inactive'){ try { recState.mr.stop(); } catch(e){} }
+    }
+    function startRecordingFallback(target, heardEl, btnEl, isChallenge){
+      recPending = true;
+      heardEl.textContent = '🎙 One moment — getting the microphone ready… Mikrofon tayyorlanmoqda…';
+      heardEl.className = 'heard';
+      navigator.mediaDevices.getUserMedia({ audio:true }).then(function(stream){
+        recPending = false;
+        var mr = null;
+        try { mr = new MediaRecorder(stream); } catch(e){ mr = null; }
+        if (!mr){
+          stream.getTracks().forEach(function(t){ try { t.stop(); } catch(e){} });
+          guidedSpeak(target, heardEl, btnEl, isChallenge);
+          return;
+        }
+        recState = { mr:mr, stream:stream, chunks:[], btnEl:btnEl, heardEl:heardEl, target:target, isChallenge:isChallenge, timer:null };
+        mr.ondataavailable = function(ev){ if (recState && ev.data && ev.data.size) recState.chunks.push(ev.data); };
+        mr.onstop = completeRecording;
+        try { mr.start(); } catch(e){ cancelRecording(); guidedSpeak(target, heardEl, btnEl, isChallenge); return; }
+        btnEl.classList.add('recording');
+        heardEl.textContent = '🎙 Recording… say it out loud! Tap SPEAK to stop. — Yozib olinmoqda: ovoz chiqarib ayting!';
+        heardEl.className = 'heard try';
+        recState.timer = setTimeout(finishRecording, 4000);
+      }).catch(function(){
+        recPending = false;
+        guidedSpeak(target, heardEl, btnEl, isChallenge);
+      });
+    }
+    function completeRecording(){
+      var rs = recState; if (!rs) return; recState = null;
+      clearTimeout(rs.timer);
+      if (rs.stream) rs.stream.getTracks().forEach(function(t){ try { t.stop(); } catch(e){} });
+      rs.btnEl.classList.remove('recording');
+      var blob = new Blob(rs.chunks, { type: rs.mr.mimeType || 'audio/webm' });
+      var url = URL.createObjectURL(blob);
+      rs.heardEl.className = 'heard good';
+      rs.heardEl.innerHTML = '';
+      var label = document.createElement('div');
+      label.textContent = '✅ That is YOU! Listen to yourself — then tap below to hear the phrase again. Bu sizning ovozingiz!';
+      var audio = document.createElement('audio');
+      audio.controls = true; audio.src = url;
+      var replay = document.createElement('button');
+      replay.className = 'btn ghost'; replay.style.marginTop = '10px';
+      replay.textContent = '🔊 Listen to the phrase — Iborani eshiting';
+      replay.addEventListener('click', function(){ speakText(rs.target, false); });
+      rs.heardEl.appendChild(label); rs.heardEl.appendChild(audio); rs.heardEl.appendChild(replay);
+      if (rs.isChallenge && session) session.speakBonus = true;
+    }
+    function guidedSpeak(target, heardEl, btnEl, isChallenge){
+      speakText(target, false);
+      heardEl.className = 'heard say-now';
+      heardEl.textContent = '🗣 Say it out loud now! — Ovoz chiqarib ayting!';
+      setTimeout(function(){
+        heardEl.className = 'heard good';
+        heardEl.textContent = '✅ Good! Now tap "I said it!" below. — Yaxshi! Endi pastdagi "Aytdim!" tugmasini bosing.';
+        if (isChallenge && session) session.speakBonus = true;
+      }, 3000);
+    }
+
+    /* ==================== FINISH LESSON ==================== */
+    function finishLesson(){
+      var p = P_(); var L = session.lesson;
+      var stars = session.mistakes === 0 ? 3 : (session.mistakes <= 2 ? 2 : 1);
+      var firstTime = !p.done[L.id];
+      var totalXp = firstTime ? session.xp : Math.ceil(session.xp / 2); // replaying a lesson earns half XP
+      p.xp += totalXp;
+      if (!p.done[L.id] || p.done[L.id].stars < stars) p.done[L.id] = { stars: stars };
+      if (stars === 3) p.perfect++;
+      var t = todayStr();
+      if (p.lastDay !== t){
+        var y = new Date(); y.setDate(y.getDate() - 1);
+        var yStr = y.getFullYear() + '-' + ('0'+(y.getMonth()+1)).slice(-2) + '-' + ('0'+y.getDate()).slice(-2);
+        p.streak = (p.lastDay === yStr) ? p.streak + 1 : 1;
+        p.lastDay = t;
+        if (p.streak > p.bestStreak) p.bestStreak = p.streak;
+      }
+      if (p.todayDate !== t){ p.todayDate = t; p.todayCount = 0; }
+      p.todayCount++;
+      var newBadges = BADGES.filter(function(b){ return b.test(p); }).length;
+      save();
+      session.i = session.steps.length; setProgress();
+      var body = $('pBody'); var foot = $('pFoot'); foot.innerHTML = '';
+      var starHtml = '';
+      for (var i=0;i<3;i++){
+        starHtml += '<span class="star-pop d' + i + '" style="display:inline-block;">' + (i < stars
+          ? '<svg viewBox="0 0 24 24" fill="#ffc531" style="width:54px;height:54px;"><path d="M12 2.6l2.8 5.9 6.5.8-4.8 4.4 1.3 6.4L12 17l-5.8 3.1 1.3-6.4L2.7 9.3l6.5-.8L12 2.6z"/></svg>'
+          : '<svg viewBox="0 0 24 24" fill="#22365e" style="width:54px;height:54px;"><path d="M12 2.6l2.8 5.9 6.5.8-4.8 4.4 1.3 6.4L12 17l-5.8 3.1 1.3-6.4L2.7 9.3l6.5-.8L12 2.6z"/></svg>') + '</span>';
+      }
+      body.innerHTML = '<div style="text-align:center;">' + mascotSVG(96) + '</div>' +
+        '<h2 class="p-title">' + (stars === 3 ? 'Perfect! Mukammal! 🎉' : stars === 2 ? 'Great job! Juda yaxshi! 🎉' : 'Lesson complete! Dars tayyor! 🎉') + '</h2>' +
+        '<p class="p-sub">"' + esc(L.title) + '" is done. ' + (firstTime ? 'The next lesson is now open!' : 'Good practice — keep going!') + '</p>' +
+        '<div class="complete-stars">' + starHtml + '</div>' +
+        '<div class="reward-row">' +
+          '<div class="reward xp"><div class="r-num">+' + totalXp + '</div><div class="r-lab">XP EARNED</div></div>' +
+          '<div class="reward gem"><div class="r-num">🔥 ' + p.streak + '</div><div class="r-lab">DAY STREAK</div></div>' +
+        '</div>';
+      var doneBtn = document.createElement('button');
+      doneBtn.className = 'btn'; doneBtn.textContent = 'Back to lessons — Darslar';
+      doneBtn.style.marginTop = '14px';
+      doneBtn.addEventListener('click', function(){ closeLesson(); renderAll(); });
+      foot.appendChild(doneBtn);
+      confetti();
+      speakText(stars === 3 ? 'Perfect! Great job!' : 'Great job! Lesson complete!', false);
+      renderTop();
+    }
+
+    /* ==================== INIT ==================== */
+    $('mascotModal').innerHTML = mascotSVG(92);
+    save(); // persist any migrated profile names / unlock defaults
+    renderAll();
+    if (Object.keys(state.profiles).length === 0){
+      // the name-entry screen appears ONLY when no profile exists at all
+      openProfileModal();
+    } else {
+      if (!hasProfile()){
+        // profiles exist but the saved active id is stale — restore the furthest-along learner
+        var bestKey = null, bestXp = -1;
+        for (var bk in state.profiles){ if (state.profiles[bk].xp > bestXp){ bestXp = state.profiles[bk].xp; bestKey = bk; } }
+        state.current = bestKey;
+        save();
+        renderAll();
+      }
+      showResumeBanner();
+    }
+    </script>
+  </body>
+</html>
