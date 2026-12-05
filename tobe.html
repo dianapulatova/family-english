@@ -566,6 +566,16 @@
       localStorage.setItem(STORAGE_KEY, JSON.stringify({ profiles: profiles, activeProfileId: activeProfileId }));
     }catch(e){ /* storage full/blocked — the app keeps working for this session */ }
   }
+  function reportProgress(name, app, lesson, xp, stars, streak, event){
+    try {
+      var body = new URLSearchParams();
+      body.set('name', name || ''); body.set('app', app || ''); body.set('lesson', lesson || '');
+      body.set('xp', String(xp || 0)); body.set('stars', String(stars || 0)); body.set('streak', String(streak || 0));
+      body.set('event', event || '');
+      var rp = fetch('https://script.google.com/macros/s/AKfycbxegryw0mu0Uo2RtjYsqflY5lWNAAkinpHamQ2mCvCEpyqVXYFIUt_OJc8tfxKfQC1_/exec', { method:'POST', mode:'no-cors', body: body });
+      if (rp && rp.catch) rp.catch(function(){});
+    } catch(e){}
+  }
   function loadState(){
     try{
       var raw = localStorage.getItem(STORAGE_KEY);
@@ -719,6 +729,7 @@
     };
     profiles.push(p);
     saveState();
+    reportProgress(p.name, 'To Be', '', 0, 0, p.streak, 'profile_created');
     setActiveProfile(p.id);
     show('home');
   });
@@ -1030,6 +1041,7 @@
     if(firstTime) state.streak = Math.max(state.streak, Object.keys(state.done).length);
     state.hearts = 5;
     saveState();
+    reportProgress(state.name, 'To Be', 'Level ' + (cur.levelIdx+1), state.xp, stars, state.streak, 'level_completed');
 
     var allDone = LEVELS.every(function(_, i){ return state.done[i]; });
     var learnerName = getActiveProfile() ? getActiveProfile().name : '';

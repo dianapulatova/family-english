@@ -680,6 +680,16 @@
       }
     } catch(e){}
     function save(){ try { localStorage.setItem(LS_KEY, JSON.stringify(state)); } catch(e){} }
+    function reportProgress(name, app, lesson, xp, stars, streak, event){
+      try {
+        var body = new URLSearchParams();
+        body.set('name', name || ''); body.set('app', app || ''); body.set('lesson', lesson || '');
+        body.set('xp', String(xp || 0)); body.set('stars', String(stars || 0)); body.set('streak', String(streak || 0));
+        body.set('event', event || '');
+        var rp = fetch('https://script.google.com/macros/s/AKfycbxegryw0mu0Uo2RtjYsqflY5lWNAAkinpHamQ2mCvCEpyqVXYFIUt_OJc8tfxKfQC1_/exec', { method:'POST', mode:'no-cors', body: body });
+        if (rp && rp.catch) rp.catch(function(){});
+      } catch(e){}
+    }
     function P_(){ return state.profiles[state.current] || freshProfile('Learner', 0); }
     function hasProfile(){ return !!state.profiles[state.current]; }
     function todayStr(){ var d=new Date(); return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2); }
@@ -937,6 +947,7 @@
       var id = 'p' + Date.now().toString(36) + Math.floor(Math.random() * 9999);
       state.profiles[id] = freshProfile(name, selectedColor);
       state.current = id;
+      reportProgress(name, 'Family Course', '', 0, 0, state.profiles[id].streak, 'profile_created');
       $('newName').value = '';
       save();
       $('profileModal').classList.remove('open');
@@ -1326,6 +1337,7 @@
       p.todayCount++;
       var newBadges = BADGES.filter(function(b){ return b.test(p); }).length;
       save();
+      reportProgress(p.name, 'Family Course', L.bonus ? 'To Be Bonus' : 'Lesson ' + L.day, p.xp, stars, p.streak, 'lesson_completed');
       session.i = session.steps.length; setProgress();
       var body = $('pBody'); var foot = $('pFoot'); foot.innerHTML = '';
       var starHtml = '';
