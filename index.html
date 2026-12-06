@@ -506,17 +506,8 @@
       chat: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-8 8H4l2.3-2.9A8 8 0 1 1 21 12z"/></svg>'
     };
     function mascotSVG(size){
-      return '<svg width="'+size+'" height="'+size+'" viewBox="0 0 100 100" aria-hidden="true">'
-        + '<defs><linearGradient id="mbg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5ea0ff"/><stop offset="1" stop-color="#1f6bff"/></linearGradient></defs>'
-        + '<ellipse cx="22" cy="58" rx="8" ry="13" fill="#1f6bff" transform="rotate(18 22 58)"/>'
-        + '<ellipse cx="78" cy="58" rx="8" ry="13" fill="#1f6bff" transform="rotate(-18 78 58)"/>'
-        + '<path d="M50 6c22 0 36 17 36 42 0 24-15 42-36 42S14 72 14 48C14 23 28 6 50 6z" fill="url(#mbg)"/>'
-        + '<ellipse cx="50" cy="42" rx="25" ry="19" fill="#ffffff"/>'
-        + '<path d="M36 40a4.5 5 0 1 0 9 0a4.5 5 0 1 0-9 0" fill="#12264d"/>'
-        + '<path d="M55 40a4.5 5 0 1 0 9 0a4.5 5 0 1 0-9 0" fill="#12264d"/>'
-        + '<path d="M42 51q8 6 16 0" fill="none" stroke="#12264d" stroke-width="3" stroke-linecap="round"/>'
-        + '<circle cx="29" cy="50" r="4" fill="#ffb3c2" opacity=".8"/><circle cx="71" cy="50" r="4" fill="#ffb3c2" opacity=".8"/>'
-        + '</svg>';
+      /* Felix is the mascot everywhere (Diana's choice, Dec 6, 2026) — the app icon image replaces the old blue character. */
+      return '<img src="icon-192.png" alt="Felix" width="'+size+'" height="'+size+'" style="border-radius:26%; display:inline-block; vertical-align:middle;" />';
     }
 
     /* ==================== COURSE DATA ==================== */
@@ -699,7 +690,7 @@
       'linear-gradient(145deg,#a78bfa,#7c3aed)',
       'linear-gradient(145deg,#fb7185,#e11d48)'
     ];
-    function freshProfile(name, color){ return { name: name || 'Learner', color: (typeof color === 'number' ? color : 0), xp:0, done:{}, streak:0, bestStreak:0, lastDay:'', todayDate:'', todayCount:0, perfect:0, unlocked:false, token:'' }; }
+    function freshProfile(name, color){ return { name: name || 'Learner', color: (typeof color === 'number' ? color : 0), xp:0, done:{}, streak:0, bestStreak:0, lastDay:'', todayDate:'', todayCount:0, perfect:0, unlocked:false, token:'', hasPw:false }; }
     function letterOf(name){ var c = String(name || '?').trim().charAt(0); return c ? c.toUpperCase() : '?'; }
     function avatarCls(p){ return 'c' + (((p && p.color) || 0) % 6); }
     function totalStars(p){ var n = 0; for (var k in p.done) n += (p.done[k].stars || 0); return n; }
@@ -1125,8 +1116,8 @@
         if (pw.length < 4){ toast('🔑 Password too short (4+) — it was not saved. Parol juda qisqa, saqlanmadi.'); }
         else {
           authCall('register', { name: name, password: pw }, function(resp){
-            if (resp && resp.ok && resp.token){ prof.token = resp.token; save(); openAuth('recovery', prof, resp.recovery); }
-            else if (resp && resp.error === 'exists'){ openAuth('login', prof); }
+            if (resp && resp.ok && resp.token){ prof.token = resp.token; prof.hasPw = true; save(); openAuth('recovery', prof, resp.recovery); }
+            else if (resp && resp.error === 'exists'){ prof.hasPw = true; save(); openAuth('login', prof); }
           });
         }
       } else {
@@ -1210,6 +1201,7 @@
     }
     function closeAuth(){ $('authModal').classList.remove('open'); authTarget = null; }
     function authSuccess(p){
+      p.hasPw = true;
       save();
       delete cloudRestored[String(p.name || '').toLowerCase()];
       closeAuth();
@@ -1237,8 +1229,8 @@
         $('authGoBtn').textContent = 'Saving… ⏳';
         authCall('register', { name: p.name, password: pw2 }, function(resp){
           $('authGoBtn').textContent = 'Save password — Saqlash';
-          if (resp && resp.ok && resp.token){ p.token = resp.token; save(); openAuth('recovery', p, resp.recovery); }
-          else if (resp && resp.error === 'exists'){ openAuth('login', p); authErr('🔑 This name already has a password — log in. Bu nomda parol bor — kiring.'); }
+          if (resp && resp.ok && resp.token){ p.token = resp.token; p.hasPw = true; save(); openAuth('recovery', p, resp.recovery); }
+          else if (resp && resp.error === 'exists'){ p.hasPw = true; save(); openAuth('login', p); authErr('🔑 This name already has a password — log in. Bu nomda parol bor — kiring.'); }
           else { authErr('📶 No connection — try again. Internet yo\'q, qayta urining.'); }
         });
       } else if (authMode === 'reset'){
@@ -1282,6 +1274,12 @@
         b.addEventListener('click', function(){
           p.token = ''; save(); renderAccountBox();
           toast('👋 Logged out — Chiqdingiz. Progress on this phone stays.');
+        });
+      } else if (p.hasPw){
+        b.textContent = '🔑 Log in as ' + p.name + ' — Kirish';
+        b.addEventListener('click', function(){
+          $('profileModal').classList.remove('open');
+          openAuth('login', p);
         });
       } else {
         b.textContent = '🔑 Add a password to my profile — Parol qo\'yish';
