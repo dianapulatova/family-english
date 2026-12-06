@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Family English — Payment Complete</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #0d1b3e; color: #fff; min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px; }
+  .card { background: #16265c; border-radius: 20px; padding: 32px 24px; max-width: 420px; width: 100%; text-align: center; box-shadow: 0 10px 40px rgba(0,0,0,.4); }
+  .check { font-size: 52px; margin-bottom: 12px; }
+  h1 { font-size: 24px; margin-bottom: 6px; }
+  .sub { color: #b9c6f2; font-size: 15px; margin-bottom: 24px; }
+  .label { font-size: 13px; letter-spacing: .12em; text-transform: uppercase; color: #8fa3e8; margin-bottom: 8px; }
+  .code { font-size: 30px; font-weight: 800; letter-spacing: .06em; background: #0d1b3e; border: 2px dashed #ffd23f; color: #ffd23f; border-radius: 14px; padding: 14px 8px; margin-bottom: 12px; word-break: break-all; }
+  button.copy { background: #ffd23f; color: #0d1b3e; border: none; font-size: 16px; font-weight: 700; border-radius: 999px; padding: 12px 28px; cursor: pointer; margin-bottom: 24px; }
+  button.copy:active { transform: scale(.97); }
+  .steps { text-align: left; font-size: 15px; line-height: 1.55; color: #e6ebff; margin: 0 auto 24px; max-width: 340px; }
+  .steps li { margin-bottom: 8px; }
+  a.open { display: inline-block; background: #2f6bff; color: #fff; text-decoration: none; font-weight: 700; font-size: 16px; border-radius: 999px; padding: 13px 30px; margin-bottom: 20px; }
+  .fine { font-size: 12.5px; color: #8fa3e8; line-height: 1.5; border-top: 1px solid #2a3d7d; padding-top: 14px; }
+</style>
+</head>
+<body>
+  <div class="card">
+    <div class="check">🎉</div>
+    <h1>Payment complete!</h1>
+    <p class="sub">To'lovingiz bajarildi — rahmat!</p>
+    <div class="label">Your unlock code / Kod</div>
+    <div class="code" id="code">SPEAK-FULL-7391</div>
+    <button class="copy" id="copyBtn">Copy code / Nusxalash</button>
+    <ol class="steps">
+      <li>Open the course / Kursni oching</li>
+      <li>Create your profile with your name / Ismingiz bilan profil oching</li>
+      <li>Tap any locked lesson and enter the code / Qulflangan darsni bosing va kodni kiriting</li>
+    </ol>
+    <a class="open" href="https://dianapulatova.github.io/family-english/">Open the course / Kursni ochish</a>
+    <p class="fine">Digital course — all sales final, no refunds.<br>Raqamli kurs — barcha xaridlar yakuniy, pul qaytarilmaydi.</p>
+  </div>
+<script>
+  document.getElementById('copyBtn').addEventListener('click', function () {
+    var code = document.getElementById('code').textContent.trim();
+    var btn = this;
+    function done() { btn.textContent = 'Copied! ✓'; setTimeout(function(){ btn.textContent = 'Copy code / Nusxalash'; }, 2000); }
+    if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(code).then(done).catch(function(){ fallback(); }); } else { fallback(); }
+    function fallback() { var t = document.createElement('textarea'); t.value = code; document.body.appendChild(t); t.select(); try { document.execCommand('copy'); } catch (e) {} document.body.removeChild(t); done(); }
+  });
+</script>
+</body>
+</html>
