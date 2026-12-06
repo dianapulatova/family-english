@@ -4,7 +4,13 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="color-scheme" content="dark" />
-    <link rel="icon" href="data:," />
+    <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
+    <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+    <meta name="theme-color" content="#0b1a36" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="Family English" />
     <title>Family English — Speak &amp; Play</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -431,9 +437,12 @@
         <div class="add-box">
           <label for="newName" id="addBoxTitle">✏️ Add your name to start</label>
           <input class="name-input" id="newName" type="text" maxlength="24" autocomplete="off" placeholder="Your name — Ismingiz" />
+          <input class="name-input" id="newPassword" type="password" maxlength="32" autocomplete="new-password" placeholder="Password (optional) — Parol (ixtiyoriy)" style="margin-top:10px;" />
+          <p style="font-size:12px;opacity:.75;margin:6px 0 0;">Optional: a password lets you open YOUR progress on another phone.<br />Ixtiyoriy: parol progressingizni boshqa telefonda ham ochadi.</p>
           <div class="swatch-row" id="swatchRow" aria-label="Pick your color"></div>
           <button class="btn green" id="addProfileBtn">Start learning →</button>
         </div>
+        <div id="accountBox"></div>
         <button class="btn ghost hidden" id="profileCloseBtn" style="margin-top:12px;">Close</button>
       </div>
     </div>
@@ -453,6 +462,27 @@
         <button class="btn green" id="unlockBtn" style="margin-top:14px;">Unlock — Ochish</button>
         <button class="btn" id="buyBtn" style="margin-top:12px;">Subscribe — $29/month</button>
         <button class="btn ghost" id="paywallCloseBtn" style="margin-top:12px;">Not now — Hozir emas</button>
+      </div>
+    </div>
+
+    <!-- ======= LOGIN / PASSWORD ======= -->
+    <div class="modal" id="authModal">
+      <div class="modal-sheet">
+        <div style="font-size:46px; line-height:1.1;">🔑</div>
+        <h2 id="authTitle">Log in</h2>
+        <p id="authSub"></p>
+        <input class="name-input" id="authPassword" type="password" maxlength="32" autocomplete="current-password" placeholder="Password — Parol" />
+        <input class="name-input hidden" id="authRecovery" type="text" maxlength="16" autocomplete="off" placeholder="Recovery code — Tiklash kodi" style="margin-top:10px;" />
+        <input class="name-input hidden" id="authNewPassword" type="password" maxlength="32" autocomplete="new-password" placeholder="New password — Yangi parol" style="margin-top:10px;" />
+        <div class="hidden" id="authRecoveryShow" style="margin-top:14px;">
+          <p style="margin:0 0 4px;">Your recovery code — Tiklash kodingiz:</p>
+          <div id="authRecoveryCode" style="font-size:32px; font-weight:900; letter-spacing:4px; color:var(--gold);"></div>
+          <p style="font-size:13px;opacity:.85;">📸 Write it down or take a photo! If you forget your password, this code is the ONLY way back in.<br />Yozib oling yoki rasmga tushiring! Parolni unutsangiz, shu kod bilan qaytasiz.</p>
+        </div>
+        <div class="pay-error hidden" id="authError"></div>
+        <button class="btn green" id="authGoBtn" style="margin-top:14px;">Log in — Kirish</button>
+        <button class="btn ghost" id="authForgotBtn" style="margin-top:10px;">Forgot password? — Parolni unutdingizmi?</button>
+        <button class="btn ghost" id="authCloseBtn" style="margin-top:10px;">Close — Yopish</button>
       </div>
     </div>
 
@@ -669,7 +699,7 @@
       'linear-gradient(145deg,#a78bfa,#7c3aed)',
       'linear-gradient(145deg,#fb7185,#e11d48)'
     ];
-    function freshProfile(name, color){ return { name: name || 'Learner', color: (typeof color === 'number' ? color : 0), xp:0, done:{}, streak:0, bestStreak:0, lastDay:'', todayDate:'', todayCount:0, perfect:0, unlocked:false }; }
+    function freshProfile(name, color){ return { name: name || 'Learner', color: (typeof color === 'number' ? color : 0), xp:0, done:{}, streak:0, bestStreak:0, lastDay:'', todayDate:'', todayCount:0, perfect:0, unlocked:false, token:'' }; }
     function letterOf(name){ var c = String(name || '?').trim().charAt(0); return c ? c.toUpperCase() : '?'; }
     function avatarCls(p){ return 'c' + (((p && p.color) || 0) % 6); }
     function totalStars(p){ var n = 0; for (var k in p.done) n += (p.done[k].stars || 0); return n; }
@@ -735,12 +765,13 @@
         var body = new URLSearchParams();
         body.set('name', p.name || '');
         body.set('app', CLOUD_APP);
+        body.set('code', authCodeFor(p));
         body.set('state', JSON.stringify(p));
         var fp = fetch(CLOUD_URL, { method:'POST', mode:'no-cors', body: body });
         if (fp && fp.catch) fp.catch(function(){});
       } catch(e){}
     }
-    function cloudLoad(name, cb){
+    function cloudLoad(name, code, cb){
       var done = false;
       var cbName = 'cloudCb' + Date.now().toString(36) + Math.floor(Math.random() * 99999);
       var script = document.createElement('script');
@@ -753,7 +784,7 @@
       };
       script.onerror = function(){ if (!done){ done = true; cleanup(); cb(null); } };
       try {
-        script.src = CLOUD_URL + '?action=getstate&name=' + encodeURIComponent(name || '') + '&app=' + encodeURIComponent(CLOUD_APP) + '&code=' + encodeURIComponent(famCode(name || '')) + '&callback=' + cbName;
+        script.src = CLOUD_URL + '?action=getstate&name=' + encodeURIComponent(name || '') + '&app=' + encodeURIComponent(CLOUD_APP) + '&code=' + encodeURIComponent(code || famCode(name || '')) + '&callback=' + cbName;
         document.head.appendChild(script);
       } catch(e){ if (!done){ done = true; cb(null); } }
       setTimeout(function(){ if (!done){ done = true; cleanup(); cb(null); } }, 10000);
@@ -765,7 +796,7 @@
         if (cloudRestored[key]) return;
         cloudRestored[key] = true;
         cloudPending[key] = true;
-        cloudLoad(p.name, function(cloud){
+        cloudLoad(p.name, authCodeFor(p), function(cloud){
           cloudPending[key] = false;
           try {
             if (!cloud) return;
@@ -818,6 +849,27 @@
       return lesson.id !== 'l1' && lesson.id !== 'l2';
     }
     function famCode(name){ var s=(name||'').trim().toLowerCase()+'|vera-fam-2026'; var h=5381; for(var i=0;i<s.length;i++){ h=((h*33) ^ s.charCodeAt(i))>>>0; } var chars='ABCDEFGHJKMNPQRSTUVWXYZ23456789'; var out=''; for(var j=0;j<6;j++){ h=((h*33) ^ (h>>>13) ^ (j+11))>>>0; out+=chars[h % chars.length]; } return out; }
+    /* ==================== ACCOUNTS (optional password per profile) ====================
+       A profile works name-only until its owner sets a password. With a password,
+       the login token (kept on this device until Log out) unlocks cloud progress
+       on any device. Passwords are never stored here — only the token. */
+    function authCodeFor(p){ return (p && p.token) ? p.token : famCode(p ? p.name : ''); }
+    function authCall(action, params, cb){
+      var done = false;
+      var cbName = 'authCb' + Date.now().toString(36) + Math.floor(Math.random() * 99999);
+      var script = document.createElement('script');
+      function cleanup(){ try { delete window[cbName]; } catch(e){ window[cbName] = undefined; } if (script.parentNode) script.parentNode.removeChild(script); }
+      window[cbName] = function(resp){ if (done) return; done = true; cleanup(); cb(resp || null); };
+      script.onerror = function(){ if (!done){ done = true; cleanup(); cb(null); } };
+      try {
+        var qs = '?action=' + encodeURIComponent(action);
+        for (var k in params) qs += '&' + encodeURIComponent(k) + '=' + encodeURIComponent(params[k]);
+        qs += '&callback=' + cbName;
+        script.src = CLOUD_URL + qs;
+        document.head.appendChild(script);
+      } catch(e){ if (!done){ done = true; cb(null); } }
+      setTimeout(function(){ if (!done){ done = true; cleanup(); cb(null); } }, 10000);
+    }
     var LEVELS = [0,50,120,220,350,500,700,950,1250,1600,2000];
     function levelOf(xp){ var lv=1; for (var i=0;i<LEVELS.length;i++) if (xp>=LEVELS[i]) lv=i+1; return lv; }
 
@@ -1019,6 +1071,7 @@
         : 'Tap your name to continue — or add a new name below. Each person\'s progress stays separate.';
       $('addBoxTitle').textContent = keys.length === 0 ? '✏️ Add your name to start' : '✏️ New learner? Add your name';
       $('profileCloseBtn').classList.toggle('hidden', !hasProfile());
+      renderAccountBox();
       var list = $('profileList'); list.innerHTML = '';
       keys.map(function(k){ return { key:k, p:state.profiles[k] }; })
         .sort(function(a,b){ return b.p.xp - a.p.xp; })
@@ -1033,6 +1086,7 @@
             save(); $('profileModal').classList.remove('open');
             renderAll();
             cloudRestore(row.p);
+            gateProfile(row.p);
             toast('Salom, ' + row.p.name + '! Let\'s speak English! 🎤');
           });
           list.appendChild(b);
@@ -1056,14 +1110,28 @@
       var id = 'p' + Date.now().toString(36) + Math.floor(Math.random() * 9999);
       state.profiles[id] = freshProfile(name, selectedColor);
       state.current = id;
-      reportProgress(name, 'Family Course', '', 0, 0, state.profiles[id].streak, 'profile_created');
-      cloudRestore(state.profiles[id]);
+      var prof = state.profiles[id];
+      reportProgress(name, 'Family Course', '', 0, 0, prof.streak, 'profile_created');
+      cloudRestore(prof);
+      var pw = $('newPassword').value;
       $('newName').value = '';
+      $('newPassword').value = '';
       save();
       $('profileModal').classList.remove('open');
       renderAll();
       confetti();
       toast('Salom, ' + name + '! 🎉 Your own progress starts now — tap Lesson 1!');
+      if (pw){
+        if (pw.length < 4){ toast('🔑 Password too short (4+) — it was not saved. Parol juda qisqa, saqlanmadi.'); }
+        else {
+          authCall('register', { name: name, password: pw }, function(resp){
+            if (resp && resp.ok && resp.token){ prof.token = resp.token; save(); openAuth('recovery', prof, resp.recovery); }
+            else if (resp && resp.error === 'exists'){ openAuth('login', prof); }
+          });
+        }
+      } else {
+        gateProfile(prof);
+      }
     }
     $('profileChip').addEventListener('click', openProfileModal);
     $('addLearnerBtn').addEventListener('click', openProfileModal);
@@ -1103,6 +1171,127 @@
       window.open('https://buy.stripe.com/cNiaEZ4Xs42Q7XDeSU1Fe00', '_blank');
     });
     $('paywallCloseBtn').addEventListener('click', closePaywall);
+
+    /* ==================== LOGIN / PASSWORD UI ==================== */
+    var authTarget = null;   // profile the auth modal is acting on
+    var authMode = 'login';  // login | register | reset | recovery
+    function authErr(msg){ var e = $('authError'); if (msg){ e.textContent = msg; e.classList.remove('hidden'); } else { e.classList.add('hidden'); } }
+    function openAuth(mode, profile, recoveryCode){
+      authMode = mode; authTarget = profile || null; authErr('');
+      $('authPassword').value = ''; $('authRecovery').value = ''; $('authNewPassword').value = '';
+      var name = profile ? profile.name : '';
+      $('authPassword').classList.toggle('hidden', mode === 'reset' || mode === 'recovery');
+      $('authRecovery').classList.toggle('hidden', mode !== 'reset');
+      $('authNewPassword').classList.toggle('hidden', mode !== 'reset');
+      $('authRecoveryShow').classList.toggle('hidden', mode !== 'recovery');
+      $('authForgotBtn').classList.toggle('hidden', mode !== 'login');
+      if (mode === 'login'){
+        $('authTitle').textContent = 'Welcome back, ' + name + '! 👋';
+        $('authSub').textContent = 'This profile has a password — log in to open its cloud progress. / Bu profilda parol bor — progressni ochish uchun kiring.';
+        $('authGoBtn').textContent = 'Log in — Kirish';
+        $('authPassword').setAttribute('autocomplete', 'current-password');
+      } else if (mode === 'register'){
+        $('authTitle').textContent = 'Add a password 🔑';
+        $('authSub').textContent = 'A password lets ' + name + ' open this progress on any phone, and keeps it private. / Parol progressni har qanday telefonda ochadi va uni himoya qiladi.';
+        $('authGoBtn').textContent = 'Save password — Saqlash';
+        $('authPassword').setAttribute('autocomplete', 'new-password');
+      } else if (mode === 'reset'){
+        $('authTitle').textContent = 'Forgot password 🔑';
+        $('authSub').textContent = 'Enter your recovery code and choose a new password. / Tiklash kodini kiriting va yangi parol tanlang.';
+        $('authGoBtn').textContent = 'Set new password — Yangi parol qo\'yish';
+      } else if (mode === 'recovery'){
+        $('authTitle').textContent = 'Password saved! 🎉';
+        $('authSub').textContent = 'One last thing — your recovery code:';
+        $('authRecoveryCode').textContent = recoveryCode || '';
+        $('authGoBtn').textContent = 'I saved it ✓ — Saqladim';
+      }
+      $('authModal').classList.add('open');
+      if (mode === 'login' || mode === 'register') setTimeout(function(){ try { $('authPassword').focus(); } catch(e){} }, 250);
+    }
+    function closeAuth(){ $('authModal').classList.remove('open'); authTarget = null; }
+    function authSuccess(p){
+      save();
+      delete cloudRestored[String(p.name || '').toLowerCase()];
+      closeAuth();
+      renderAll();
+      cloudRestore(p);
+      toast('🔓 Logged in — Kirdingiz! Progress is syncing ☁️');
+    }
+    function authGo(){
+      var p = authTarget; if (!p) { closeAuth(); return; }
+      if (authMode === 'recovery'){ closeAuth(); return; }
+      if (authMode === 'login'){
+        var pw = $('authPassword').value;
+        if (!pw){ authErr('✏️ Write your password — Parolni yozing.'); return; }
+        $('authGoBtn').textContent = 'Checking… ⏳';
+        authCall('login', { name: p.name, password: pw }, function(resp){
+          $('authGoBtn').textContent = 'Log in — Kirish';
+          if (resp && resp.ok && resp.token){ p.token = resp.token; authSuccess(p); }
+          else if (resp && resp.error === 'bad_password'){ authErr('🙂 Wrong password — Parol noto\'g\'ri, qayta urining.'); }
+          else if (resp && resp.error === 'no_account'){ authErr('🙂 No password for this name yet — Avval parol qo\'ying.'); }
+          else { authErr('📶 No connection — try again. Internet yo\'q, qayta urining.'); }
+        });
+      } else if (authMode === 'register'){
+        var pw2 = $('authPassword').value;
+        if (!pw2 || pw2.length < 4){ authErr('✏️ Password needs 4+ characters — Parol kamida 4 ta belgi bo\'lsin.'); return; }
+        $('authGoBtn').textContent = 'Saving… ⏳';
+        authCall('register', { name: p.name, password: pw2 }, function(resp){
+          $('authGoBtn').textContent = 'Save password — Saqlash';
+          if (resp && resp.ok && resp.token){ p.token = resp.token; save(); openAuth('recovery', p, resp.recovery); }
+          else if (resp && resp.error === 'exists'){ openAuth('login', p); authErr('🔑 This name already has a password — log in. Bu nomda parol bor — kiring.'); }
+          else { authErr('📶 No connection — try again. Internet yo\'q, qayta urining.'); }
+        });
+      } else if (authMode === 'reset'){
+        var rec = $('authRecovery').value.trim().toUpperCase();
+        var np = $('authNewPassword').value;
+        if (!rec){ authErr('✏️ Write your recovery code — Tiklash kodini yozing.'); return; }
+        if (!np || np.length < 4){ authErr('✏️ New password needs 4+ characters — Yangi parol kamida 4 ta belgi bo\'lsin.'); return; }
+        $('authGoBtn').textContent = 'Saving… ⏳';
+        authCall('reset', { name: p.name, recovery: rec, newpassword: np }, function(resp){
+          $('authGoBtn').textContent = 'Set new password — Yangi parol qo\'yish';
+          if (resp && resp.ok && resp.token){ p.token = resp.token; authSuccess(p); toast('🎉 New password set — Yangi parol tayyor!'); }
+          else if (resp && resp.error === 'bad_recovery'){ authErr('🙂 That recovery code didn\'t work — Tiklash kodi noto\'g\'ri.'); }
+          else if (resp && resp.error === 'no_account'){ authErr('🙂 No password for this name yet — Bu nomda parol yo\'q.'); }
+          else { authErr('📶 No connection — try again. Internet yo\'q, qayta urining.'); }
+        });
+      }
+    }
+    $('authGoBtn').addEventListener('click', authGo);
+    $('authForgotBtn').addEventListener('click', function(){ if (authTarget) openAuth('reset', authTarget); });
+    $('authCloseBtn').addEventListener('click', closeAuth);
+    $('authPassword').addEventListener('keydown', function(ev){ if (ev.key === 'Enter'){ ev.preventDefault(); authGo(); } });
+    $('authNewPassword').addEventListener('keydown', function(ev){ if (ev.key === 'Enter'){ ev.preventDefault(); authGo(); } });
+    /* If this name has a password but this device is not logged in, ask for it.
+       Name-only profiles (everyone today) are never asked. */
+    function gateProfile(p){
+      try {
+        if (!p || !p.name || p.token) return;
+        authCall('hasaccount', { name: p.name }, function(resp){
+          if (resp && resp.ok && resp.hasPassword && !p.token) openAuth('login', p);
+        });
+      } catch(e){}
+    }
+    function renderAccountBox(){
+      var box = $('accountBox'); if (!box) return; box.innerHTML = '';
+      if (!hasProfile()) return;
+      var p = P_();
+      var b = document.createElement('button');
+      b.className = 'btn ghost'; b.style.marginTop = '12px';
+      if (p.token){
+        b.textContent = '🔒 ' + p.name + ' is logged in — Log out / Chiqish';
+        b.addEventListener('click', function(){
+          p.token = ''; save(); renderAccountBox();
+          toast('👋 Logged out — Chiqdingiz. Progress on this phone stays.');
+        });
+      } else {
+        b.textContent = '🔑 Add a password to my profile — Parol qo\'yish';
+        b.addEventListener('click', function(){
+          $('profileModal').classList.remove('open');
+          openAuth('register', p);
+        });
+      }
+      box.appendChild(b);
+    }
 
     /* ==================== RESUME BANNER ==================== */
     function nextLessonTarget(p){
@@ -1490,6 +1679,7 @@
       showResumeBanner();
     }
     if (hasProfile()) cloudRestore(P_());
+    if (hasProfile()) gateProfile(P_());
     </script>
   </body>
 </html>
