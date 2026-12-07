@@ -1020,11 +1020,26 @@
     function shuffle(a){ a=a.slice(); for (var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=a[i]; a[i]=a[j]; a[j]=t; } return a; }
     var toastTimer=null;
     function toast(msg){ var t=$('toast'); t.textContent=msg; t.classList.add('show'); clearTimeout(toastTimer); toastTimer=setTimeout(function(){ t.classList.remove('show'); }, 3400); }
+    function uzHash(t){ var h=5381; for (var i=0;i<t.length;i++){ h=((h*33)+t.charCodeAt(i))>>>0; } var s=h.toString(16); while(s.length<8) s='0'+s; return s; }
     function speakText(text, slow){
       try {
-        window.speechSynthesis.cancel();
-        var u = new SpeechSynthesisUtterance(text.replace(/\.\.\./g,''));
+        var clean = text.replace(/\.\.\./g,'');
         var isUz = (P_().dir === 'uz');
+        if (window._uzAudio) { try { window._uzAudio.pause(); } catch(e){} window._uzAudio = null; }
+        var au = new Audio('audio/' + (isUz ? 'uz' : 'en') + '/' + uzHash(clean) + '.mp3');
+        au.playbackRate = slow ? 0.65 : 1;
+        window._uzAudio = au;
+        var fell = false;
+        au.addEventListener('error', function(){ if (!fell) { fell = true; speakSynth(clean, slow, isUz); } });
+        var pr = au.play();
+        if (pr && pr.catch) pr.catch(function(){ if (!fell) { fell = true; speakSynth(clean, slow, isUz); } });
+        return;
+      } catch(e){ try { speakSynth(text, slow, (P_().dir === 'uz')); } catch(e2){} }
+    }
+    function speakSynth(text, slow, isUz){
+      try {
+        window.speechSynthesis.cancel();
+        var u = new SpeechSynthesisUtterance(text);
         u.lang = isUz ? 'uz-UZ' : 'en-US'; u.rate = isUz ? (slow ? 0.55 : 0.8) : (slow ? 0.62 : 0.88);
         var want = isUz ? 'uz' : 'en';
         var voices = window.speechSynthesis.getVoices();
