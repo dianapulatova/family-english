@@ -476,16 +476,18 @@
         <h2 id="authTitle">Log in</h2>
         <p id="authSub"></p>
         <input class="name-input" id="authPassword" type="password" maxlength="32" autocomplete="current-password" placeholder="Password — Parol" />
+        <input class="name-input hidden" id="authEmail" type="email" maxlength="64" autocomplete="email" placeholder="Email — for recovery (optional) / Tiklash uchun email" style="margin-top:10px;" />
         <input class="name-input hidden" id="authRecovery" type="text" maxlength="16" autocomplete="off" placeholder="Recovery code — Tiklash kodi" style="margin-top:10px;" />
         <input class="name-input hidden" id="authNewPassword" type="password" maxlength="32" autocomplete="new-password" placeholder="New password — Yangi parol" style="margin-top:10px;" />
         <div class="hidden" id="authRecoveryShow" style="margin-top:14px;">
           <p style="margin:0 0 4px;">Your recovery code — Tiklash kodingiz:</p>
           <div id="authRecoveryCode" style="font-size:32px; font-weight:900; letter-spacing:4px; color:var(--gold);"></div>
-          <p style="font-size:13px;opacity:.85;">📸 Write it down or take a photo! If you forget your password, this code is the ONLY way back in.<br />Yozib oling yoki rasmga tushiring! Parolni unutsangiz, shu kod bilan qaytasiz.</p>
+          <p style="font-size:13px;opacity:.85;">📸 Write it down or take a photo! If you forget your password, this code brings you back — and if you added an email, we can email you a fresh code too.<br />Yozib oling yoki rasmga tushiring! Parolni unutsangiz, shu kod bilan qaytasiz — email qo\'shgan bo\'lsangiz, yangi kodni emailga ham yuboramiz.</p>
         </div>
         <div class="pay-error hidden" id="authError"></div>
         <button class="btn green" id="authGoBtn" style="margin-top:14px;">Log in — Kirish</button>
         <button class="btn ghost" id="authForgotBtn" style="margin-top:10px;">Forgot password? — Parolni unutdingizmi?</button>
+        <button class="btn ghost hidden" id="authEmailBtn" style="margin-top:10px;">📧 Email me a recovery code — Kodni emailga yuborish</button>
         <button class="btn ghost" id="authCloseBtn" style="margin-top:10px;">Close — Yopish</button>
       </div>
     </div>
@@ -1591,9 +1593,11 @@
     function authErr(msg){ var e = $('authError'); if (msg){ e.textContent = msg; e.classList.remove('hidden'); } else { e.classList.add('hidden'); } }
     function openAuth(mode, profile, recoveryCode){
       authMode = mode; authTarget = profile || null; authErr('');
-      $('authPassword').value = ''; $('authRecovery').value = ''; $('authNewPassword').value = '';
+      $('authPassword').value = ''; $('authRecovery').value = ''; $('authNewPassword').value = ''; $('authEmail').value = '';
       var name = profile ? profile.name : '';
-      $('authPassword').classList.toggle('hidden', mode === 'reset' || mode === 'recovery');
+      $('authPassword').classList.toggle('hidden', mode === 'reset' || mode === 'recovery' || mode === 'setemail');
+      $('authEmail').classList.toggle('hidden', !(mode === 'register' || mode === 'reset' || mode === 'setemail'));
+      $('authEmailBtn').classList.toggle('hidden', mode !== 'reset');
       $('authRecovery').classList.toggle('hidden', mode !== 'reset');
       $('authNewPassword').classList.toggle('hidden', mode !== 'reset');
       $('authRecoveryShow').classList.toggle('hidden', mode !== 'recovery');
@@ -1610,8 +1614,12 @@
         $('authPassword').setAttribute('autocomplete', 'new-password');
       } else if (mode === 'reset'){
         $('authTitle').textContent = 'Forgot password 🔑';
-        $('authSub').textContent = 'Enter your recovery code and choose a new password. / Tiklash kodini kiriting va yangi parol tanlang.';
+        $('authSub').textContent = 'Type the email on your account and tap "Email me a recovery code" — or type a recovery code you already have. / Emailingizni yozib "Kodni emailga yuborish" tugmasini bosing — yoki avvalgi tiklash kodini kiriting.';
         $('authGoBtn').textContent = 'Set new password — Yangi parol qo\'yish';
+      } else if (mode === 'setemail'){
+        $('authTitle').textContent = 'Add your email 📧';
+        $('authSub').textContent = 'If you ever forget your password, we email you a recovery code. / Parolni unutsangiz, tiklash kodini shu emailga yuboramiz.';
+        $('authGoBtn').textContent = 'Save email — Saqlash';
       } else if (mode === 'recovery'){
         $('authTitle').textContent = 'Password saved! 🎉';
         $('authSub').textContent = 'One last thing — your recovery code:';
@@ -1648,11 +1656,23 @@
       } else if (authMode === 'register'){
         var pw2 = $('authPassword').value;
         if (!pw2 || pw2.length < 4){ authErr('✏️ Password needs 4+ characters — Parol kamida 4 ta belgi bo\'lsin.'); return; }
+        var em2 = $('authEmail').value.trim();
+        if (em2 && em2.indexOf('@') < 1){ authErr('✏️ That email looks wrong — Email noto\'g\'ri yozildi.'); return; }
         $('authGoBtn').textContent = 'Saving… ⏳';
-        authCall('register', { name: p.name, password: pw2 }, function(resp){
+        authCall('register', { name: p.name, password: pw2, email: em2 }, function(resp){
           $('authGoBtn').textContent = 'Save password — Saqlash';
           if (resp && resp.ok && resp.token){ p.token = resp.token; p.hasPw = true; save(); openAuth('recovery', p, resp.recovery); }
           else if (resp && resp.error === 'exists'){ p.hasPw = true; save(); openAuth('login', p); authErr('🔑 This name already has a password — log in. Bu nomda parol bor — kiring.'); }
+          else { authErr('📶 No connection — try again. Internet yo\'q, qayta urining.'); }
+        });
+      } else if (authMode === 'setemail'){
+        var em3 = $('authEmail').value.trim();
+        if (!em3 || em3.indexOf('@') < 1){ authErr('✏️ Write your email — Emailingizni yozing.'); return; }
+        $('authGoBtn').textContent = 'Saving… ⏳';
+        authCall('setemail', { name: p.name, token: p.token || '', email: em3 }, function(resp){
+          $('authGoBtn').textContent = 'Save email — Saqlash';
+          if (resp && resp.ok){ closeAuth(); toast('📧 Email saved — endi parolni email bilan tiklash mumkin!'); }
+          else if (resp && resp.error === 'bad_email'){ authErr('✏️ That email looks wrong — Email noto\'g\'ri yozildi.'); }
           else { authErr('📶 No connection — try again. Internet yo\'q, qayta urining.'); }
         });
       } else if (authMode === 'reset'){
@@ -1672,6 +1692,17 @@
     }
     $('authGoBtn').addEventListener('click', authGo);
     $('authForgotBtn').addEventListener('click', function(){ if (authTarget) openAuth('reset', authTarget); });
+    $('authEmailBtn').addEventListener('click', function(){
+      var p = authTarget; if (!p) return;
+      var em = $('authEmail').value.trim();
+      if (!em || em.indexOf('@') < 1){ authErr('✏️ First write the email on your account — Avval accountingizdagi emailni yozing.'); return; }
+      $('authEmailBtn').textContent = 'Sending… ⏳';
+      authCall('requestreset', { name: p.name, email: em }, function(resp){
+        $('authEmailBtn').textContent = '📧 Email me a recovery code — Kodni emailga yuborish';
+        if (resp && resp.ok){ authErr('📧 If that email is on this account, a code is on its way! Check your inbox, then type the code below. / Agar email to\'g\'ri bo\'lsa, kod yuborildi! Pochtangizni tekshirib, kodni pastga yozing.'); try { $('authRecovery').focus(); } catch(e){} }
+        else { authErr('📶 No connection — try again. Internet yo\'q, qayta urining.'); }
+      });
+    });
     $('authCloseBtn').addEventListener('click', closeAuth);
     $('authPassword').addEventListener('keydown', function(ev){ if (ev.key === 'Enter'){ ev.preventDefault(); authGo(); } });
     $('authNewPassword').addEventListener('keydown', function(ev){ if (ev.key === 'Enter'){ ev.preventDefault(); authGo(); } });
@@ -1697,6 +1728,16 @@
           p.token = ''; save(); renderAccountBox();
           toast('👋 Logged out — Chiqdingiz. Progress on this phone stays.');
         });
+        box.appendChild(b);
+        var eb = document.createElement('button');
+        eb.className = 'btn ghost'; eb.style.marginTop = '8px';
+        eb.textContent = '📧 Add email for password recovery — Email qo\'shish';
+        eb.addEventListener('click', function(){
+          $('profileModal').classList.remove('open');
+          openAuth('setemail', p);
+        });
+        box.appendChild(eb);
+        return;
       } else if (p.hasPw){
         b.textContent = '🔑 Log in as ' + p.name + ' — Kirish';
         b.addEventListener('click', function(){
