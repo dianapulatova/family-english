@@ -1220,6 +1220,9 @@
     startLevel(n);
   });
 
+  /* ---------------- offline ---------------- */
+  if ('serviceWorker' in navigator){ try { navigator.serviceWorker.register('sw.js'); } catch(e){} }
+
   /* ---------------- init ---------------- */
   if(loadState()){
     // Saved profiles exist: skip the name screen and resume where they left off.
