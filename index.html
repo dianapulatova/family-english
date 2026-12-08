@@ -1851,6 +1851,7 @@
             var fb = $('fb');
             if (opt === q.answer){
               b.classList.add('correct');
+              playSuccessSound();
               optsEl.querySelectorAll('.opt').forEach(function(o){ o.disabled = true; });
               var first = !session.answered[key];
               fb.className = 'feedback show good'; fb.innerHTML = '✅ Correct! Juda yaxshi!<small>Say it out loud: "' + esc(q.sayIt) + '"</small>';
@@ -1876,7 +1877,9 @@
           b.addEventListener('click', function(){
             var fb = $('fb');
             if (opt === f.answer){
-              b.classList.add('correct'); $('blank').textContent = opt;
+              b.classList.add('correct');
+              playSuccessSound();
+              $('blank').textContent = opt;
               optsEl2.querySelectorAll('.opt').forEach(function(o){ o.disabled = true; });
               var full = (f.before + ' ' + opt + ' ' + f.after).replace(/\s+/g,' ').replace(' .','.');
               fb.className = 'feedback show good'; fb.innerHTML = '✅ Perfect!<small>Listen and repeat the full sentence.</small>';
@@ -1918,9 +1921,53 @@
     }
 
     /* ==================== SPEECH RECOGNITION ==================== */
+    /* ---------- joyful success sound (WebAudio, no files needed) ---------- */
+    var AC = null;
+    function ensureAudio(){
+      try {
+        if (!AC) AC = new (window.AudioContext || window.webkitAudioContext)();
+        if (AC.state === 'suspended') AC.resume();
+      } catch(e){}
+    }
+    function playSuccessSound(){
+      ensureAudio(); if (!AC) return;
+      try {
+        var notes = [523.25, 659.25, 783.99, 1046.5];
+        var t0 = AC.currentTime + 0.01;
+        notes.forEach(function(f, i){
+          var o = AC.createOscillator(), g = AC.createGain();
+          o.type = 'triangle'; o.frequency.value = f;
+          var t = t0 + i * 0.08;
+          g.gain.setValueAtTime(0.0001, t);
+          g.gain.exponentialRampToValueAtTime(0.22, t + 0.02);
+          g.gain.exponentialRampToValueAtTime(0.0001, t + 0.32);
+          o.connect(g); g.connect(AC.destination);
+          o.start(t); o.stop(t + 0.36);
+        });
+        var o2 = AC.createOscillator(), g2 = AC.createGain();
+        o2.type = 'sine'; o2.frequency.value = 1567.98;
+        var t2 = t0 + 0.32;
+        g2.gain.setValueAtTime(0.0001, t2);
+        g2.gain.exponentialRampToValueAtTime(0.12, t2 + 0.02);
+        g2.gain.exponentialRampToValueAtTime(0.0001, t2 + 0.4);
+        o2.connect(g2); g2.connect(AC.destination);
+        o2.start(t2); o2.stop(t2 + 0.45);
+      } catch(e){}
+    }
+    var srActive = false;
+    var srWatchdog = null;
+    function srReset(btnEl){
+      srActive = false;
+      if (srWatchdog){ clearTimeout(srWatchdog); srWatchdog = null; }
+      if (btnEl) btnEl.classList.remove('recording');
+      try { if (recog){ recog.onresult = null; recog.onerror = null; recog.onend = null; recog.abort(); } } catch(e){}
+      recog = null;
+    }
     var recog = null;
     function normalize(s){ return s.toLowerCase().replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim(); }
     function startRecognition(target, heardEl, btnEl, isChallenge){
+      ensureAudio();
+      if (srActive){ srReset(btnEl); heardEl.textContent = '🎤 Stopped. Tap SPEAK when you are ready!'; heardEl.className = 'heard'; return; } // second tap stops listening
       if (recState){ finishRecording(); return; } // a second SPEAK tap stops the recording early
       if (recPending) return;
       var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -1934,11 +1981,18 @@
         }
         return;
       }
-      try { if (recog) recog.stop(); } catch(e){}
+      srActive = true;
       recog = new SR(); recog.lang = (P_().dir === 'uz') ? 'uz-UZ' : 'en-US'; recog.interimResults = false; recog.maxAlternatives = 3;
       btnEl.classList.add('recording');
       heardEl.textContent = 'Listening… gapiring! 🎧'; heardEl.className = 'heard';
+      srWatchdog = setTimeout(function(){
+        // recognition stalled (common on iPhones) — never leave SPEAK frozen
+        srReset(btnEl);
+        guidedSpeak(target, heardEl, btnEl, isChallenge);
+      }, 9000);
       recog.onresult = function(ev){
+        if (srWatchdog){ clearTimeout(srWatchdog); srWatchdog = null; }
+        srActive = false;
         btnEl.classList.remove('recording');
         var said = '';
         for (var i=0;i<ev.results[0].length;i++){ said = ev.results[0][i].transcript; if (said) break; }
@@ -1950,21 +2004,36 @@
         if (ratio >= 0.5){
           heardEl.textContent = '✅ Great speaking! You said: "' + said + '"';
           heardEl.className = 'heard good';
+          playSuccessSound();
           if (isChallenge && session) session.speakBonus = true;
         } else {
           heardEl.textContent = '🙂 I heard: "' + said + '" — try once more, slowly and loudly!';
           heardEl.className = 'heard try';
         }
       };
-      recog.onerror = function(){ btnEl.classList.remove('recording'); heardEl.textContent = '🎤 I could not hear that — say it out loud and tap "I said it!"'; heardEl.className = 'heard try'; };
-      recog.onend = function(){ btnEl.classList.remove('recording'); };
-      try { recog.start(); } catch(e){ btnEl.classList.remove('recording'); }
+      recog.onerror = function(ev){
+        var err = ev && ev.error ? ev.error : '';
+        srReset(btnEl);
+        if (err === 'not-allowed' || err === 'service-not-allowed' || err === 'audio-capture'){
+          // mic blocked for recognition — use the recorder or guided mode instead of a dead end
+          if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia && typeof MediaRecorder !== 'undefined'){
+            startRecordingFallback(target, heardEl, btnEl, isChallenge);
+          } else {
+            guidedSpeak(target, heardEl, btnEl, isChallenge);
+          }
+        } else if (err !== 'aborted'){
+          heardEl.textContent = '🎤 I could not hear that — say it out loud and tap "I said it!"'; heardEl.className = 'heard try';
+        }
+      };
+      recog.onend = function(){ if (srWatchdog){ clearTimeout(srWatchdog); srWatchdog = null; } srActive = false; btnEl.classList.remove('recording'); };
+      try { recog.start(); } catch(e){ srReset(btnEl); guidedSpeak(target, heardEl, btnEl, isChallenge); }
     }
 
     /* ---------- SPEAK fallbacks: record & compare, or guided say-it-out-loud ---------- */
     var recState = null;
     var recPending = false;
     function cancelRecording(){
+      if (srActive || recog) srReset(null);
       if (!recState) return;
       var rs = recState; recState = null;
       clearTimeout(rs.timer);
@@ -1979,7 +2048,14 @@
       recPending = true;
       heardEl.textContent = '🎙 One moment — getting the microphone ready… Mikrofon tayyorlanmoqda…';
       heardEl.className = 'heard';
+      var settled = false;
+      var pendTimer = setTimeout(function(){
+        if (!settled){ settled = true; recPending = false; guidedSpeak(target, heardEl, btnEl, isChallenge); }
+      }, 6000); // if the mic prompt hangs (in-app browsers), never leave SPEAK frozen
       navigator.mediaDevices.getUserMedia({ audio:true }).then(function(stream){
+        clearTimeout(pendTimer);
+        if (settled){ stream.getTracks().forEach(function(t){ try { t.stop(); } catch(e){} }); return; }
+        settled = true;
         recPending = false;
         var mr = null;
         try { mr = new MediaRecorder(stream); } catch(e){ mr = null; }
@@ -1997,6 +2073,9 @@
         heardEl.className = 'heard try';
         recState.timer = setTimeout(finishRecording, 4000);
       }).catch(function(){
+        clearTimeout(pendTimer);
+        if (settled) return;
+        settled = true;
         recPending = false;
         guidedSpeak(target, heardEl, btnEl, isChallenge);
       });
@@ -2006,6 +2085,7 @@
       clearTimeout(rs.timer);
       if (rs.stream) rs.stream.getTracks().forEach(function(t){ try { t.stop(); } catch(e){} });
       rs.btnEl.classList.remove('recording');
+      playSuccessSound();
       var blob = new Blob(rs.chunks, { type: rs.mr.mimeType || 'audio/webm' });
       var url = URL.createObjectURL(blob);
       rs.heardEl.className = 'heard good';
@@ -2027,6 +2107,7 @@
       heardEl.textContent = '🗣 Say it out loud now! — Ovoz chiqarib ayting!';
       setTimeout(function(){
         heardEl.className = 'heard good';
+        playSuccessSound();
         heardEl.textContent = '✅ Good! Now tap "I said it!" below. — Yaxshi! Endi pastdagi "Aytdim!" tugmasini bosing.';
         if (isChallenge && session) session.speakBonus = true;
       }, 3000);
