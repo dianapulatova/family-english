@@ -12,43 +12,6 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <meta name="apple-mobile-web-app-title" content="Learn with Felix" />
     <title>Learn with Felix — Speak &amp; Play</title>
-    <meta name="description" content="Learn with Felix — speak-first language lessons for families. Say every phrase out loud, earn XP and streaks. Starting with English ↔ Uzbek, more to come." />
-    <link rel="canonical" href="https://learnwithfelix.app/" />
-    <meta property="og:type" content="website" />
-    <meta property="og:site_name" content="Learn with Felix" />
-    <meta property="og:title" content="Learn with Felix — Speak &amp; Play" />
-    <meta property="og:description" content="Learn with Felix — speak-first language lessons for families. Say every phrase out loud, earn XP and streaks. Starting with English ↔ Uzbek, more to come." />
-    <meta property="og:url" content="https://learnwithfelix.app/" />
-    <meta property="og:image" content="https://learnwithfelix.app/og-image.png" />
-    <meta property="og:image:width" content="1200" />
-    <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="Felix the cat — Learn with Felix" />
-    <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="Learn with Felix — Speak &amp; Play" />
-    <meta name="twitter:description" content="Learn with Felix — speak-first language lessons for families. Say every phrase out loud, earn XP and streaks. Starting with English ↔ Uzbek, more to come." />
-    <meta name="twitter:image" content="https://learnwithfelix.app/og-image.png" />
-    <link rel="manifest" href="manifest.json" />
-    <script type="application/ld+json">
-    {
-      "@context": "https://schema.org",
-      "@graph": [
-        {
-          "@type": "WebSite",
-          "name": "Learn with Felix",
-          "url": "https://learnwithfelix.app/",
-          "inLanguage": ["en", "uz"]
-        },
-        {
-          "@type": "Organization",
-          "name": "Learn with Felix",
-          "url": "https://learnwithfelix.app/",
-          "logo": "https://learnwithfelix.app/icon-512.png",
-          "description": "Learn with Felix — speak-first language lessons for families. Say every phrase out loud, earn XP and streaks. Starting with English ↔ Uzbek, more to come.",
-          "sameAs": ["https://www.linkedin.com/company/learnwithfelix"]
-        }
-      ]
-    }
-    </script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Nunito:ital,wght@0,400;0,600;0,700;0,800;0,900;1,700&display=swap" rel="stylesheet" />
@@ -74,6 +37,10 @@
       button{ font-family:inherit; cursor:pointer; border:none; background:none; color:inherit; min-height:44px; }
       .wrap{ max-width:560px; margin:0 auto; padding:0 16px 110px; }
 
+      /* ---------- Uzbek course theme (teal) ---------- */
+      body.uz{ --bg:#052723; --bg2:#08332c; --card:#0c3f36; --card2:#11493f; --line:#1c5c4f; }
+      body.uz .topbar{ background:linear-gradient(180deg, rgba(5,39,35,.97) 70%, rgba(5,39,35,0)); }
+      body.uz .level-track{ background:#07231e; }
       /* ---------- top stats bar ---------- */
       .topbar{
         position:sticky; top:0; z-index:40; padding:12px 16px 10px; padding-top:calc(12px + env(safe-area-inset-top, 0px));
@@ -430,13 +397,6 @@
           </p>
         </div>
       </section>
-
-      <!-- ======= ABOUT / SEO FOOTER ======= -->
-      <footer style="margin:26px 2px 0; padding:16px 18px; background:#10234a; border:2px solid #1e3a6e; border-radius:20px; color:#9db1d6; font-size:13.5px; line-height:1.55; font-weight:700;">
-        <p style="margin:0 0 8px; color:#f2f6ff; font-size:15px; font-weight:900;">Learn with Felix — speak-first language learning for families</p>
-        <p style="margin:0 0 8px;">Say every phrase out loud, earn XP, badges and streaks — with separate progress for each family member on the family leaderboard. Starting with English ↔ Uzbek, with new languages and new lessons every month.</p>
-        <p style="margin:0;"><a href="start.html" style="color:#3ec6f3;">Start learning</a> &nbsp;·&nbsp; <a href="tobe.html" style="color:#3ec6f3;">Practice the TO BE formula</a></p>
-      </footer>
     </main>
 
     <!-- ======= BOTTOM NAV ======= -->
@@ -716,6 +676,7 @@
         phrases:[ P('I play tennis','ay pley TE-nis','Men tennis o\'ynayman'), P('I play football','ay pley FUT-bol','Men futbol o\'ynayman'), P('I speak Uzbek','ay speek Uz-BEK','Men o\'zbekcha gapiraman'), P('I speak English','ay speek ING-glish','Men inglizcha gapiraman'), P('I like music','ay layk MYU-zik','Men musiqani yoqtiraman'), P('I love life','ay lav layf','Men hayotni sevaman'), P('at home, at work','at houm, at work','uyda, ishda') ],
         fill: F('She plays','tennis.', ['a','the','no word'], 'no word', 'U tennis o\'ynaydi — bu yerda hech qanday so\'z qo\'yilmaydi'),
         speak:'I have a phone. I play football. I speak Uzbek. The sun is hot. I like music.' },
+{ id:'test1', day:0, unit:4, test:true, month:1, title:'📝 Month 1 Test', goal:'Prove Month 1 is yours — score 80% to open Month 2! / 1-oy imtihoni — 80% to\'plab, 2-oyni oching', phrases: [] },
 { id:'l31', day:31, unit:5, title:'At the Airport', goal:'Check in, show your passport, find your gate — Ro\'yxatdan o\'ting, pasportni ko\'rsating, darvozangizni toping',
         phrases:[ P('Here is my passport','heer iz may PAS-port','Mana mening pasportim'), P('Where is the check-in desk?','wehr iz the CHEK-in desk','Ro\'yxatdan o\'tish stoli qayerda?'), P('Is this the gate for New York?','iz this the geyt for Nu York','Bu Nyu-York uchun darvozami?'), P('Where is my gate?','wehr iz may geyt','Mening darvozam qayerda?'), P('I have one bag','ay hav wan bag','Menda bitta sumka bor'), P('What time is the flight?','wat taym iz the flayt','Parvoz soat nechada?'), P('I am going to New York','ay am GOU-ing tu Nu York','Men Nyu-Yorkka ketyapman'), P('Thank you very much','thank yu VE-ri mach','Katta rahmat') ],
         fill: F('Is this','the gate for Boston?',['Is','Are','Am'],'Is','Bu Boston uchun darvozami?'),
@@ -776,6 +737,7 @@
         fill: F('We are','to fly on Friday.',['going','go','goes'],'going','Biz juma kuni uchmoqchimiz.'),
         speak:'I am going to visit my son. We are going to fly on Friday.',
         dialogue:[ D('A','Are you going to travel this summer?','Siz bu yozda sayohat qilmoqchimisiz?'), D('B','Yes. I am going to visit my son.','Ha. Men o\'g\'limnikiga bormoqchiman.'), D('A','When are you going to fly?','Qachon uchmoqchisiz?'), D('B','We are going to fly on Friday, at seven.','Biz juma kuni, soat yettida uchmoqchimiz.'), D('A','Is your brother going to come with you?','Akangiz siz bilan kelmoqchimi?'), D('B','Yes, he is going to come with us.','Ha, u biz bilan kelmoqchi.') ] },
+      { id:'test2', day:0, unit:5, test:true, month:2, title:'📝 Month 2 Test', goal:'Prove Month 2 is yours — score 80% to open Month 3! / 2-oy imtihoni — 80% to\'plab, 3-oyni oching', phrases: [] },
       { id:'l41', day:41, unit:6, title:'My Job, My Day', goal:'Say what you do and describe your workday — Ishingiz va ish kuningiz haqida gapiring',
         phrases:[ P('I work in a shop','ay work in a shop','Men do\'konda ishlayman'), P('I start at nine','ay start at nayn','Men soat to\'qqizda boshlayman'), P('My boss is kind','may bos iz kaynd','Mening boshlig\'im mehribon'), P('I finish at six','ay FI-nish at siks','Men soat oltida tugataman'), P('I work every day','ay work EV-ri dey','Men har kuni ishlayman'), P('I like my job','ay layk may job','Menga ishim yoqadi'), P('I go home at seven','ay gou houm at SE-ven','Men soat yettida uyga boraman'), P('I am a driver','ay am a DRAY-ver','Men haydovchiman') ],
         fill: F('I','at nine every day.',['start','starts','starting'],'start','Men har kuni soat to\'qqizda boshlayman.'),
@@ -835,7 +797,8 @@
         phrases:[ P('His office is near our house','hiz O-fis iz neer aur haus','Uning ofisi uyimizga yaqin'), P('Her boss is very kind','her bos iz VE-ri kaynd','Uning boshlig\'i juda mehribon'), P('He usually takes the bus, but she never drives','hi YU-zhu-a-li teyks the bas, bat shi NE-ver drayvz','U odatda avtobusga o\'tiradi, lekin u hech qachon mashina haydamaydi'), P('His work starts at nine','hiz work starts at nayn','Uning ishi soat to\'qqizda boshlanadi'), P('Her job is not easy','her job iz nat EE-zi','Uning ishi oson emas'), P('He always drinks tea','hi OL-weyz drinks tee','U har doim choy ichadi'), P('She never comes late','shi NE-ver kamz leyt','U hech qachon kech kelmaydi'), P('His family is big','hiz FA-mi-li iz big','Uning oilasi katta') ],
         fill: F('His office','near our house.',['is','are','am'],'is','Uning ofisi uyimizga yaqin.'),
         speak:'His office is near our house. Her boss is very kind.',
-        dialogue:[ D('A','Tell me about your brother and his wife.','Akangiz va uning xotini haqida aytib bering.'), D('B','His office is near our house. His work starts at nine.','Uning ofisi uyimizga yaqin. Ishi soat to\'qqizda boshlanadi.'), D('A','And her job?','Uning ishi-chi?'), D('B','Her job is not easy, but her boss is very kind.','Uning ishi oson emas, lekin boshlig\'i juda mehribon.'), D('A','How do they go to work?','Ular ishga qanday boradi?'), D('B','He usually takes the bus, but she never drives. She always walks.','U odatda avtobusga o\'tiradi, lekin u hech qachon mashina haydamaydi. U har doim piyoda yuradi.') ] }
+        dialogue:[ D('A','Tell me about your brother and his wife.','Akangiz va uning xotini haqida aytib bering.'), D('B','His office is near our house. His work starts at nine.','Uning ofisi uyimizga yaqin. Ishi soat to\'qqizda boshlanadi.'), D('A','And her job?','Uning ishi-chi?'), D('B','Her job is not easy, but her boss is very kind.','Uning ishi oson emas, lekin boshlig\'i juda mehribon.'), D('A','How do they go to work?','Ular ishga qanday boradi?'), D('B','He usually takes the bus, but she never drives. She always walks.','U odatda avtobusga o\'tiradi, lekin u hech qachon mashina haydamaydi. U har doim piyoda yuradi.') ] },
+      { id:'test3', day:0, unit:6, test:true, month:3, title:'🏆 Month 3 Test', goal:'The Month 3 final — score 80% and it is official! / 3-oy finali — 80% to\'plang va rasmiy bo\'ladi', phrases: [] }
     ];
     var BADGES = [
       { id:'first',  name:'First Steps',    uz:'Birinchi qadam',  desc:'Finish your first lesson',            icon:'flag',   test:function(p){ return countDone(p) >= 1; } },
@@ -1136,6 +1099,7 @@
         fill: F('Meni','olib boring.', ['bozorga','bozor','bozordan'], 'bozorga', 'Take me to the bazaar.'),
         speak:'Assalomu alaykum. Meni bozorga olib boring. Bu qancha? Olaman. Katta rahmat!',
         dialogue:[ D('A','Assalomu alaykum! Meni bozorga olib boring.','Hello! Take me to the bazaar.'), D('B','Marhamat. O\'n ming so\'m.','Here we go. Ten thousand so\'m.'), D('A','Bozorda: Bu qancha?','At the bazaar: How much is this?'), D('B','Yigirma ming.','Twenty thousand.'), D('A','Arzonroq bo\'ladimi? ... Bo\'ldi, olaman!','Cheaper? ... Deal, I take it!'), D('B','Rahmat! Yana keling.','Thanks! Come again.'), D('A','Katta rahmat. Ko\'rishguncha!','Thank you very much. See you!') ] },
+{ id:'testu1', day:0, unit:4, test:true, month:1, title:'📝 Month 1 Test', goal:'Prove Month 1 is yours — score 80% to open Month 2!', phrases: [] },
 { id:'u31', day:31, unit:5, title:'At the Train Station', goal:'Find your train — platforma, Afrosiyob',
         phrases:[ P('Vokzal qayerda?','vohk-ZAHL qah-yer-DAH','Where is the train station?'), P('Afrosiyob poyezdi','ahf-roh-see-YOB poh-yez-DEE','the Afrosiyob (the fast train)'), P('Qaysi platforma?','qay-SEE plaht-FOR-mah','Which platform?'), P('Birinchi platforma','bee-reen-CHEE plaht-FOR-mah','Platform one'), P('Poyezd qachon keladi?','poh-YEZD qah-CHON keh-lah-DEE','When does the train arrive?'), P('Bu Samarqand poyezdimi?','boo sah-mahr-QAHND poh-yez-DEE-mee','Is this the Samarkand train?'), P('Yukim bor','yoo-KEEM bor','I have luggage'), P('Kechirasiz, yordam bering','keh-chee-rah-SEEZ, yor-DAM beh-REENG','Excuse me, please help') ],
         fill: F('Bu Samarqand','?', ['poyezdimi','poyezd','poyezdda'], 'poyezdimi', 'Is this the Samarkand train?'),
@@ -1196,6 +1160,7 @@
         fill: F('Men Buxoroga borishni','.', ['xohlayman','xohlaysiz','kerak'], 'xohlayman', 'I want to go to Bukhara.'),
         speak:'Men borishni xohlayman. Men Registonni ko\'rishni xohlayman.',
         dialogue:[ D('A','Siz nima xohlaysiz?','What do you want?'), D('B','Men Buxoroga borishni xohlayman.','I want to go to Bukhara.'), D('A','Men ham! Choy ichishni xohlaysizmi?','Me too! Do you want to drink tea?'), D('B','Ha, xohlayman. Rahmat!','Yes, I want to. Thanks!') ] },
+      { id:'testu2', day:0, unit:5, test:true, month:2, title:'📝 Month 2 Test', goal:'Prove Month 2 is yours — score 80% to open Month 3!', phrases: [] },
       { id:'u41', day:41, unit:6, title:'Jobs & Professions', goal:'More jobs — Siz qayerda ishlaysiz?',
         phrases:[ P('Men muhandisman','men moo-hahn-dees-MAN','I am an engineer'), P('Men haydovchiman','men hay-dov-chee-MAN','I am a driver'), P('U sotuvchi','oo so-toov-CHEE','He/she is a seller'), P('U oshpaz','oo osh-PAHZ','He/she is a cook'), P('Siz qayerda ishlaysiz?','seez qah-yer-DAH eesh-lay-SEEZ','Where do you work?'), P('Men ofisda ishlayman','men oh-fees-DAH eesh-lay-MAN','I work in an office'), P('Siz kimsiz?','seez keem-SEEZ','What do you do?'), P('Boshliq','bosh-LEEQ','Boss / manager') ],
         fill: F('Men ofisda','.', ['ishlayman','ishlaysiz','ishlaydi'], 'ishlayman', 'I work in an office.'),
@@ -1255,17 +1220,23 @@
         phrases:[ P('Menga hujjat kerak','men-GAH hooj-JAHT keh-RAK','I need the document'), P('Menga vaqt kerak','men-GAH vahqt keh-RAK','I need time'), P('Sizga nima kerak?','seez-GAH nee-MAH keh-RAK','What do you need?'), P('Bu kerak emas','boo keh-RAK eh-MAS','This is not needed'), P('Menga bu kerak emas','men-GAH boo keh-RAK eh-MAS','I do not need this'), P('Yordam kerakmi?','yor-DAM keh-RAK-mee','Do you need help?'), P('Sizga kalit kerak','seez-GAH kah-LEET keh-RAK','You need the key'), P('Hech narsa kerak emas','hech nahr-SAH keh-RAK eh-MAS','Nothing is needed') ],
         fill: F('Menga','kerak.', ['hujjat','qancha','bormi'], 'hujjat', 'I need the document.'),
         speak:'Menga hujjat kerak. Bu kerak emas. Sizga nima kerak?',
-        dialogue:[ D('A','Sizga nima kerak?','What do you need?'), D('B','Menga kalit kerak.','I need the key.'), D('A','Yana nima kerak?','What else do you need?'), D('B','Hech narsa. Bu kerak emas, rahmat!','Nothing. This is not needed, thanks!') ] }
+        dialogue:[ D('A','Sizga nima kerak?','What do you need?'), D('B','Menga kalit kerak.','I need the key.'), D('A','Yana nima kerak?','What else do you need?'), D('B','Hech narsa. Bu kerak emas, rahmat!','Nothing. This is not needed, thanks!') ] },
+      { id:'testu3', day:0, unit:6, test:true, month:3, title:'🏆 Month 3 Test', goal:'The Month 3 final — score 80% and it is official!', phrases: [] }
     ];
 
     var AL = LESSONS, AU = UNITS;
-    function syncDir(){ var p = state.profiles[state.current]; var uz = !!(p && p.dir === 'uz'); AL = uz ? LESSONS_UZ : LESSONS; AU = uz ? UNITS_UZ : UNITS; }
+    function syncDir(){ var p = state.profiles[state.current]; var uz = !!(p && p.dir === 'uz'); AL = uz ? LESSONS_UZ : LESSONS; AU = uz ? UNITS_UZ : UNITS; if (document.body) document.body.classList.toggle('uz', uz); }
     function setDir(d){ var p = P_(); if (!p) return; p.dir = d; syncDir(); save(); renderAll(); }
     function todayStr(){ var d=new Date(); return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2); }
     function countDone(p){ var n=0; for (var k in p.done) n++; return n; }
     function unitDone(p,u){ var n=0; AL.forEach(function(l){ if (l.unit===u && p.done[l.id]) n++; }); return n; }
     function lessonById(id){ var all = LESSONS.concat(LESSONS_UZ); for (var i=0;i<all.length;i++) if (all[i].id===id) return all[i]; return null; }
+    var TEST_FOR = { test1:'l30', test2:'l40', test3:'l50', testu1:'u30', testu2:'u40', testu3:'u50' };
+    var TEST_GATE = { l31:'test1', l41:'test2', u31:'testu1', u41:'testu2' };
     function isUnlocked(p, idx){
+      var L = AL[idx];
+      if (L && L.test && TEST_FOR[L.id]) return !!p.done[TEST_FOR[L.id]];
+      if (L && TEST_GATE[L.id] && !p.done[TEST_GATE[L.id]]) return false;
       if (idx===0) return true;
       if (p.done[AL[idx-1].id]) return true;
       // a bonus lesson never blocks the path: the lesson after it can open from the one before it
@@ -1831,7 +1802,53 @@
     $('resumeClose').addEventListener('click', function(){ window._rbDismissed = true; $('resumeBanner').classList.add('hidden'); });
     /* ==================== LESSON PLAYER ==================== */
     var session = null;
+    /* ==================== MONTH TESTS ==================== */
+    function monthOf(L){ return L.unit <= 4 ? 1 : L.unit - 3; }
+    function testHit(key){ if (session && session.isTest && !session.answered[key]){ session.testTotal++; session.testCorrect++; } }
+    function testMiss(key, card){ if (session && session.isTest && !session.answered[key]){ session.testTotal++; if (card) session.missed.push(card); } }
+    function buildTestSteps(lesson){
+      var pool = []; var fills = [];
+      AL.forEach(function(L){
+        if (L.test || monthOf(L) !== lesson.month) return;
+        (L.phrases || []).forEach(function(ph){ pool.push(ph); });
+        if (L.fill) fills.push(L.fill);
+      });
+      var uz = (P_().dir === 'uz');
+      var qSteps = shuffle(pool.slice()).slice(0, 9).map(function(target, n){
+        var others = shuffle(pool.filter(function(o){ return o !== target; })).slice(0, 2);
+        if (n % 2 === 0) return { type:'quiz', q:{ prompt: uz ? 'How do you say this in Uzbek?' : 'How do you say this in English?', show: target.uz, options: shuffle([target.en].concat(others.map(function(o){ return o.en; }))), answer: target.en, sayIt: target.en, ph: target } };
+        return { type:'quiz', q:{ prompt:'What does this mean? — Bu nima degani?', show: target.en, options: shuffle([target.uz].concat(others.map(function(o){ return o.uz; }))), answer: target.uz, sayIt: target.en, ph: target } };
+      });
+      var fSteps = shuffle(fills.slice()).slice(0, 6).map(function(f){ return { type:'fill', f: f }; });
+      var steps = [{ type:'intro' }];
+      var qi = 0, fi = 0;
+      while (qi < qSteps.length || fi < fSteps.length){
+        for (var k = 0; k < 3 && qi < qSteps.length; k++) steps.push(qSteps[qi++]);
+        if (fi < fSteps.length) steps.push(fSteps[fi++]);
+      }
+      return steps;
+    }
+    function showTestFail(L, correct, total, pct){
+      var body = $('pBody'); var foot = $('pFoot'); foot.innerHTML = '';
+      body.innerHTML = '<div style="text-align:center;">' + mascotSVG(96) + '</div>' +
+        '<h2 class="p-title">So close! — Oz qoldi! 📝</h2>' +
+        '<p class="p-sub">You scored ' + correct + ' of ' + total + ' (' + pct + '%). You need 80% to open the next month. Review the phrases you missed, then try again — you can do it! 💪</p>';
+      if (session.missed && session.missed.length){
+        var missedCards = session.missed.slice();
+        var revBtn = document.createElement('button'); revBtn.className = 'btn'; revBtn.textContent = '🃏 Review what I missed — Xatolarni takrorlash';
+        revBtn.addEventListener('click', function(){ startReview(L, missedCards); });
+        foot.appendChild(revBtn);
+      }
+      var againBtn = document.createElement('button'); againBtn.className = 'btn green'; againBtn.textContent = 'Try the test again — Qayta topshirish'; againBtn.style.marginTop = '8px';
+      againBtn.addEventListener('click', function(){ startLesson(L.id); });
+      foot.appendChild(againBtn);
+      var backBtn = document.createElement('button'); backBtn.className = 'btn ghost'; backBtn.textContent = 'Back to lessons — Darslar'; backBtn.style.marginTop = '8px';
+      backBtn.addEventListener('click', function(){ closeLesson(); renderAll(); });
+      foot.appendChild(backBtn);
+    }
+
     function buildSteps(lesson){
+      if (lesson.test) return buildTestSteps(lesson);
       var steps = [{ type:'intro' }];
       lesson.phrases.forEach(function(ph){ steps.push({ type:'phrase', ph:ph }); });
       var qs = buildQuizzes(lesson);
@@ -1859,7 +1876,7 @@
       var lesson = lessonById(id); if (!lesson) return;
       if (!hasProfile()){ openProfileModal(); toast('✏️ Add your name first — then your progress is saved under your name!'); return; }
       if (isPayLocked(P_(), lesson)){ openPaywall(); return; }
-      session = { lesson: lesson, steps: buildSteps(lesson), i: 0, hearts: 5, xp: 0, mistakes: 0, answered: {} };
+      session = { lesson: lesson, steps: buildSteps(lesson), i: 0, hearts: 5, xp: 0, mistakes: 0, answered: {}, isTest: !!lesson.test, testTotal: 0, testCorrect: 0, missed: [] };
       $('player').classList.add('open');
       document.body.style.overflow = 'hidden';
       renderStep();
@@ -1939,10 +1956,12 @@
               playSuccessSound();
               optsEl.querySelectorAll('.opt').forEach(function(o){ o.disabled = true; });
               var first = !session.answered[key];
+              testHit(key);
               fb.className = 'feedback show good'; fb.innerHTML = '✅ Correct! Juda yaxshi!<small>Say it out loud: "' + esc(q.sayIt) + '"</small>';
               speakText(q.sayIt, false);
               footBtn('Continue — Davom etish', 'green', function(bb){ if (first) gainXP(10, bb); else gainXP(4, bb); next(); });
             } else {
+              testMiss(key, q.ph || { en: q.sayIt, ph: '', uz: q.answer });
               b.classList.add('wrong'); b.disabled = true; session.answered[key] = true; loseHeart();
               fb.className = 'feedback show bad'; fb.innerHTML = '❌ Try again! Yana urinib ko\'ring.<small>The correct answer is still hidden — you can do it!</small>';
             }
@@ -1951,7 +1970,7 @@
         });
       }
       else if (step.type === 'fill'){
-        var f = step.f; var key2 = 'fill';
+        var f = step.f; var key2 = 'fill' + session.i;
         body.innerHTML = '<div class="p-kicker">Complete the sentence — Gapni to\'ldiring</div>' +
           '<p class="p-sub">' + esc(f.uz) + '</p>' +
           '<div class="fill-sentence">' + esc(f.before) + ' <span class="fill-blank" id="blank">?</span> ' + esc(f.after) + '</div>' +
@@ -1970,8 +1989,10 @@
               fb.className = 'feedback show good'; fb.innerHTML = '✅ Perfect!<small>Listen and repeat the full sentence.</small>';
               speakText(full, false);
               var first = !session.answered[key2];
+              testHit(key2);
               footBtn('Continue — Davom etish', 'green', function(bb){ gainXP(first ? 10 : 4, bb); next(); });
             } else {
+              testMiss(key2, { en: (f.before + ' ' + f.answer + ' ' + f.after).replace(/\s+/g, ' ').trim(), ph: '', uz: f.uz });
               b.classList.add('wrong'); b.disabled = true; session.answered[key2] = true; loseHeart();
               fb.className = 'feedback show bad'; fb.innerHTML = '❌ Not that one. Qayta urinib ko\'ring!';
             }
@@ -2200,8 +2221,8 @@
 
     /* ==================== REVIEW MODE (flashcards after a lesson) ==================== */
     var review = null;
-    function startReview(L){
-      var cards = (L.phrases || []).slice();
+    function startReview(L, cardsOverride){
+      var cards = (cardsOverride && cardsOverride.length) ? cardsOverride.slice() : (L.phrases || []).slice();
       if (!cards.length) return;
       review = { L: L, cards: cards, i: 0, flipped: false, known: 0 };
       renderReviewCard();
@@ -2249,6 +2270,11 @@
     /* ==================== FINISH LESSON ==================== */
     function finishLesson(){
       var p = P_(); var L = session.lesson;
+      if (session.isTest){
+        var _pct = session.testTotal ? Math.round(session.testCorrect / session.testTotal * 100) : 0;
+        if (_pct < 80){ showTestFail(L, session.testCorrect, session.testTotal, _pct); return; }
+        session.testPassed = true; session.testPct = _pct;
+      }
       var stars = session.mistakes === 0 ? 3 : (session.mistakes <= 2 ? 2 : 1);
       var firstTime = !p.done[L.id];
       var totalXp = firstTime ? session.xp : Math.ceil(session.xp / 2); // replaying a lesson earns half XP
@@ -2267,7 +2293,7 @@
       p.todayCount++;
       var newBadges = BADGES.filter(function(b){ return b.test(p); }).length;
       save();
-      reportProgress(p.name, 'Family Course', L.bonus ? L.title : 'Lesson ' + L.day, p.xp, stars, p.streak, 'lesson_completed');
+      reportProgress(p.name, 'Family Course', (L.bonus || L.test) ? L.title : 'Lesson ' + L.day, p.xp, stars, p.streak, 'lesson_completed');
       session.i = session.steps.length; setProgress();
       var body = $('pBody'); var foot = $('pFoot'); foot.innerHTML = '';
       var starHtml = '';
@@ -2284,6 +2310,10 @@
           '<div class="reward xp"><div class="r-num">+' + totalXp + '</div><div class="r-lab">XP EARNED</div></div>' +
           '<div class="reward gem"><div class="r-num">🔥 ' + p.streak + '</div><div class="r-lab">DAY STREAK</div></div>' +
         '</div>';
+      if (session.testPassed){
+        var _h = body.querySelector('.p-title'); if (_h) _h.textContent = '🏆 Month ' + L.month + ' Test Passed!';
+        var _s = body.querySelector('.p-sub'); if (_s) _s.textContent = 'You scored ' + session.testCorrect + ' of ' + session.testTotal + ' (' + session.testPct + '%) — the next month is open! 🎉';
+      }
       if (L.phrases && L.phrases.length){
         var revBtn = document.createElement('button');
         revBtn.className = 'btn ghost'; revBtn.textContent = '🃏 Review the phrases — Takrorlash';
