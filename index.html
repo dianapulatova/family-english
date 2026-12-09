@@ -1234,6 +1234,7 @@
     var TEST_FOR = { test1:'l30', test2:'l40', test3:'l50', testu1:'u30', testu2:'u40', testu3:'u50' };
     var TEST_GATE = { l31:'test1', l41:'test2', u31:'testu1', u41:'testu2' };
     function isUnlocked(p, idx){
+      if (p.tester) return true;
       var L = AL[idx];
       if (L && L.test && TEST_FOR[L.id]) return !!p.done[TEST_FOR[L.id]];
       if (L && TEST_GATE[L.id] && !p.done[TEST_GATE[L.id]]) return false;
@@ -1582,7 +1583,14 @@
       if (!hasProfile()){ closePaywall(); openProfileModal(); return; }
       var p = P_();
       var code = $('unlockCode').value.trim().toUpperCase();
-      if (code === 'SPEAK-FULL-7391' || code === famCode(p.name)){
+      if (code === 'FELIX-TEST-2026'){
+        p.unlocked = true; p.tester = true;
+        save();
+        closePaywall();
+        renderAll();
+        confetti();
+        toast('🧪 Tester mode ON — every lesson and test is open for checking!');
+      } else if (code === 'SPEAK-FULL-7391' || code === famCode(p.name)){
         p.unlocked = true;
         save(); // unlock is permanent for this profile — persist immediately
         closePaywall();
