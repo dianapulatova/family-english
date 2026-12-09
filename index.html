@@ -1227,7 +1227,20 @@
 
     var AL = LESSONS, AU = UNITS;
     function syncDir(){ var p = state.profiles[state.current]; var uz = !!(p && p.dir === 'uz'); AL = uz ? LESSONS_UZ : LESSONS; AU = uz ? UNITS_UZ : UNITS; if (document.body) document.body.classList.toggle('uz', uz); }
-    function setDir(d){ var p = P_(); if (!p) return; p.dir = d; syncDir(); save(); renderAll(); }
+    function setDir(d){ var p = P_(); if (!p) return; p.dir = d; syncDir(); save(); renderAll(); maybeAutoStart(); }
+    /* Brand-new profiles (no XP, nothing finished) are dropped straight into
+       Lesson 1 of the chosen course — activation over exploration. Fires once
+       per course direction; existing learners switching courses are untouched. */
+    function maybeAutoStart(){
+      var p = state.profiles[state.current];
+      if (!p) return;
+      if (p.xp > 0 || countDone(p) > 0) return;
+      var flag = p.dir === 'uz' ? 'autoUz' : 'autoEn';
+      if (p[flag]) return;
+      p[flag] = true; save();
+      var first = AL[0];
+      if (first) setTimeout(function(){ try { startLesson(first.id); } catch(e){} }, 650);
+    }
     function todayStr(){ var d=new Date(); return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2); }
     function countDone(p){ var n=0; for (var k in p.done) n++; return n; }
     function unitDone(p,u){ var n=0; AL.forEach(function(l){ if (l.unit===u && p.done[l.id]) n++; }); return n; }
@@ -1572,7 +1585,8 @@
       $('profileModal').classList.remove('open');
       renderAll();
       confetti();
-      toast('Salom, ' + name + '! 🎉 Your own progress starts now — tap Lesson 1!');
+      toast('Salom, ' + name + '! 🎉 Your first lesson is starting…');
+      setTimeout(function(){ if (!$('authModal').classList.contains('open')) maybeAutoStart(); }, 2500);
       if (pw){
         if (pw.length < 4){ toast('🔑 Password too short (4+) — it was not saved. Parol juda qisqa, saqlanmadi.'); }
         else {
@@ -1675,7 +1689,7 @@
       $('authModal').classList.add('open');
       if (mode === 'login' || mode === 'register') setTimeout(function(){ try { $('authPassword').focus(); } catch(e){} }, 250);
     }
-    function closeAuth(){ $('authModal').classList.remove('open'); authTarget = null; }
+    function closeAuth(){ $('authModal').classList.remove('open'); authTarget = null; maybeAutoStart(); }
     function authSuccess(p){
       p.hasPw = true;
       save();
