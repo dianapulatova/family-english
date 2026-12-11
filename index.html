@@ -60,6 +60,16 @@
       body.uz{ --bg:#052723; --bg2:#08332c; --card:#0c3f36; --card2:#11493f; --line:#1c5c4f; }
       body.uz .topbar{ background:linear-gradient(180deg, rgba(5,39,35,.97) 70%, rgba(5,39,35,0)); }
       body.uz .level-track{ background:#07231e; }
+      /* Arabic course theme: deep green + gold */
+      body.ar{ --bg:#041f16; --bg2:#07301f; --card:#0a3d29; --card2:#0f4d34; --line:#1a6b4a; }
+      body.ar .topbar{ background:linear-gradient(180deg, rgba(4,31,22,.97) 70%, rgba(4,31,22,0)); }
+      body.ar .level-track{ background:#062418; }
+      body.ar .phrase-en, body.ar .dlg-line{ direction:rtl; text-align:right; }
+      body.ar .dlg-line small{ direction:ltr; text-align:right; }
+      /* French course theme: deep indigo */
+      body.fr{ --bg:#0d0b2e; --bg2:#171242; --card:#1f1a52; --card2:#2a2370; --line:#3d348f; }
+      body.fr .topbar{ background:linear-gradient(180deg, rgba(13,11,46,.97) 70%, rgba(13,11,46,0)); }
+      body.fr .level-track{ background:#100d38; }
       /* ---------- top stats bar ---------- */
       .topbar{
         position:sticky; top:0; z-index:40; padding:12px 16px 10px; padding-top:calc(12px + env(safe-area-inset-top, 0px));
@@ -389,9 +399,11 @@
             <div class="goal-label">TODAY'S GOAL</div>
           </div>
         </div>
-        <div id="dirPicker" style="display:flex; gap:8px; justify-content:center; margin:14px 0 4px;">
-          <button id="dirEnBtn" type="button" style="flex:1; max-width:220px; padding:11px 8px; border-radius:999px; border:2px solid #2b6cb0; font-weight:700; font-size:15px; cursor:pointer;">🇺🇸 Learn English</button>
-          <button id="dirUzBtn" type="button" style="flex:1; max-width:220px; padding:11px 8px; border-radius:999px; border:2px solid #2b6cb0; font-weight:700; font-size:15px; cursor:pointer;">🇺🇿 Learn Uzbek</button>
+        <div id="dirPicker" style="display:flex; flex-wrap:wrap; gap:8px; justify-content:center; margin:14px 0 4px;">
+          <button id="dirEnBtn" type="button" style="flex:1 1 42%; max-width:220px; padding:11px 8px; border-radius:999px; border:2px solid #2b6cb0; font-weight:700; font-size:15px; cursor:pointer;">🇺🇸 Learn English</button>
+          <button id="dirUzBtn" type="button" style="flex:1 1 42%; max-width:220px; padding:11px 8px; border-radius:999px; border:2px solid #2b6cb0; font-weight:700; font-size:15px; cursor:pointer;">🇺🇿 Learn Uzbek</button>
+          <button id="dirArBtn" type="button" style="flex:1 1 42%; max-width:220px; padding:11px 8px; border-radius:999px; border:2px solid #2b6cb0; font-weight:700; font-size:15px; cursor:pointer;">🇸🇦 Learn Arabic</button>
+          <button id="dirFrBtn" type="button" style="flex:1 1 42%; max-width:220px; padding:11px 8px; border-radius:999px; border:2px solid #2b6cb0; font-weight:700; font-size:15px; cursor:pointer;">🇫🇷 Learn French</button>
         </div>
         <div id="pathRoot"></div>
       </section>
@@ -1244,8 +1256,337 @@
       { id:'testu3', day:0, unit:6, test:true, month:3, title:'🏆 Month 3 Test', goal:'The Month 3 final — score 80% and it is official!', phrases: [] }
     ];
 
+    var UNITS_AR = [
+      { n:1, cls:'u1', name:'Meeting People', uz:'Tanishuv — Week 1' },
+      { n:2, cls:'u2', name:'Bazaar & Food', uz:'Bozor va taom — Week 2' },
+      { n:3, cls:'u3', name:'Getting Around', uz:'Yo\'lda — Week 3' },
+      { n:4, cls:'u4', name:'Staying & Visiting', uz:'Mehmonchilik — Week 4' }
+    ];
+    var LESSONS_AR = [
+      { id:'a1', day:1, unit:1, title:'Assalamu Alaykum', goal:'Greet in Arabic — Arabcha salomlashish',
+        phrases:[ P('السَّلَامُ عَلَيْكُمْ','as-sa-LAA-mu a-LAY-kum','Assalomu alaykum'), P('وَعَلَيْكُمُ السَّلَامُ','wa a-LAY-ku-mus-sa-LAAM','Va alaykum assalom'), P('صَبَاحُ الْخَيْرِ','sa-BAA-hul-KHAYR','Xayrli tong'), P('مَسَاءُ الْخَيْرِ','ma-SAA-ul-KHAYR','Xayrli oqshom'), P('كَيْفَ حَالُكَ؟','KAY-fa HAA-lu-ka','Qalaysiz? (erkakka)'), P('كَيْفَ حَالُكِ؟','KAY-fa HAA-lu-ki','Qalaysiz? (ayolga)'), P('أَنَا بِخَيْرٍ، الْحَمْدُ لِلَّهِ','a-NA bi-KHAYR, al-HAM-du lil-LAAH','Yaxshiman, alhamdulillah'), P('شُكْرًا لَكَ','SHUK-ran la-ka','Rahmat sizga') ],
+        fill: F('السَّلَامُ','؟', ['عَلَيْكُمْ','بِخَيْرٍ','صَبَاحُ'], 'عَلَيْكُمْ', 'Assalomu alaykum?'),
+        speak:'السَّلَامُ عَلَيْكُمْ. أَنَا بِخَيْرٍ، الْحَمْدُ لِلَّهِ.',
+        dialogue:[ D('A','السَّلَامُ عَلَيْكُمْ.','Assalomu alaykum.'), D('B','وَعَلَيْكُمُ السَّلَامُ. صَبَاحُ الْخَيْرِ.','Va alaykum assalom. Xayrli tong.'), D('A','كَيْفَ حَالُكَ؟','Qalaysiz?'), D('B','أَنَا بِخَيْرٍ، الْحَمْدُ لِلَّهِ. شُكْرًا لَكَ.','Yaxshiman, alhamdulillah. Rahmat sizga.') ] },
+      { id:'a2', day:2, unit:1, title:'My Name Is...', goal:'Say your name and country — Ismingiz va mamlakatingiz',
+        phrases:[ P('مَا اسْمُكَ؟','mas-MU-ka','Ismingiz nima? (erkakka)'), P('اِسْمِي...','IS-mii','Mening ismim...'), P('أَنَا مِنْ أُوزْبَكِسْتَانَ','a-NA min uz-ba-kis-TAAN','Men O\'zbekistondanman'), P('مِنْ أَيْنَ أَنْتَ؟','min AY-na AN-ta','Qayerdansiz? (erkakka)'), P('مِنْ أَيْنَ أَنْتِ؟','min AY-na AN-ti','Qayerdansiz? (ayolga)'), P('أَنَا طَالِبٌ','a-NA TAA-lib','Men talabaman (erkak)'), P('تَشَرَّفْتُ بِمَعْرِفَتِكَ','ta-SHAR-raf-tu bi-ma\'-ri-fa-tik','Tanishganimdan xursandman'), P('أَهْلًا وَسَهْلًا','AH-lan wa SAH-lan','Xush kelibsiz') ],
+        fill: F('أَنَا','أُوزْبَكِسْتَانَ.', ['مِنْ','إِلَى','فِي'], 'مِنْ', 'Men O\'zbekistondanman.'),
+        speak:'اِسْمِي دِيَانَا. أَنَا مِنْ أُوزْبَكِسْتَانَ. تَشَرَّفْتُ بِمَعْرِفَتِكَ.',
+        dialogue:[ D('A','أَهْلًا وَسَهْلًا! مَا اسْمُكَ؟','Xush kelibsiz! Ismingiz nima?'), D('B','اِسْمِي عُمَرُ. وَأَنْتَ؟','Mening ismim Umar. Sizchi?'), D('A','اِسْمِي يُوسُفُ. مِنْ أَيْنَ أَنْتَ؟','Mening ismim Yusuf. Qayerdansiz?'), D('B','أَنَا مِنْ أُوزْبَكِسْتَانَ. تَشَرَّفْتُ بِمَعْرِفَتِكَ.','Men O\'zbekistondanman. Tanishganimdan xursandman.') ] },
+      { id:'a3', day:3, unit:1, title:'My Family', goal:'Talk about your family — Oilangiz haqida',
+        phrases:[ P('هَذِهِ عَائِلَتِي','HAA-dhi-hi \'AA-i-la-tii','Bu mening oilam'), P('هَذَا أَبِي','HAA-dha a-BII','Bu mening otam'), P('هَذِهِ أُمِّي','HAA-dhi-hi UM-mii','Bu mening onam'), P('هَذَا أَخِي','HAA-dha a-KHII','Bu mening akam/ukam'), P('هَذِهِ أُخْتِي','HAA-dhi-hi UKH-tii','Bu mening opam/singlim'), P('عِنْدِي وَلَدٌ وَبِنْتٌ','\'IN-dii WA-lad wa BINT','Mening o\'g\'lim va qizim bor'), P('زَوْجِي','ZAW-jii','Mening erim'), P('زَوْجَتِي','ZAW-ja-tii','Mening xotinim') ],
+        fill: F('هَذَا','.', ['أَبِي','أُمِّي','أُخْتِي'], 'أَبِي', 'Bu mening otam.'),
+        speak:'هَذِهِ عَائِلَتِي. هَذَا أَبِي وَهَذِهِ أُمِّي.',
+        dialogue:[ D('A','هَلْ هَذِهِ عَائِلَتُكَ؟','Bu sizning oilangizmi?'), D('B','نَعَمْ، هَذِهِ عَائِلَتِي.','Ha, bu mening oilam.'), D('A','مَنْ هَذَا؟','Bu kim?'), D('B','هَذَا أَبِي، وَهَذِهِ أُمِّي.','Bu mening otam, bu esa onam.') ] },
+      { id:'a4', day:4, unit:1, title:'Numbers 1–10', goal:'Count to ten — O\'ngacha sanash',
+        phrases:[ P('وَاحِدٌ','WAA-hid','Bir'), P('اِثْنَانِ','ith-NAAN','Ikki'), P('ثَلَاثَةٌ','tha-LAA-tha','Uch'), P('أَرْبَعَةٌ','AR-ba-\'a','To\'rt'), P('خَمْسَةٌ','KHAM-sa','Besh'), P('سِتَّةٌ','SIT-ta','Olti'), P('سَبْعَةٌ','SAB-\'a','Yetti'), P('عَشَرَةٌ','\'A-sha-ra','O\'n') ],
+        fill: F('وَاحِدٌ، اِثْنَانِ،','.', ['ثَلَاثَةٌ','خَمْسَةٌ','عَشَرَةٌ'], 'ثَلَاثَةٌ', 'Bir, ikki, uch.'),
+        speak:'وَاحِدٌ، اِثْنَانِ، ثَلَاثَةٌ، أَرْبَعَةٌ، خَمْسَةٌ.',
+        dialogue:[ D('A','كَمْ وَلَدًا عِنْدَكَ؟','Nechta o\'g\'lingiz bor?'), D('B','عِنْدِي ثَلَاثَةُ أَوْلَادٍ.','Mening uchta o\'g\'lim bor.'), D('A','مَا شَاءَ اللَّهُ! وَكَمْ بِنْتًا؟','Mashallah! Qizingiz nechta?'), D('B','عِنْدِي بِنْتَانِ.','Mening ikkita qizim bor.') ] },
+      { id:'a5', day:5, unit:1, title:'Numbers 11–100 & Age', goal:'Say your age — Yoshingizni aytish',
+        phrases:[ P('أَحَدَ عَشَرَ','A-ha-da \'A-shar','O\'n bir'), P('عِشْرُونَ','\'ish-RUUN','Yigirma'), P('ثَلَاثُونَ','tha-laa-THUUN','O\'ttiz'), P('أَرْبَعُونَ','ar-ba-\'UUN','Qirq'), P('خَمْسُونَ','kham-SUUN','Ellik'), P('مِائَةٌ','MI-a','Yuz'), P('كَمْ عُمْرُكَ؟','kam \'UM-ru-ka','Yoshingiz nechada?'), P('عُمْرِي ثَلَاثُونَ سَنَةً','\'UM-rii tha-laa-THUUN SA-na','Yoshim o\'ttizda') ],
+        fill: F('عُمْرِي','سَنَةً.', ['عِشْرُونَ','عَشَرَةٌ','وَاحِدٌ'], 'عِشْرُونَ', 'Yoshim yigirmada.'),
+        speak:'عُمْرِي ثَلَاثُونَ سَنَةً. وَعُمْرُ أَخِي عِشْرُونَ سَنَةً.',
+        dialogue:[ D('A','كَمْ عُمْرُكَ؟','Yoshingiz nechada?'), D('B','عُمْرِي ثَلَاثُونَ سَنَةً. وَأَنْتَ؟','Yoshim o\'ttizda. Sizchi?'), D('A','عُمْرِي خَمْسَةٌ وَعِشْرُونَ سَنَةً.','Yoshim yigirma beshda.'), D('B','مَا شَاءَ اللَّهُ، أَنْتَ شَابٌّ!','Mashallah, siz yoshsiz!') ] },
+      { id:'a6', day:6, unit:1, title:'I Like, I Want', goal:'Likes and wants — Yoqtirish va xohlash',
+        phrases:[ P('أَنَا أُحِبُّ الشَّايَ','a-NA u-HIB-bush-SHAAY','Men choyni yaxshi ko\'raman'), P('أَنَا لَا أُحِبُّ الْقَهْوَةَ','a-NA laa u-HIB-bul-QAH-wa','Men qahvani yaxshi ko\'rmayman'), P('أُرِيدُ مَاءً','u-RII-du MAA-an','Suv xohlayman'), P('أُرِيدُ أَنْ أَتَعَلَّمَ الْعَرَبِيَّةَ','u-RII-du an a-ta-\'AL-la-mal-\'a-ra-BIY-ya','Arab tilini o\'rganishni xohlayman'), P('هَلْ تُحِبُّ الْقَهْوَةَ؟','hal tu-HIB-bul-QAH-wa','Qahvani yaxshi ko\'rasizmi?'), P('نَعَمْ، أُحِبُّهَا','NA-\'am, u-HIB-bu-haa','Ha, yaxshi ko\'raman'), P('لَا، شُكْرًا','laa, SHUK-ran','Yo\'q, rahmat') ],
+        fill: F('أُرِيدُ','.', ['مَاءً','شُكْرًا','نَعَمْ'], 'مَاءً', 'Suv xohlayman.'),
+        speak:'أَنَا أُحِبُّ الشَّايَ، وَلَا أُحِبُّ الْقَهْوَةَ.',
+        dialogue:[ D('A','هَلْ تُحِبُّ الشَّايَ؟','Choyni yaxshi ko\'rasizmi?'), D('B','نَعَمْ، أُحِبُّهُ كَثِيرًا.','Ha, juda yaxshi ko\'raman.'), D('A','وَالْقَهْوَةَ؟','Qahvanichi?'), D('B','لَا، لَا أُحِبُّ الْقَهْوَةَ. أُرِيدُ مَاءً.','Yo\'q, qahvani yaxshi ko\'rmayman. Suv xohlayman.') ] },
+      { id:'a7', day:7, unit:1, title:'Polite Phrases', goal:'Be polite — Odobli iboralar',
+        phrases:[ P('مِنْ فَضْلِكَ','min FAD-lik','Iltimos (erkakka)'), P('عَفْوًا','\'AF-wan','Kechirasiz / Arzimaydi'), P('آسِفٌ','AA-sif','Kechirasiz, uzr'), P('جَزَاكَ اللَّهُ خَيْرًا','ja-ZAA-kal-LAA-hu KHAY-ran','Alloh sizga yaxshilik bersin (rahmat)'), P('إِنْ شَاءَ اللَّهُ','in SHAA-al-LAAH','Inshalloh'), P('بَارَكَ اللَّهُ فِيكَ','BAA-ra-kal-LAA-hu FII-ka','Alloh baraka bersin'), P('إِلَى اللِّقَاءِ','i-LAL-li-QAA','Ko\'rishguncha'), P('مَعَ السَّلَامَةِ','ma-\'as-sa-LAA-ma','Xayr, sog\' bo\'ling') ],
+        fill: F('','اللَّهُ خَيْرًا.', ['جَزَاكَ','بَارَكَ','شُكْرًا'], 'جَزَاكَ', 'Alloh sizga yaxshilik bersin.'),
+        speak:'شُكْرًا لَكَ. جَزَاكَ اللَّهُ خَيْرًا. إِلَى اللِّقَاءِ، إِنْ شَاءَ اللَّهُ.',
+        dialogue:[ D('A','عَفْوًا، أَيْنَ الْمَسْجِدُ؟','Kechirasiz, masjid qayerda?'), D('B','الْمَسْجِدُ قَرِيبٌ، هُنَاكَ.','Masjid yaqin, ana u yerda.'), D('A','جَزَاكَ اللَّهُ خَيْرًا.','Alloh sizga yaxshilik bersin.'), D('B','وَإِيَّاكَ. مَعَ السَّلَامَةِ.','Sizga ham. Xayr, sog\' bo\'ling.') ] },
+      { id:'a8', day:8, unit:2, title:'At the Market', goal:'Shop at the bazaar — Bozorda xarid qilish',
+        phrases:[ P('أُرِيدُ هَذَا','u-RII-du HAA-dha','Men buni xohlayman'), P('مَا هَذَا؟','maa HAA-dha','Bu nima?'), P('هَلْ عِنْدَكَ تَمْرٌ؟','hal \'IN-da-ka TAMR','Xurmoyingiz bormi?'), P('أَعْطِنِي كِيلُو مِنْ فَضْلِكَ','a\'-TI-nii KII-luu min FAD-lik','Menga bir kilo bering, iltimos'), P('هَذَا جَمِيلٌ','HAA-dha ja-MIIL','Bu chiroyli'), P('أُرِيدُ الْأَحْمَرَ','u-RII-dul-AH-mar','Qizilini xohlayman'), P('هَلْ هُوَ جَدِيدٌ؟','hal HU-wa ja-DIID','Bu yangimi?') ],
+        fill: F('أَعْطِنِي','مِنْ فَضْلِكَ.', ['كِيلُو','جَمِيلٌ','هَذَا'], 'كِيلُو', 'Menga bir kilo bering, iltimos.'),
+        speak:'السَّلَامُ عَلَيْكُمْ. هَلْ عِنْدَكَ تَمْرٌ؟ أُرِيدُ كِيلُو.',
+        dialogue:[ D('A','أَهْلًا وَسَهْلًا! مَاذَا تُرِيدُ؟','Xush kelibsiz! Nima xohlaysiz?'), D('B','هَلْ عِنْدَكَ تَمْرٌ؟','Xurmoyingiz bormi?'), D('A','نَعَمْ، عِنْدِي تَمْرٌ جَدِيدٌ.','Ha, yangi xurmom bor.'), D('B','أَعْطِنِي كِيلُو مِنْ فَضْلِكَ.','Menga bir kilo bering, iltimos.') ] },
+      { id:'a9', day:9, unit:2, title:'How Much?', goal:'Ask prices and bargain — Narx so\'rash va savdolashish',
+        phrases:[ P('بِكَمْ هَذَا؟','bi-KAM HAA-dha','Bu qancha?'), P('هَذَا غَالٍ جِدًّا','HAA-dha GHAAL jid-dan','Bu juda qimmat'), P('هَذَا رَخِيصٌ','HAA-dha ra-KHIIS','Bu arzon'), P('آخِرُ سِعْرٍ؟','AA-khi-ru SI\'R','Oxirgi narx qancha?'), P('خَمْسُونَ رِيَالًا','kham-SUU-na ri-YAA-lan','Ellik riyal'), P('مِائَةُ رِيَالٍ','MI-a-tu ri-YAAL','Yuz riyal'), P('اِتَّفَقْنَا!','it-ta-FAQ-naa','Kelishdik!') ],
+        fill: F('هَذَا','جِدًّا.', ['غَالٍ','رَخِيصٌ','جَمِيلٌ'], 'غَالٍ', 'Bu juda qimmat.'),
+        speak:'بِكَمْ هَذَا؟ هَذَا غَالٍ جِدًّا. آخِرُ سِعْرٍ؟',
+        dialogue:[ D('A','بِكَمْ هَذَا؟','Bu qancha?'), D('B','مِائَةُ رِيَالٍ.','Yuz riyal.'), D('A','هَذَا غَالٍ جِدًّا! خَمْسُونَ؟','Bu juda qimmat! Ellik bo\'ladimi?'), D('B','سَبْعُونَ رِيَالًا. اِتَّفَقْنَا؟','Yetmish riyal. Kelishdikmi?') ] },
+      { id:'a10', day:10, unit:2, title:'Food & Drink', goal:'Food words — Taom va ichimlik',
+        phrases:[ P('خُبْزٌ','KHUBZ','Non'), P('أَرُزٌّ','a-RUZZ','Guruch / Osh'), P('لَحْمٌ','LAHM','Go\'sht'), P('دَجَاجٌ','da-JAAJ','Tovuq'), P('مَاءٌ','MAA','Suv'), P('شَايٌ','SHAAY','Choy'), P('قَهْوَةٌ','QAH-wa','Qahva'), P('عَصِيرٌ','\'a-SIIR','Sharbat') ],
+        fill: F('أُرِيدُ خُبْزًا','مَاءً.', ['وَ','فِي','مِنْ'], 'وَ', 'Non va suv xohlayman.'),
+        speak:'أُرِيدُ أَرُزًّا وَلَحْمًا وَشَايًا.',
+        dialogue:[ D('A','مَاذَا تُرِيدُ أَنْ تَأْكُلَ؟','Nima yemoqchisiz?'), D('B','أُرِيدُ أَرُزًّا وَدَجَاجًا.','Osh va tovuq xohlayman.'), D('A','وَمَاذَا تَشْرَبُ؟','Nima ichasiz?'), D('B','أَشْرَبُ شَايًا، مِنْ فَضْلِكَ.','Choy ichaman, iltimos.') ] },
+      { id:'a11', day:11, unit:2, title:'At a Restaurant', goal:'Order food — Restoranda buyurtma berish',
+        phrases:[ P('أُرِيدُ طَاوِلَةً لِشَخْصَيْنِ','u-RII-du TAA-wi-la-tan li-shakh-SAYN','Ikki kishilik stol xohlayman'), P('الْقَائِمَةَ مِنْ فَضْلِكَ','al-QAA-i-ma-ta min FAD-lik','Menyuni bering, iltimos'), P('أُرِيدُ هَذَا الطَّبَقَ','u-RII-du HAA-dhat-TA-baq','Men shu taomni xohlayman'), P('بِدُونِ بَصَلٍ','bi-DUU-ni BA-sal','Piyozsiz'), P('أَنَا جَائِعٌ','a-NA JAA-i\'','Men ochman'), P('أَنَا عَطْشَانُ','a-NA \'at-SHAAN','Men chanqadim'), P('الْحِسَابَ مِنْ فَضْلِكَ','al-hi-SAA-ba min FAD-lik','Hisobni bering, iltimos') ],
+        fill: F('أَنَا','.', ['جَائِعٌ','طَاوِلَةٌ','قَائِمَةٌ'], 'جَائِعٌ', 'Men ochman.'),
+        speak:'أَنَا جَائِعٌ. أُرِيدُ هَذَا الطَّبَقَ بِدُونِ بَصَلٍ.',
+        dialogue:[ D('A','أَهْلًا وَسَهْلًا. طَاوِلَةٌ لِكَمْ شَخْصًا؟','Xush kelibsiz. Necha kishilik stol?'), D('B','طَاوِلَةٌ لِشَخْصَيْنِ، مِنْ فَضْلِكَ.','Ikki kishilik stol, iltimos.'), D('A','مَاذَا تُرِيدَانِ؟','Nima xohlaysizlar?'), D('B','أُرِيدُ أَرُزًّا وَلَحْمًا، وَهِيَ تُرِيدُ دَجَاجًا.','Men osh va go\'sht, u esa tovuq xohlaydi.') ] },
+      { id:'a12', day:12, unit:2, title:'Fruits & Vegetables', goal:'Fruits and vegetables — Meva va sabzavot',
+        phrases:[ P('تُفَّاحٌ','tuf-FAAH','Olma'), P('عِنَبٌ','\'I-nab','Uzum'), P('بُرْتُقَالٌ','bur-tu-QAAL','Apelsin'), P('بَطِيخٌ','bat-TIIKH','Tarvuz'), P('تَمْرٌ','TAMR','Xurmo'), P('طَمَاطِمُ','ta-MAA-tim','Pomidor'), P('خِيَارٌ','khi-YAAR','Bodring'), P('بَصَلٌ','BA-sal','Piyoz') ],
+        fill: F('أُحِبُّ','وَالْعِنَبَ.', ['التُّفَّاحَ','الْبَصَلَ','الْخِيَارَ'], 'التُّفَّاحَ', 'Olma va uzumni yaxshi ko\'raman.'),
+        speak:'أُرِيدُ تُفَّاحًا وَعِنَبًا وَبَطِيخًا.',
+        dialogue:[ D('A','هَلْ عِنْدَكَ بَطِيخٌ؟','Tarvuzingiz bormi?'), D('B','نَعَمْ، عِنْدِي بَطِيخٌ كَبِيرٌ.','Ha, katta tarvuzim bor.'), D('A','وَعِنَبٌ؟','Uzumchi?'), D('B','نَعَمْ، الْعِنَبُ حُلْوٌ جِدًّا.','Ha, uzum juda shirin.') ] },
+      { id:'a13', day:13, unit:2, title:'Money & Paying', goal:'Pay for things — Pul to\'lash',
+        phrases:[ P('أَيْنَ أَدْفَعُ؟','AY-na AD-fa\'','Qayerda to\'layman?'), P('هَلْ تَقْبَلُ الْبِطَاقَةَ؟','hal TAQ-ba-lul-bi-TAA-qa','Karta qabul qilasizmi?'), P('نَقْدًا أَمْ بِالْبِطَاقَةِ؟','NAQ-dan am bil-bi-TAA-qa','Naqdmi yoki kartami?'), P('تَفَضَّلْ، هَذَا الْمَالُ','ta-FAD-dal, HAA-dhal-MAAL','Marhamat, mana pul'), P('الْبَاقِي لَكَ','al-BAA-qii la-ka','Qaytim sizga qolsin'), P('لَيْسَ عِنْدِي صَرْفٌ','LAY-sa \'IN-dii SARF','Menda mayda pul yo\'q'), P('كَمْ الْمَجْمُوعُ؟','kamil-maj-MUU','Jami qancha?') ],
+        fill: F('هَلْ تَقْبَلُ','؟', ['الْبِطَاقَةَ','الْمَاءَ','الشَّايَ'], 'الْبِطَاقَةَ', 'Karta qabul qilasizmi?'),
+        speak:'كَمْ الْمَجْمُوعُ؟ هَلْ تَقْبَلُ الْبِطَاقَةَ؟',
+        dialogue:[ D('A','كَمْ الْمَجْمُوعُ؟','Jami qancha?'), D('B','ثَلَاثُونَ رِيَالًا.','O\'ttiz riyal.'), D('A','هَلْ تَقْبَلُ الْبِطَاقَةَ؟','Karta qabul qilasizmi?'), D('B','نَعَمْ، تَفَضَّلْ. شُكْرًا لَكَ.','Ha, marhamat. Rahmat sizga.') ] },
+      { id:'a14', day:14, unit:2, title:'Delicious!', goal:'Praise the food — Taomni maqtash',
+        phrases:[ P('هَذَا لَذِيذٌ جِدًّا','HAA-dha la-DHIIDH jid-dan','Bu juda mazali'), P('الطَّعَامُ رَائِعٌ','at-ta-\'AA-mu RAA-i\'','Taom ajoyib'), P('بِسْمِ اللَّهِ','BIS-mil-LAAH','Bismillah'), P('بِالْهَنَاءِ وَالشِّفَاءِ','bil-ha-NAA-i wash-shi-FAA','Yoqimli ishtaha'), P('أَنَا شَبْعَانُ، الْحَمْدُ لِلَّهِ','a-NA shab-\'AAN, al-HAM-du lil-LAAH','To\'ydim, alhamdulillah'), P('زِدْنِي قَلِيلًا','ZID-nii qa-LII-lan','Yana ozgina bering'), P('سَلَّمَتْ يَدَاكَ','sal-la-mat ya-DAA-ka','Qo\'lingiz dard ko\'rmasin') ],
+        fill: F('الطَّعَامُ','جِدًّا.', ['لَذِيذٌ','غَالٍ','كَبِيرٌ'], 'لَذِيذٌ', 'Taom juda mazali.'),
+        speak:'بِسْمِ اللَّهِ. هَذَا لَذِيذٌ جِدًّا. سَلَّمَتْ يَدَاكَ.',
+        dialogue:[ D('A','تَفَضَّلْ، كُلْ. بِالْهَنَاءِ وَالشِّفَاءِ.','Marhamat, yeng. Yoqimli ishtaha.'), D('B','بِسْمِ اللَّهِ. هَذَا لَذِيذٌ جِدًّا!','Bismillah. Bu juda mazali!'), D('A','هَلْ تُرِيدُ الْمَزِيدَ؟','Yana xohlaysizmi?'), D('B','لَا، أَنَا شَبْعَانُ، الْحَمْدُ لِلَّهِ. سَلَّمَتْ يَدَاكَ.','Yo\'q, to\'ydim, alhamdulillah. Qo\'lingiz dard ko\'rmasin.') ] },
+      { id:'a15', day:15, unit:3, title:'Directions', goal:'Find your way — Yo\'l topish',
+        phrases:[ P('أَيْنَ الْمَسْجِدُ؟','AY-nal-MAS-jid','Masjid qayerda?'), P('اِذْهَبْ إِلَى الْيَمِينِ','idh-HAB i-LAL-ya-MIIN','O\'ngga boring'), P('اِذْهَبْ إِلَى الْيَسَارِ','idh-HAB i-LAL-ya-SAAR','Chapga boring'), P('اِمْشِ إِلَى الْأَمَامِ','IM-shi i-LAL-a-MAAM','To\'g\'riga yuring'), P('هُوَ قَرِيبٌ مِنْ هُنَا','HU-wa qa-RIIB min hu-NAA','U bu yerdan yaqin'), P('هُوَ بَعِيدٌ','HU-wa ba-\'IID','U uzoq'), P('أَنَا تَائِهٌ','a-NA TAA-ih','Men adashib qoldim'), P('هَلْ هُوَ بِجَانِبِ السُّوقِ؟','hal HU-wa bi-JAA-ni-bis-SUUQ','U bozor yonidami?') ],
+        fill: F('اِذْهَبْ إِلَى','.', ['الْيَمِينِ','الْمَسْجِدُ','قَرِيبٌ'], 'الْيَمِينِ', 'O\'ngga boring.'),
+        speak:'عَفْوًا، أَيْنَ الْمَسْجِدُ؟ هَلْ هُوَ قَرِيبٌ مِنْ هُنَا؟',
+        dialogue:[ D('A','عَفْوًا، أَيْنَ السُّوقُ؟','Kechirasiz, bozor qayerda?'), D('B','اِمْشِ إِلَى الْأَمَامِ، ثُمَّ إِلَى الْيَمِينِ.','To\'g\'riga yuring, keyin o\'ngga.'), D('A','هَلْ هُوَ بَعِيدٌ؟','U uzoqmi?'), D('B','لَا، هُوَ قَرِيبٌ مِنْ هُنَا.','Yo\'q, bu yerdan yaqin.') ] },
+      { id:'a16', day:16, unit:3, title:'Taxi', goal:'Take a taxi — Taksiga chiqish',
+        phrases:[ P('أُرِيدُ سَيَّارَةَ أُجْرَةٍ','u-RII-du say-YAA-ra-ta UJ-ra','Taksi xohlayman'), P('إِلَى الْمَطَارِ، مِنْ فَضْلِكَ','i-LAL-ma-TAAR, min FAD-lik','Aeroportga, iltimos'), P('إِلَى الْفُنْدُقِ','i-LAL-FUN-duq','Mehmonxonaga'), P('كَمْ الْأُجْرَةُ؟','kamil-UJ-ra','Yo\'l haqi qancha?'), P('قِفْ هُنَا، مِنْ فَضْلِكَ','QIF hu-NAA, min FAD-lik','Shu yerda to\'xtang, iltimos'), P('أَنَا مُسْتَعْجِلٌ','a-NA mus-TA\'-jil','Men shoshyapman'), P('اِنْتَظِرْنِي هُنَا','in-ta-ZIR-nii hu-NAA','Meni shu yerda kuting') ],
+        fill: F('إِلَى','، مِنْ فَضْلِكَ.', ['الْمَطَارِ','الْأُجْرَةُ','هُنَا'], 'الْمَطَارِ', 'Aeroportga, iltimos.'),
+        speak:'إِلَى الْفُنْدُقِ، مِنْ فَضْلِكَ. كَمْ الْأُجْرَةُ؟',
+        dialogue:[ D('A','إِلَى أَيْنَ؟','Qayerga?'), D('B','إِلَى الْمَطَارِ، مِنْ فَضْلِكَ.','Aeroportga, iltimos.'), D('A','حَاضِرٌ. اِرْكَبْ.','Xo\'p. Chiqing.'), D('B','كَمْ الْأُجْرَةُ؟ أَنَا مُسْتَعْجِلٌ.','Yo\'l haqi qancha? Men shoshyapman.') ] },
+      { id:'a17', day:17, unit:3, title:'Bus & Train', goal:'Bus and train — Avtobus va poyezd',
+        phrases:[ P('أَيْنَ مَحَطَّةُ الْحَافِلَاتِ؟','AY-na ma-HAT-ta-tul-HAA-fi-laat','Avtobus bekati qayerda?'), P('أُرِيدُ تَذْكِرَةً وَاحِدَةً','u-RII-du tadh-KI-ra-tan WAA-hi-da','Bitta chipta xohlayman'), P('مَتَى يَنْطَلِقُ الْقِطَارُ؟','ma-TAA yan-TA-li-qul-qi-TAAR','Poyezd qachon jo\'naydi?'), P('مَتَى نَصِلُ؟','ma-TAA NA-sil','Qachon yetib boramiz?'), P('هَلْ هَذَا الْمَقْعَدُ فَارِغٌ؟','hal HAA-dhal-MAQ-\'a-du FAA-righ','Bu o\'rindiq bo\'shmi?'), P('أُرِيدُ أَنْ أَنْزِلَ هُنَا','u-RII-du an AN-zi-la hu-NAA','Shu yerda tushmoqchiman'), P('التَّذْكِرَةُ ذَهَابًا وَإِيَابًا','at-tadh-KI-ra-tu dha-HAA-ban wa i-YAA-ban','Borish-qaytish chiptasi') ],
+        fill: F('أُرِيدُ','وَاحِدَةً.', ['تَذْكِرَةً','مَحَطَّةً','حَافِلَةً'], 'تَذْكِرَةً', 'Bitta chipta xohlayman.'),
+        speak:'أُرِيدُ تَذْكِرَةً وَاحِدَةً. مَتَى يَنْطَلِقُ الْقِطَارُ؟',
+        dialogue:[ D('A','أُرِيدُ تَذْكِرَةً إِلَى مَكَّةَ.','Makkaga chipta xohlayman.'), D('B','ذَهَابًا فَقَطْ أَمْ ذَهَابًا وَإِيَابًا؟','Faqat borishmi yoki borish-qaytishmi?'), D('A','ذَهَابًا وَإِيَابًا، مِنْ فَضْلِكَ.','Borish-qaytish, iltimos.'), D('B','تَفَضَّلْ. الْقِطَارُ فِي السَّاعَةِ التَّاسِعَةِ.','Marhamat. Poyezd soat to\'qqizda.') ] },
+      { id:'a18', day:18, unit:3, title:'Where Is...?', goal:'Ask where things are — Joy so\'rash',
+        phrases:[ P('أَيْنَ الْحَمَّامُ؟','AY-nal-ham-MAAM','Hojatxona qayerda?'), P('أَيْنَ الْمُسْتَشْفَى؟','AY-nal-mus-TASH-faa','Kasalxona qayerda?'), P('أَيْنَ الصَّيْدَلِيَّةُ؟','AY-nas-say-da-LIY-ya','Dorixona qayerda?'), P('أَيْنَ الْبَنْكُ؟','AY-nal-BANK','Bank qayerda?'), P('هُوَ فِي الطَّابِقِ الثَّانِي','HU-wa fit-TAA-bi-qith-THAA-nii','U ikkinchi qavatda'), P('هُوَ أَمَامَ الْمَسْجِدِ','HU-wa a-MAA-mal-MAS-jid','U masjid oldida'), P('لَا أَعْرِفُ','laa A\'-rif','Bilmayman') ],
+        fill: F('أَيْنَ','؟', ['الْبَنْكُ','قَرِيبٌ','هُنَا'], 'الْبَنْكُ', 'Bank qayerda?'),
+        speak:'عَفْوًا، أَيْنَ الصَّيْدَلِيَّةُ؟ هَلْ هِيَ قَرِيبَةٌ؟',
+        dialogue:[ D('A','عَفْوًا، أَيْنَ الْحَمَّامُ؟','Kechirasiz, hojatxona qayerda?'), D('B','هُوَ فِي الطَّابِقِ الثَّانِي.','U ikkinchi qavatda.'), D('A','وَأَيْنَ الْبَنْكُ؟','Bankchi qayerda?'), D('B','الْبَنْكُ أَمَامَ الْمَسْجِدِ.','Bank masjid oldida.') ] },
+      { id:'a19', day:19, unit:3, title:'What Time?', goal:'Tell the time — Soat aytish',
+        phrases:[ P('كَمِ السَّاعَةُ الْآنَ؟','ka-mis-SAA-\'a-tul-AAN','Hozir soat necha?'), P('السَّاعَةُ الْوَاحِدَةُ','as-SAA-\'a-tul-WAA-hi-da','Soat bir'), P('السَّاعَةُ الثَّالِثَةُ','as-SAA-\'a-tuth-THAA-li-tha','Soat uch'), P('فِي الصَّبَاحِ','fis-sa-BAAH','Ertalab'), P('فِي الْمَسَاءِ','fil-ma-SAA','Kechqurun'), P('غَدًا','GHA-dan','Ertaga'), P('الْيَوْمَ','al-YAWM','Bugun'), P('بَعْدَ سَاعَةٍ','BA\'-da SAA-\'a','Bir soatdan keyin') ],
+        fill: F('السَّاعَةُ','الْآنَ.', ['الثَّالِثَةُ','غَدًا','الْيَوْمَ'], 'الثَّالِثَةُ', 'Hozir soat uch.'),
+        speak:'كَمِ السَّاعَةُ الْآنَ؟ نَلْتَقِي غَدًا فِي الصَّبَاحِ، إِنْ شَاءَ اللَّهُ.',
+        dialogue:[ D('A','كَمِ السَّاعَةُ الْآنَ؟','Hozir soat necha?'), D('B','السَّاعَةُ الثَّالِثَةُ.','Soat uch.'), D('A','مَتَى نَلْتَقِي غَدًا؟','Ertaga qachon uchrashamiz?'), D('B','فِي الصَّبَاحِ، إِنْ شَاءَ اللَّهُ.','Ertalab, inshalloh.') ] },
+      { id:'a20', day:20, unit:3, title:'Days of the Week', goal:'Days — Hafta kunlari',
+        phrases:[ P('يَوْمُ الْجُمُعَةِ','YAW-mul-JU-mu-\'a','Juma kuni'), P('يَوْمُ السَّبْتِ','YAW-mus-SABT','Shanba kuni'), P('يَوْمُ الْأَحَدِ','YAW-mul-A-had','Yakshanba kuni'), P('يَوْمُ الِاثْنَيْنِ','YAW-mul-ith-NAYN','Dushanba kuni'), P('يَوْمُ الثُّلَاثَاءِ','YAW-muth-thu-laa-THAA','Seshanba kuni'), P('يَوْمُ الْأَرْبِعَاءِ','YAW-mul-ar-bi-\'AA','Chorshanba kuni'), P('يَوْمُ الْخَمِيسِ','YAW-mul-kha-MIIS','Payshanba kuni'), P('فِي عُطْلَةِ نِهَايَةِ الْأُسْبُوعِ','fii \'UT-la-ti ni-HAA-ya-til-us-BUU','Dam olish kunlarida') ],
+        fill: F('نُسَافِرُ يَوْمَ','.', ['الْجُمُعَةِ','غَدًا','الْيَوْمَ'], 'الْجُمُعَةِ', 'Juma kuni sayohat qilamiz.'),
+        speak:'نُسَافِرُ يَوْمَ الْجُمُعَةِ، إِنْ شَاءَ اللَّهُ.',
+        dialogue:[ D('A','مَتَى تُسَافِرُ؟','Qachon sayohat qilasiz?'), D('B','أُسَافِرُ يَوْمَ الْجُمُعَةِ.','Juma kuni sayohat qilaman.'), D('A','وَمَتَى تَرْجِعُ؟','Qachon qaytasiz?'), D('B','أَرْجِعُ يَوْمَ الْأَحَدِ، إِنْ شَاءَ اللَّهُ.','Yakshanba kuni qaytaman, inshalloh.') ] },
+      { id:'a21', day:21, unit:3, title:'Weather', goal:'Talk about weather — Ob-havo',
+        phrases:[ P('الْجَوُّ حَارٌّ الْيَوْمَ','al-JAW-wu HAARR al-YAWM','Bugun havo issiq'), P('الْجَوُّ بَارِدٌ','al-JAW-wu BAA-rid','Havo sovuq'), P('الْجَوُّ جَمِيلٌ','al-JAW-wu ja-MIIL','Havo yaxshi'), P('الشَّمْسُ قَوِيَّةٌ','ash-SHAM-su qa-WIY-ya','Quyosh kuchli'), P('يَنْزِلُ الْمَطَرُ','YAN-zi-lul-MA-tar','Yomg\'ir yog\'yapti'), P('أَنَا عَطْشَانُ مِنَ الْحَرِّ','a-NA \'at-SHAAN mi-nal-HARR','Issiqdan chanqadim'), P('اِشْرَبْ مَاءً كَثِيرًا','ISH-rab MAA-an ka-THII-ran','Ko\'p suv iching') ],
+        fill: F('الْجَوُّ','الْيَوْمَ.', ['حَارٌّ','جَمِيلٌ','بَارِدٌ'], 'حَارٌّ', 'Bugun havo issiq.'),
+        speak:'الْجَوُّ حَارٌّ الْيَوْمَ. أُرِيدُ مَاءً بَارِدًا.',
+        dialogue:[ D('A','كَيْفَ الْجَوُّ الْيَوْمَ؟','Bugun havo qanday?'), D('B','الْجَوُّ حَارٌّ جِدًّا.','Havo juda issiq.'), D('A','اِشْرَبْ مَاءً كَثِيرًا.','Ko\'p suv iching.'), D('B','نَعَمْ، أَنَا عَطْشَانُ. شُكْرًا.','Ha, chanqadim. Rahmat.') ] },
+      { id:'a22', day:22, unit:4, title:'At the Hotel', goal:'Check in — Mehmonxonaga joylashish',
+        phrases:[ P('عِنْدِي حَجْزٌ بِاسْمِ...','\'IN-dii HAJZ bis-mi','... nomiga bronim bor'), P('أُرِيدُ غُرْفَةً لِلَيْلَتَيْنِ','u-RII-du GHUR-fa-tan li-lay-la-TAYN','Ikki kechaga xona xohlayman'), P('كَمْ سِعْرُ اللَّيْلَةِ؟','kam SI\'-rul-LAY-la','Bir kecha narxi qancha?'), P('هَلِ الْفُطُورُ مَشْمُولٌ؟','ha-lil-fu-TUU-ru mash-MUUL','Nonushta kirganmi?'), P('أَيْنَ الْمِصْعَدُ؟','AY-nal-MIS-\'ad','Lift qayerda?'), P('هَذَا جَوَازُ سَفَرِي','HAA-dha ja-WAA-zu sa-fa-RII','Bu mening pasportim'), P('فِي أَيِّ طَابِقٍ غُرْفَتِي؟','fii AY-yi TAA-bi-qin GHUR-fa-tii','Xonam qaysi qavatda?') ],
+        fill: F('عِنْدِي','بِاسْمِ عُمَرَ.', ['حَجْزٌ','غُرْفَةٌ','فُطُورٌ'], 'حَجْزٌ', 'Umar nomiga bronim bor.'),
+        speak:'السَّلَامُ عَلَيْكُمْ. عِنْدِي حَجْزٌ. هَذَا جَوَازُ سَفَرِي.',
+        dialogue:[ D('A','أَهْلًا وَسَهْلًا بِكَ فِي الْفُنْدُقِ.','Mehmonxonamizga xush kelibsiz.'), D('B','عِنْدِي حَجْزٌ لِلَيْلَتَيْنِ.','Ikki kechaga bronim bor.'), D('A','جَوَازَ السَّفَرِ مِنْ فَضْلِكَ.','Pasportingizni bering, iltimos.'), D('B','تَفَضَّلْ. فِي أَيِّ طَابِقٍ غُرْفَتِي؟','Marhamat. Xonam qaysi qavatda?') ] },
+      { id:'a23', day:23, unit:4, title:'Room Needs', goal:'Ask for things in your room — Xona ehtiyojlari',
+        phrases:[ P('أَحْتَاجُ مِفْتَاحًا آخَرَ','ah-TAA-ju mif-TAA-han AA-khar','Yana bitta kalit kerak'), P('أَحْتَاجُ مِنْشَفَةً نَظِيفَةً','ah-TAA-ju min-SHA-fa-tan na-ZII-fa','Toza sochiq kerak'), P('الْمَاءُ السَّاخِنُ لَا يَعْمَلُ','al-MAA-us-SAA-khi-nu laa YA\'-mal','Issiq suv ishlamayapti'), P('الْمُكَيِّفُ بَارِدٌ جِدًّا','al-mu-KAY-yi-fu BAA-rid jid-dan','Konditsioner juda sovuq'), P('هَلْ يُوجَدُ وَايْ فَايْ؟','hal YUU-ja-du waay-faay','Wi-Fi bormi?'), P('مَا كَلِمَةُ السِّرِّ؟','maa ka-LI-ma-tus-SIRR','Parol nima?'), P('أَيْنَ الْمَطْعَمُ؟','AY-nal-MAT-\'am','Restoran qayerda?') ],
+        fill: F('أَحْتَاجُ','نَظِيفَةً.', ['مِنْشَفَةً','غُرْفَةً','طَاوِلَةً'], 'مِنْشَفَةً', 'Toza sochiq kerak.'),
+        speak:'عَفْوًا، أَحْتَاجُ مِنْشَفَةً نَظِيفَةً. وَمَا كَلِمَةُ سِرِّ الْوَايْ فَايْ؟',
+        dialogue:[ D('A','عَفْوًا، الْمَاءُ السَّاخِنُ لَا يَعْمَلُ.','Kechirasiz, issiq suv ishlamayapti.'), D('B','آسِفٌ. سَأُرْسِلُ عَامِلًا الْآنَ.','Uzr. Hozir ishchi yuboraman.'), D('A','وَأَحْتَاجُ مِنْشَفَةً نَظِيفَةً.','Yana toza sochiq kerak.'), D('B','حَاضِرٌ، بِكُلِّ سُرُورٍ.','Xo\'p, bajonidil.') ] },
+      { id:'a24', day:24, unit:4, title:'Visiting a Home', goal:'Visit friends — Mehmonga borish',
+        phrases:[ P('شُكْرًا عَلَى الدَّعْوَةِ','SHUK-ran \'a-LAD-DA\'-wa','Taklif uchun rahmat'), P('بَيْتُكَ جَمِيلٌ، مَا شَاءَ اللَّهُ','BAY-tu-ka ja-MIIL, maa SHAA-al-LAAH','Uyingiz chiroyli, mashallah'), P('تَفَضَّلْ بِالْجُلُوسِ','ta-FAD-dal bil-ju-LUUS','Marhamat, o\'tiring'), P('هَذِهِ هَدِيَّةٌ بَسِيطَةٌ','HAA-dhi-hi ha-DIY-ya-tun ba-SII-ta','Bu kichik sovg\'a'), P('لِمَاذَا تَعِبْتَ نَفْسَكَ؟','li-MAA-dha ta-\'IB-ta NAF-sak','Nega o\'zingizni qiynadingiz?'), P('كَيْفَ الْأَهْلُ؟','KAY-fal-AHL','Oila qalay?'), P('الْأَهْلُ بِخَيْرٍ، الْحَمْدُ لِلَّهِ','al-AH-lu bi-KHAYR, al-HAM-du lil-LAAH','Oila yaxshi, alhamdulillah') ],
+        fill: F('شُكْرًا عَلَى','.', ['الدَّعْوَةِ','الْهَدِيَّةِ','الْبَيْتِ'], 'الدَّعْوَةِ', 'Taklif uchun rahmat.'),
+        speak:'شُكْرًا عَلَى الدَّعْوَةِ. بَيْتُكَ جَمِيلٌ، مَا شَاءَ اللَّهُ.',
+        dialogue:[ D('A','أَهْلًا وَسَهْلًا! تَفَضَّلْ بِالْجُلُوسِ.','Xush kelibsiz! Marhamat, o\'tiring.'), D('B','شُكْرًا عَلَى الدَّعْوَةِ. هَذِهِ هَدِيَّةٌ بَسِيطَةٌ.','Taklif uchun rahmat. Bu kichik sovg\'a.'), D('A','لِمَاذَا تَعِبْتَ نَفْسَكَ؟ كَيْفَ الْأَهْلُ؟','Nega o\'zingizni qiynadingiz? Oila qalay?'), D('B','الْأَهْلُ بِخَيْرٍ، الْحَمْدُ لِلَّهِ.','Oila yaxshi, alhamdulillah.') ] },
+      { id:'a25', day:25, unit:4, title:'Tea & Hospitality', goal:'Tea and sweets — Choy va mehmondo\'stlik',
+        phrases:[ P('هَلْ تَشْرَبُ شَايًا أَمْ قَهْوَةً؟','hal TASH-ra-bu SHAA-yan am QAH-wa','Choy ichasizmi yoki qahva?'), P('شَايًا، مِنْ فَضْلِكَ','SHAA-yan, min FAD-lik','Choy, iltimos'), P('بِدُونِ سُكَّرٍ','bi-DUU-ni SUK-kar','Shakarsiz'), P('تَفَضَّلْ، كُلِ التَّمْرَ','ta-FAD-dal, ku-LIT-TAMR','Marhamat, xurmo yeng'), P('هَذَا كَثِيرٌ، شُكْرًا','HAA-dha ka-THIIR, SHUK-ran','Bu ko\'p, rahmat'), P('كَأْسٌ وَاحِدٌ يَكْفِي','KAAS WAA-hid YAK-fii','Bir piyola yetadi'), P('دَامَتْ ضِيَافَتُكَ','DAA-mat di-YAA-fa-tuk','Mehmondo\'stligingiz davomli bo\'lsin') ],
+        fill: F('أَشْرَبُ الشَّايَ','سُكَّرٍ.', ['بِدُونِ','مَعَ','فِي'], 'بِدُونِ', 'Choyni shakarsiz ichaman.'),
+        speak:'شَايًا بِدُونِ سُكَّرٍ، مِنْ فَضْلِكَ. شُكْرًا لَكَ.',
+        dialogue:[ D('A','هَلْ تَشْرَبُ شَايًا أَمْ قَهْوَةً؟','Choy ichasizmi yoki qahva?'), D('B','شَايًا بِدُونِ سُكَّرٍ، مِنْ فَضْلِكَ.','Shakarsiz choy, iltimos.'), D('A','تَفَضَّلْ، كُلِ التَّمْرَ أَيْضًا.','Marhamat, xurmo ham yeng.'), D('B','جَزَاكَ اللَّهُ خَيْرًا.','Alloh sizga yaxshilik bersin.') ] },
+      { id:'a26', day:26, unit:4, title:'Health & Doctor', goal:'Health basics — Salomatlik',
+        phrases:[ P('أَنَا مَرِيضٌ','a-NA ma-RIID','Men kasalman'), P('عِنْدِي صُدَاعٌ','\'IN-dii su-DAA','Boshim og\'riyapti'), P('بَطْنِي يُؤْلِمُنِي','BAT-nii yu\'-LI-mu-nii','Qornim og\'riyapti'), P('أَحْتَاجُ طَبِيبًا','ah-TAA-ju ta-BII-ban','Menga shifokor kerak'), P('أَيْنَ أَقْرَبُ صَيْدَلِيَّةٍ؟','AY-na AQ-ra-bu say-da-LIY-ya','Eng yaqin dorixona qayerda?'), P('أَشْعُرُ بِتَحَسُّنٍ الْآنَ','ASH-\'u-ru bi-ta-HAS-sun al-AAN','Hozir o\'zimni yaxshi his qilyapman'), P('شَفَاكَ اللَّهُ','sha-FAA-kal-LAAH','Alloh shifo bersin') ],
+        fill: F('أَحْتَاجُ','.', ['طَبِيبًا','شَايًا','مَاءً'], 'طَبِيبًا', 'Menga shifokor kerak.'),
+        speak:'أَنَا مَرِيضٌ. عِنْدِي صُدَاعٌ. أَحْتَاجُ طَبِيبًا.',
+        dialogue:[ D('A','كَيْفَ حَالُكَ الْيَوْمَ؟','Bugun qalaysiz?'), D('B','أَنَا مَرِيضٌ. عِنْدِي صُدَاعٌ.','Kasalman. Boshim og\'riyapti.'), D('A','شَفَاكَ اللَّهُ. هَلْ تَحْتَاجُ طَبِيبًا؟','Alloh shifo bersin. Shifokor kerakmi?'), D('B','لَا، أَشْعُرُ بِتَحَسُّنٍ الْآنَ، الْحَمْدُ لِلَّهِ.','Yo\'q, hozir yaxshiman, alhamdulillah.') ] },
+      { id:'a27', day:27, unit:4, title:'Help!', goal:'Ask for help — Yordam so\'rash',
+        phrases:[ P('سَاعِدْنِي، مِنْ فَضْلِكَ','SAA-\'id-nii, min FAD-lik','Menga yordam bering, iltimos'), P('أَنَا لَا أَفْهَمُ','a-NA laa AF-ham','Men tushunmayman'), P('هَلْ تَتَكَلَّمُ الْأُوزْبَكِيَّةَ؟','hal ta-ta-KAL-la-mul-uz-ba-KIY-ya','O\'zbekcha gapirasizmi?'), P('تَكَلَّمْ بِبُطْءٍ، مِنْ فَضْلِكَ','ta-KAL-lam bi-BUT\', min FAD-lik','Sekin gapiring, iltimos'), P('كَرِّرْ، مِنْ فَضْلِكَ','KAR-rir, min FAD-lik','Qaytaring, iltimos'), P('مَاذَا يَعْنِي هَذَا؟','MAA-dha YA\'-nii HAA-dha','Bu nimani anglatadi?'), P('أَنَا أَتَعَلَّمُ الْعَرَبِيَّةَ','a-NA a-ta-\'AL-la-mul-\'a-ra-BIY-ya','Men arab tilini o\'rganyapman'), P('هَلْ أَسْتَطِيعُ أَنْ أَسْأَلَكَ؟','hal as-ta-TII-\'u an AS-a-lak','Sizdan so\'rasam bo\'ladimi?') ],
+        fill: F('أَنَا لَا','.', ['أَفْهَمُ','أَعْرِفُ','أُرِيدُ'], 'أَفْهَمُ', 'Men tushunmayman.'),
+        speak:'عَفْوًا، أَنَا أَتَعَلَّمُ الْعَرَبِيَّةَ. تَكَلَّمْ بِبُطْءٍ، مِنْ فَضْلِكَ.',
+        dialogue:[ D('A','عَفْوًا، سَاعِدْنِي، مِنْ فَضْلِكَ.','Kechirasiz, menga yordam bering, iltimos.'), D('B','بِكُلِّ سُرُورٍ. كَيْفَ أُسَاعِدُكَ؟','Bajonidil. Qanday yordam beray?'), D('A','أَنَا لَا أَفْهَمُ هَذِهِ الْكَلِمَةَ.','Men bu so\'zni tushunmayman.'), D('B','سَأَشْرَحُ لَكَ بِبُطْءٍ.','Sizga sekin tushuntiraman.') ] },
+      { id:'a28', day:28, unit:4, title:'Phone Numbers', goal:'Exchange numbers — Telefon raqamlari',
+        phrases:[ P('مَا رَقْمُ هَاتِفِكَ؟','maa RAQ-mu HAA-ti-fik','Telefon raqamingiz nima?'), P('رَقْمِي هُوَ...','RAQ-mii HU-wa','Mening raqamim...'), P('سَأُعْطِيكَ رَقْمِي','sa-U\'-tii-ka RAQ-mii','Sizga raqamimni beraman'), P('اِتَّصِلْ بِي غَدًا','it-TA-sil bii GHA-dan','Menga ertaga qo\'ng\'iroq qiling'), P('سَأَتَّصِلُ بِكَ، إِنْ شَاءَ اللَّهُ','sa-at-TA-si-lu bi-ka, in SHAA-al-LAAH','Sizga qo\'ng\'iroq qilaman, inshalloh'), P('هَاتِفِي لَا يَعْمَلُ','HAA-ti-fii laa YA\'-mal','Telefonim ishlamayapti'), P('أَحْتَاجُ أَنْ أَشْحَنَ هَاتِفِي','ah-TAA-ju an ASH-ha-na HAA-ti-fii','Telefonimni quvvatlashim kerak') ],
+        fill: F('مَا','هَاتِفِكَ؟', ['رَقْمُ','اِسْمُ','عُمْرُ'], 'رَقْمُ', 'Telefon raqamingiz nima?'),
+        speak:'مَا رَقْمُ هَاتِفِكَ؟ سَأَتَّصِلُ بِكَ غَدًا، إِنْ شَاءَ اللَّهُ.',
+        dialogue:[ D('A','مَا رَقْمُ هَاتِفِكَ؟','Telefon raqamingiz nima?'), D('B','رَقْمِي خَمْسَةٌ، خَمْسَةٌ، خَمْسَةٌ...','Raqamim besh, besh, besh...'), D('A','شُكْرًا. سَأَتَّصِلُ بِكَ غَدًا.','Rahmat. Ertaga qo\'ng\'iroq qilaman.'), D('B','إِنْ شَاءَ اللَّهُ. إِلَى اللِّقَاءِ.','Inshalloh. Ko\'rishguncha.') ] },
+      { id:'a29', day:29, unit:4, title:'Feelings', goal:'Say how you feel — His-tuyg\'ular',
+        phrases:[ P('أَنَا سَعِيدٌ جِدًّا','a-NA sa-\'IID jid-dan','Men juda xursandman'), P('أَنَا تَعْبَانُ','a-NA ta\'-BAAN','Men charchadim'), P('أَنَا حَزِينٌ','a-NA ha-ZIIN','Men xafaman'), P('أَشْتَاقُ إِلَى عَائِلَتِي','ash-TAA-qu i-LAA \'AA-i-la-tii','Oilamni sog\'indim'), P('أَنَا مُتَحَمِّسٌ','a-NA mu-ta-HAM-mis','Men hayajondaman (ijobiy)'), P('لَا تَقْلَقْ','laa TAQ-laq','Xavotir olmang'), P('كُلُّ شَيْءٍ بِخَيْرٍ','KUL-lu SHAY bi-KHAYR','Hammasi yaxshi') ],
+        fill: F('أَنَا','جِدًّا.', ['سَعِيدٌ','تَعْبَانُ','حَزِينٌ'], 'سَعِيدٌ', 'Men juda xursandman.'),
+        speak:'أَنَا سَعِيدٌ جِدًّا الْيَوْمَ، الْحَمْدُ لِلَّهِ.',
+        dialogue:[ D('A','كَيْفَ تَشْعُرُ الْيَوْمَ؟','Bugun o\'zingizni qanday his qilyapsiz?'), D('B','أَنَا سَعِيدٌ، لَكِنِّي تَعْبَانُ قَلِيلًا.','Xursandman, lekin ozgina charchadim.'), D('A','اِرْتَحْ قَلِيلًا.','Ozgina dam oling.'), D('B','نَعَمْ. أَشْتَاقُ إِلَى عَائِلَتِي أَيْضًا.','Ha. Oilamni ham sog\'indim.') ] },
+      { id:'a30', day:30, unit:4, title:'Final: A Day in the City', goal:'Your first full day in Arabic — Arabcha birinchi kuningiz',
+        phrases:[ P('أَسْتَيْقِظُ فِي الصَّبَاحِ','as-TAY-qi-zu fis-sa-BAAH','Ertalab uyg\'onaman'), P('أُصَلِّي فِي الْمَسْجِدِ','u-SAL-lii fil-MAS-jid','Masjidda namoz o\'qiyman'), P('أَتَنَاوَلُ الْفُطُورَ','a-ta-NAA-wa-lul-fu-TUUR','Nonushta qilaman'), P('أَذْهَبُ إِلَى السُّوقِ','ADH-ha-bu i-LAS-SUUQ','Bozorga boraman'), P('أَشْتَرِي تَمْرًا وَهَدَايَا','ASH-ta-rii TAM-ran wa ha-DAA-ya','Xurmo va sovg\'alar sotib olaman'), P('أَزُورُ صَدِيقِي','a-ZUU-ru sa-DII-qii','Do\'stimni ziyorat qilaman'), P('أَرْجِعُ إِلَى الْفُنْدُقِ فِي الْمَسَاءِ','AR-ji-\'u i-LAL-FUN-du-qi fil-ma-SAA','Kechqurun mehmonxonaga qaytaman'), P('كَانَ يَوْمًا جَمِيلًا، الْحَمْدُ لِلَّهِ','KAA-na YAW-man ja-MII-lan, al-HAM-du lil-LAAH','Chiroyli kun bo\'ldi, alhamdulillah') ],
+        fill: F('أَذْهَبُ إِلَى','فِي الصَّبَاحِ.', ['السُّوقِ','الْمَسَاءِ','الْفُطُورَ'], 'السُّوقِ', 'Ertalab bozorga boraman.'),
+        speak:'أَسْتَيْقِظُ فِي الصَّبَاحِ، أُصَلِّي فِي الْمَسْجِدِ، ثُمَّ أَذْهَبُ إِلَى السُّوقِ.',
+        dialogue:[ D('A','كَيْفَ كَانَ يَوْمُكَ؟','Kuningiz qanday o\'tdi?'), D('B','كَانَ يَوْمًا جَمِيلًا، الْحَمْدُ لِلَّهِ.','Chiroyli kun bo\'ldi, alhamdulillah.'), D('A','مَاذَا فَعَلْتَ؟','Nima qildingiz?'), D('B','ذَهَبْتُ إِلَى السُّوقِ وَزُرْتُ صَدِيقِي.','Bozorga bordim va do\'stimni ziyorat qildim.') ] }
+    ,
+      { id:'testa1', day:0, unit:4, test:true, month:1, title:'📝 Month 1 Test', goal:'Prove Month 1 is yours — score 80% to open Month 2! / 1-oy imtihoni — 80% to\'plab, 2-oyni oching', phrases: [] }
+    ];
+
+    var UNITS_FR = [
+      { n:1, cls:'u1', name:'Meeting People', uz:'Tanishuv — Week 1' },
+      { n:2, cls:'u2', name:'Bazaar & Food', uz:'Bozor va taom — Week 2' },
+      { n:3, cls:'u3', name:'Getting Around', uz:'Yo\'lda — Week 3' },
+      { n:4, cls:'u4', name:'Staying & Visiting', uz:'Mehmonchilik — Week 4' }
+    ];
+    var LESSONS_FR = [
+      { id:'f1', day:1, unit:1, title:'Bonjour, Je M\'appelle...', goal:'Introduce yourself in French — Fransuzcha tanishing',
+        phrases:[ P('Bonjour','boh~-ZHOOg\'','Salom'), P('Bonsoir','boh~-SWAG\'','Xayrli kech'), P('Je m\'appelle ...','zho ma-PEL','Mening ismim ...'), P('Comment vous appelez-vous ?','ko-mah~ vu-za-ple-VU','Ismingiz nima?'), P('Enchanté','ah~-shah~-TE','Tanishganimdan xursandman'), P('Comment allez-vous ?','ko-mah~-ta-le-VU','Qalaysiz?'), P('Je vais bien, merci','zho ve BYEH~, meg\'-SEE','Yaxshiman, rahmat'), P('Et vous ?','e VU','Sizchi?') ],
+        fill: F('Je','...',['m\'appelle','allez','vais'],'m\'appelle','Mening ismim ...'),
+        speak:'Bonjour ! Je m\'appelle ... Enchanté !',
+        dialogue:[ D('A','Bonjour ! Comment vous appelez-vous ?','Salom! Ismingiz nima?'), D('B','Bonjour ! Je m\'appelle ... Et vous ?','Salom! Mening ismim ... Sizchi?'), D('A','Je m\'appelle ... Comment allez-vous ?','Mening ismim ... Qalaysiz?'), D('B','Je vais bien, merci ! Enchanté !','Yaxshiman, rahmat! Tanishganimdan xursandman!') ] },
+      { id:'f2', day:2, unit:1, title:'Where Are You From?', goal:'Say where you are from — Qayerdanligingizni ayting',
+        phrases:[ P('Je viens d\'Ouzbékistan','zho vyeh~ duz-be-ki-STAH~','Men O\'zbekistondanman'), P('D\'où venez-vous ?','du vo-ne-VU','Qayerdansiz?'), P('Je suis ouzbek','zho swee uz-BEK','Men o\'zbekman'), P('J\'habite à Tachkent','zha-BEET a tash-KEH~T','Men Toshkentda yashayman'), P('Vous habitez où ?','vu-za-bi-te U','Qayerda yashaysiz?'), P('Je parle ouzbek et russe','zho PAG\'L uz-BEK e RYUS','Men o\'zbekcha va ruscha gapiraman'), P('J\'apprends le français','zha-PGAH~ lo fg\'ah~-SE','Men fransuz tilini o\'rganyapman') ],
+        fill: F('Je viens','...',['d\'Ouzbékistan','à Tachkent','ouzbek'],'d\'Ouzbékistan','Men O\'zbekistondanman'),
+        speak:'Je viens d\'Ouzbékistan. J\'habite à Tachkent. J\'apprends le français.',
+        dialogue:[ D('A','D\'où venez-vous ?','Qayerdansiz?'), D('B','Je viens d\'Ouzbékistan. J\'habite à Tachkent.','Men O\'zbekistondanman. Toshkentda yashayman.'), D('A','Vous parlez français ?','Fransuzcha gapirasizmi?'), D('B','Un peu. J\'apprends le français.','Ozgina. Fransuz tilini o\'rganyapman.') ] },
+      { id:'f3', day:3, unit:1, title:'My Family', goal:'Talk about your family — Oilangiz haqida gapiring',
+        phrases:[ P('ma famille','ma fa-MEEY','mening oilam'), P('mon père','moh~ PEG\'','otam'), P('ma mère','ma MEG\'','onam'), P('mon frère','moh~ FG\'EG\'','akam / ukam'), P('ma sœur','ma SOG\'','opam / singlim'), P('mon mari','moh~ ma-G\'EE','erim'), P('ma femme','ma FAM','xotinim'), P('mes enfants','me-zah~-FAH~','bolalarim') ],
+        fill: F('C\'est','mère.',['ma','mon','mes'],'ma','Bu mening onam'),
+        speak:'C\'est ma famille. C\'est mon père et ma mère.',
+        dialogue:[ D('A','C\'est votre famille ?','Bu sizning oilangizmi?'), D('B','Oui, c\'est ma mère et mon père.','Ha, bu onam va otam.'), D('A','Vous avez des enfants ?','Bolalaringiz bormi?'), D('B','Oui, j\'ai deux enfants.','Ha, ikkita bolam bor.') ] },
+      { id:'f4', day:4, unit:1, title:'Numbers 1–10', goal:'Count from one to ten — Birdan o\'ngacha sanang',
+        phrases:[ P('un, deux, trois','uh~, DO, TRWA','bir, ikki, uch'), P('quatre, cinq, six','KATg\', SEH~K, SEES','to\'rt, besh, olti'), P('sept, huit, neuf, dix','SET, WEET, NOF, DEES','yetti, sakkiz, to\'qqiz, o\'n'), P('un café','uh~ ka-FE','bir finjon qahva'), P('deux thés','do TE','ikki finjon choy'), P('J\'ai trois enfants','zhe trwa-zah~-FAH~','Mening uchta bolam bor') ],
+        fill: F('J\'ai','enfants.',['deux','doux','deu'],'deux','Mening ikkita bolam bor'),
+        speak:'Un, deux, trois, quatre, cinq. J\'ai trois enfants.',
+        dialogue:[ D('A','Vous avez des enfants ?','Bolalaringiz bormi?'), D('B','Oui, trois enfants.','Ha, uchta bola.'), D('A','Et combien de thés ?','Nechta choy?'), D('B','Deux thés, s\'il vous plaît.','Ikki finjon choy, iltimos.') ] },
+      { id:'f5', day:5, unit:1, title:'Numbers & Age', goal:'Big numbers and your age — Katta sonlar va yoshingiz',
+        phrases:[ P('onze, douze, treize','OH~Z, DUZ, TG\'EZ','o\'n bir, o\'n ikki, o\'n uch'), P('vingt, trente, quarante','VEH~, TG\'AH~T, ka-G\'AH~T','yigirma, o\'ttiz, qirq'), P('cinquante, soixante','seh~-KAH~T, swa-SAH~T','ellik, oltmish'), P('soixante-dix, quatre-vingts','swa-sah~-DEES, katg\'-VEH~','yetmish, sakson'), P('cent','SAH~','yuz'), P('Quel âge avez-vous ?','kel AZH a-ve-VU','Yoshingiz nechada?'), P('J\'ai trente ans','zhe tg\'ah~-tAH~','Men o\'ttiz yoshdaman') ],
+        fill: F('J\'ai','ans.',['vingt','vingts','vint'],'vingt','Men yigirma yoshdaman'),
+        speak:'J\'ai trente ans. Et vous, quel âge avez-vous ?',
+        dialogue:[ D('A','Quel âge avez-vous ?','Yoshingiz nechada?'), D('B','J\'ai trente ans. Et vous ?','Men o\'ttiz yoshdaman. Sizchi?'), D('A','J\'ai quarante ans.','Men qirq yoshdaman.'), D('B','Très bien !','Juda yaxshi!') ] },
+      { id:'f6', day:6, unit:1, title:'I Like, I Want', goal:'Say what you like and want — Yoqqanini va xohlaganingizni ayting',
+        phrases:[ P('J\'aime le thé','zhem lo TE','Men choyni yaxshi ko\'raman'), P('J\'aime beaucoup','zhem bo-KU','Juda yaxshi ko\'raman'), P('Je n\'aime pas','zho nem PA','Yoqmaydi'), P('Je veux','zho VO','Men xohlayman'), P('Je voudrais','zho vu-DG\'E','Men xohlardim (muloyim)'), P('Vous aimez la musique ?','vu-ze-me la myu-ZEEK','Musiqani yaxshi ko\'rasizmi?'), P('J\'adore Paris','zha-DOG\' pa-G\'EE','Parijni juda yaxshi ko\'raman') ],
+        fill: F('Je','un thé, s\'il vous plaît.',['voudrais','voudrait','voudrez'],'voudrais','Choy xohlardim, iltimos'),
+        speak:'J\'aime le thé. Je voudrais un thé, s\'il vous plaît.',
+        dialogue:[ D('A','Vous aimez le café ?','Qahvani yaxshi ko\'rasizmi?'), D('B','Oui, j\'aime beaucoup. Et vous ?','Ha, juda yaxshi ko\'raman. Sizchi?'), D('A','Je préfère le thé.','Men choyni afzal ko\'raman.'), D('B','D\'accord, deux thés !','Mayli, ikkita choy!') ] },
+      { id:'f7', day:7, unit:1, title:'Polite Phrases', goal:'Please, thank you, sorry — Iltimos, rahmat, kechirasiz',
+        phrases:[ P('S\'il vous plaît','seel vu PLE','Iltimos'), P('Merci beaucoup','meg\'-SEE bo-KU','Katta rahmat'), P('De rien','do G\'YEH~','Arzimaydi'), P('Pardon','pag\'-DOH~','Kechirasiz'), P('Excusez-moi','eks-kyu-ze-MWA','Kechirasiz (murojaat)'), P('Au revoir','o g\'o-VWAG\'','Xayr'), P('Bonne journée','bon zhug\'-NE','Kuningiz xayrli o\'tsin'), P('À bientôt','a byeh~-TO','Ko\'rishguncha') ],
+        fill: F('Merci','! ',['beaucoup','beaucoups','boku'],'beaucoup','Katta rahmat!'),
+        speak:'Merci beaucoup ! Au revoir, bonne journée !',
+        dialogue:[ D('A','Excusez-moi, merci beaucoup !','Kechirasiz, katta rahmat!'), D('B','De rien !','Arzimaydi!'), D('A','Au revoir, bonne journée !','Xayr, kuningiz xayrli o\'tsin!'), D('B','À bientôt !','Ko\'rishguncha!') ] },
+      { id:'f8', day:8, unit:2, title:'At the Market', goal:'Shop at the market — Bozorda xarid qiling',
+        phrases:[ P('le marché','lo mag\'-SHE','bozor'), P('Je voudrais des pommes','zho vu-dg\'e de POM','Olma xohlardim'), P('un kilo de tomates','uh~ ki-LO do to-MAT','bir kilo pomidor'), P('C\'est frais ?','se FG\'E','Tazami?'), P('Je regarde, merci','zho g\'o-G\'AGD, meg\'-SEE','Qarab turibman, rahmat'), P('Vous avez des melons ?','vu-za-ve de mo-LOH~','Qovuningiz bormi?'), P('Je prends ça','zho pg\'ah~ SA','Shuni olaman') ],
+        fill: F('Je voudrais un kilo de','.',['tomates','tomate','tomats'],'tomates','Bir kilo pomidor xohlardim'),
+        speak:'Bonjour ! Je voudrais un kilo de tomates, s\'il vous plaît.',
+        dialogue:[ D('A','Bonjour ! Vous avez des melons ?','Salom! Qovuningiz bormi?'), D('B','Oui, ils sont très frais !','Ha, ular juda taza!'), D('A','Je prends ça, merci.','Shuni olaman, rahmat.'), D('B','Très bien, merci !','Juda yaxshi, rahmat!') ] },
+      { id:'f9', day:9, unit:2, title:'How Much Is It?', goal:'Ask the price and bargain — Narxini so\'rang va savdolashing',
+        phrases:[ P('C\'est combien ?','se koh~-BYEH~','Bu qancha?'), P('Combien ça coûte ?','koh~-byeh~ sa KUT','Qancha turadi?'), P('C\'est cher','se SHEG\'','Qimmat'), P('C\'est pas cher','se pa SHEG\'','Qimmat emas'), P('C\'est trop cher','se tg\'o SHEG\'','Juda qimmat'), P('dix euros','dee-zo-G\'O','o\'n yevro'), P('Vous pouvez baisser le prix ?','vu pu-ve be-SE lo PG\'EE','Narxini tushira olasizmi?') ],
+        fill: F('C\'est','?',['combien','comment','quand'],'combien','Bu qancha?'),
+        speak:'C\'est combien ? C\'est trop cher !',
+        dialogue:[ D('A','C\'est combien, les melons ?','Qovunlar qancha?'), D('B','Dix euros.','O\'n yevro.'), D('A','C\'est trop cher ! Vous pouvez baisser le prix ?','Juda qimmat! Narxini tushira olasizmi?'), D('B','D\'accord, huit euros.','Mayli, sakkiz yevro.') ] },
+      { id:'f10', day:10, unit:2, title:'Food & Drink', goal:'Name food and drink — Taom va ichimliklarni ayting',
+        phrases:[ P('le pain','lo PEH~','non'), P('le riz','lo G\'EE','guruch'), P('la viande','la VYAH~D','go\'sht'), P('le poulet','lo pu-LE','tovuq'), P('l\'eau','LO','suv'), P('le thé vert','lo te VEG\'','ko\'k choy'), P('le café','lo ka-FE','qahva'), P('J\'ai faim','zhe FEH~','Qornim och') ],
+        fill: F('Je voudrais de l\'','.',['eau','œuf','air'],'eau','Suv xohlardim'),
+        speak:'J\'ai faim. Je voudrais du poulet et du riz.',
+        dialogue:[ D('A','Vous avez faim ?','Qorningiz ochmi?'), D('B','Oui, j\'ai faim !','Ha, qornim och!'), D('A','Du poulet et du riz ?','Tovuq va guruchmi?'), D('B','Avec plaisir, et de l\'eau, s\'il vous plaît.','Jon deb, va suv, iltimos.') ] },
+      { id:'f11', day:11, unit:2, title:'At the Café', goal:'Order at a café — Qahvaxonada buyurtma bering',
+        phrases:[ P('Une table pour deux, s\'il vous plaît','yun TABL pug\' DO, seel vu PLE','Ikki kishilik stol, iltimos'), P('Le menu, s\'il vous plaît','lo mo-NYU, seel vu PLE','Menyuni bering, iltimos'), P('Je voudrais un café','zho vu-dg\'e uh~ ka-FE','Qahva xohlardim'), P('Sans sucre, s\'il vous plaît','sah~ SYUKG\', seel vu PLE','Shakarsiz, iltimos'), P('Avec du lait','a-vek dyu LE','Sut bilan'), P('Qu\'est-ce que vous recommandez ?','kes-ko vu g\'o-ko-mah~-DE','Nimani tavsiya qilasiz?'), P('C\'est tout, merci','se TU, meg\'-SEE','Shu yetarli, rahmat') ],
+        fill: F('Je voudrais un café sans','.',['sucre','sucres','sucrez'],'sucre','Shakarsiz qahva xohlardim'),
+        speak:'Bonjour ! Je voudrais un café sans sucre, s\'il vous plaît.',
+        dialogue:[ D('A','Bonjour ! Une table pour deux, s\'il vous plaît.','Salom! Ikki kishilik stol, iltimos.'), D('B','Bien sûr. Voici le menu.','Albatta. Mana menyu.'), D('A','Je voudrais un café avec du lait.','Sutli qahva xohlardim.'), D('B','Et pour vous ?','Sizgachi?') ] },
+      { id:'f12', day:12, unit:2, title:'Fruits, Vegetables & Bread', goal:'Buy fruits and vegetables — Meva va sabzavot sotib oling',
+        phrases:[ P('les pommes','le POM','olmalar'), P('les raisins','le g\'e-ZEH~','uzum'), P('les melons','le mo-LOH~','qovunlar'), P('les tomates','le to-MAT','pomidorlar'), P('les oignons','le-zo-NYOH~','piyozlar'), P('les carottes','le ka-G\'OT','sabzilar'), P('une baguette','yun ba-GET','bitta baget (fransuz noni)') ],
+        fill: F('Je voudrais des','.',['raisins','raisin','raisines'],'raisins','Uzum xohlardim'),
+        speak:'Je voudrais des raisins et une baguette.',
+        dialogue:[ D('A','Bonjour ! Je voudrais des raisins.','Salom! Uzum xohlardim.'), D('B','Un kilo ?','Bir kilomi?'), D('A','Oui, et une baguette, s\'il vous plaît.','Ha, va bitta baget, iltimos.'), D('B','Voilà, merci !','Mana, rahmat!') ] },
+      { id:'f13', day:13, unit:2, title:'The Bill, Please', goal:'Pay the bill — Hisobni to\'lang',
+        phrases:[ P('L\'addition, s\'il vous plaît','la-di-SYOH~, seel vu PLE','Hisobni bering, iltimos'), P('Je peux payer par carte ?','zho po pe-YE pag\' KAGT','Karta bilan to\'lasam bo\'ladimi?'), P('En espèces','ah~-nes-PES','Naqd pulda'), P('la monnaie','la mo-NE','qaytim'), P('Gardez la monnaie','gag\'-DE la mo-NE','Qaytimni o\'zingizga qoldiring'), P('C\'est pour moi','se pug\' MWA','Men to\'layman') ],
+        fill: F('L\'addition, s\'il vous','.',['plaît','plait','plaits'],'plaît','Hisobni bering, iltimos'),
+        speak:'L\'addition, s\'il vous plaît. Je peux payer par carte ?',
+        dialogue:[ D('A','L\'addition, s\'il vous plaît.','Hisobni bering, iltimos.'), D('B','Bien sûr. Par carte ou en espèces ?','Albatta. Karta bilanmi yoki naqdmi?'), D('A','Par carte, s\'il vous plaît.','Karta bilan, iltimos.'), D('B','Merci beaucoup !','Katta rahmat!') ] },
+      { id:'f14', day:14, unit:2, title:'It\'s Delicious!', goal:'Praise the food — Taomni maqtang',
+        phrases:[ P('C\'est délicieux !','se de-li-SYO','Juda mazali!'), P('C\'est très bon','se tg\'e BOH~','Juda mazali'), P('J\'adore ça','zha-dog\' SA','Buni juda yaxshi ko\'raman'), P('Encore un peu, s\'il vous plaît','ah~-kog\' uh~ PO, seel vu PLE','Yana ozgina, iltimos'), P('Je suis rassasié','zho swee g\'a-sa-SYE','To\'ydim'), P('Bon appétit !','bo-na-pe-TEE','Yoqimli ishtaha!') ],
+        fill: F('C\'est très','! ',['bon','bonne','bons'],'bon','Juda mazali!'),
+        speak:'C\'est délicieux ! Encore un peu, s\'il vous plaît.',
+        dialogue:[ D('A','Bon appétit !','Yoqimli ishtaha!'), D('B','Merci ! C\'est délicieux !','Rahmat! Juda mazali!'), D('A','Encore un peu ?','Yana ozginami?'), D('B','Non merci, je suis rassasié.','Yo\'q, rahmat, to\'ydim.') ] },
+      { id:'f15', day:15, unit:3, title:'Left, Right, Straight', goal:'Understand directions — Yo\'nalishlarni tushuning',
+        phrases:[ P('à gauche','a GOSH','chapga / chapda'), P('à droite','a DG\'WAT','o\'ngga / o\'ngda'), P('tout droit','tu DG\'WA','to\'g\'riga'), P('près d\'ici','pg\'e di-SEE','shu yaqinda'), P('loin d\'ici','lweh~ di-SEE','shu yerdan uzoqda'), P('Tournez à gauche','tug\'-NE a GOSH','Chapga buriling'), P('C\'est loin ?','se LWEH~','Uzoqmi?') ],
+        fill: F('Tournez à','.',['gauche','gauches','gauch'],'gauche','Chapga buriling'),
+        speak:'Tournez à gauche, puis tout droit.',
+        dialogue:[ D('A','Excusez-moi, la gare, c\'est loin ?','Kechirasiz, vokzal uzoqmi?'), D('B','Non, c\'est près d\'ici.','Yo\'q, shu yaqinda.'), D('A','À gauche ou à droite ?','Chapgami yoki o\'nggami?'), D('B','Tout droit, puis à gauche.','To\'g\'riga, keyin chapga.') ] },
+      { id:'f16', day:16, unit:3, title:'Taxi', goal:'Take a taxi — Taksida yuring',
+        phrases:[ P('Un taxi, s\'il vous plaît','uh~ tak-SEE, seel vu PLE','Taksi, iltimos'), P('À l\'aéroport, s\'il vous plaît','a la-e-g\'o-POG\', seel vu PLE','Aeroportga, iltimos'), P('Arrêtez-vous ici','a-g\'e-te-vu i-SEE','Shu yerda to\'xtang'), P('C\'est combien jusqu\'au centre ?','se koh~-byeh~ zhys-ko SAHTG\'','Markazgacha qancha?'), P('Je suis pressé','zho swee pg\'e-SE','Shoshyapman'), P('Doucement, s\'il vous plaît','dus-MAH~, seel vu PLE','Sekinroq, iltimos') ],
+        fill: F('À l\'aéroport, s\'il vous','.',['plaît','plais','plaite'],'plaît','Aeroportga, iltimos'),
+        speak:'Bonjour ! À l\'aéroport, s\'il vous plaît. Je suis pressé.',
+        dialogue:[ D('A','Bonjour ! À l\'aéroport, s\'il vous plaît.','Salom! Aeroportga, iltimos.'), D('B','D\'accord. Vous êtes pressé ?','Mayli. Shoshyapsizmi?'), D('A','Oui, un peu. C\'est combien ?','Ha, ozgina. Qancha bo\'ladi?'), D('B','Quarante euros.','Qirq yevro.') ] },
+      { id:'f17', day:17, unit:3, title:'Metro & Bus', goal:'Ride the metro and bus — Metro va avtobusda yuring',
+        phrases:[ P('le métro','lo me-TG\'O','metro'), P('le bus','lo BYUS','avtobus'), P('Un ticket, s\'il vous plaît','uh~ ti-KE, seel vu PLE','Bitta chipta, iltimos'), P('Quelle ligne pour le centre ?','kel LEENY pug\' lo SAHTG\'','Markazga qaysi liniya?'), P('Je descends ici','zho de-SAH~ i-SEE','Shu yerda tushaman'), P('C\'est le bon bus ?','se lo boh~ BYUS','Bu to\'g\'ri avtobusmi?'), P('la prochaine station','la pg\'o-SHEN sta-SYOH~','keyingi bekat') ],
+        fill: F('Un',', s\'il vous plaît.',['ticket','tickets','tickette'],'ticket','Bitta chipta, iltimos'),
+        speak:'Un ticket, s\'il vous plaît. Quelle ligne pour le centre ?',
+        dialogue:[ D('A','Excusez-moi, c\'est le bon bus pour le centre ?','Kechirasiz, bu markazga boradigan avtobusmi?'), D('B','Oui, c\'est le bon bus.','Ha, bu to\'g\'ri avtobus.'), D('A','Un ticket, s\'il vous plaît.','Bitta chipta, iltimos.'), D('B','Voilà. Bonne journée !','Mana. Kuningiz xayrli o\'tsin!') ] },
+      { id:'f18', day:18, unit:3, title:'Where Is...?', goal:'Ask where things are — Narsalar qayerdaligini so\'rang',
+        phrases:[ P('Où est la gare ?','u e la GAG\'','Vokzal qayerda?'), P('Où sont les toilettes ?','u soh~ le twa-LET','Hojatxona qayerda?'), P('Il y a une pharmacie près d\'ici ?','eel ya yun fag\'-ma-SEE pg\'e di-SEE','Shu yaqinda dorixona bormi?'), P('C\'est par là','se pag\' LA','U tomonda'), P('Je cherche un hôtel','zho SHEG\'SH uh~-o-TEL','Mehmonxona qidiryapman'), P('Vous pouvez me montrer sur la carte ?','vu pu-ve mo moh~-TG\'E syg\' la KAGT','Xaritada ko\'rsata olasizmi?') ],
+        fill: F('Où','la gare ?',['est','es','êtes'],'est','Vokzal qayerda?'),
+        speak:'Excusez-moi, où est la gare ?',
+        dialogue:[ D('A','Excusez-moi, où est la gare ?','Kechirasiz, vokzal qayerda?'), D('B','C\'est par là, à droite.','U tomonda, o\'ngda.'), D('A','Et il y a un hôtel près d\'ici ?','Shu yaqinda mehmonxona bormi?'), D('B','Oui, près de la gare.','Ha, vokzal yaqinida.') ] },
+      { id:'f19', day:19, unit:3, title:'What Time Is It?', goal:'Ask and tell the time — Soatni so\'rang va ayting',
+        phrases:[ P('Quelle heure est-il ?','kel OG\' e-TEEL','Soat necha bo\'ldi?'), P('Il est midi','eel e mi-DEE','Tush bo\'ldi (soat o\'n ikki)'), P('Il est trois heures','eel e tg\'wa-ZOG\'','Soat uch bo\'ldi'), P('À quelle heure ?','a kel OG\'','Soat nechada?'), P('maintenant','meh~-to-NAH~','hozir'), P('demain','do-MEH~','ertaga'), P('aujourd\'hui','o-zhug\'-DWEE','bugun') ],
+        fill: F('Il est trois','.',['heures','heure','heurez'],'heures','Soat uch bo\'ldi'),
+        speak:'Quelle heure est-il ? Il est trois heures.',
+        dialogue:[ D('A','Quelle heure est-il ?','Soat necha bo\'ldi?'), D('B','Il est midi.','Tush bo\'ldi.'), D('A','On mange maintenant ?','Hozir ovqatlanamizmi?'), D('B','Oui, avec plaisir !','Ha, jon deb!') ] },
+      { id:'f20', day:20, unit:3, title:'Days of the Week', goal:'Name the days — Hafta kunlarini ayting',
+        phrases:[ P('lundi, mardi','luh~-DEE, mag\'-DEE','dushanba, seshanba'), P('mercredi, jeudi','meg\'-kro-DEE, zho-DEE','chorshanba, payshanba'), P('vendredi, samedi','vah~-dro-DEE, sam-DEE','juma, shanba'), P('dimanche','di-MAHSH','yakshanba'), P('Quel jour sommes-nous ?','kel ZHUg\' som NU','Bugun qaysi kun?'), P('le week-end','lo wee-KEND','dam olish kunlari') ],
+        fill: F('Demain, c\'est','.',['dimanche','dimanches','dimanch'],'dimanche','Ertaga yakshanba'),
+        speak:'Aujourd\'hui, c\'est lundi. Demain, c\'est mardi.',
+        dialogue:[ D('A','Quel jour sommes-nous ?','Bugun qaysi kun?'), D('B','Aujourd\'hui, c\'est vendredi.','Bugun juma.'), D('A','Demain, c\'est le week-end !','Ertaga dam olish kuni!'), D('B','Oui, samedi et dimanche.','Ha, shanba va yakshanba.') ] },
+      { id:'f21', day:21, unit:3, title:'The Weather', goal:'Talk about the weather — Havo haqida gapiring',
+        phrases:[ P('Quel temps fait-il ?','kel tah~ fe-TEEL','Havo qanday?'), P('Il fait beau','eel fe BO','Havo yaxshi'), P('Il fait froid','eel fe FG\'WA','Havo sovuq'), P('Il fait chaud','eel fe SHO','Havo issiq'), P('Il pleut','eel PLO','Yomg\'ir yog\'yapti'), P('Il neige','eel NEZH','Qor yog\'yapti'), P('le soleil','lo so-LEY','quyosh') ],
+        fill: F('Il fait','aujourd\'hui.',['beau','belle','beaux'],'beau','Bugun havo yaxshi'),
+        speak:'Quel temps fait-il ? Il fait beau aujourd\'hui.',
+        dialogue:[ D('A','Quel temps fait-il aujourd\'hui ?','Bugun havo qanday?'), D('B','Il fait beau, il y a du soleil.','Havo yaxshi, quyosh bor.'), D('A','Et demain ?','Ertagachi?'), D('B','Demain, il pleut.','Ertaga yomg\'ir yog\'adi.') ] },
+      { id:'f22', day:22, unit:4, title:'At the Hotel', goal:'Check in at a hotel — Mehmonxonaga joylashing',
+        phrases:[ P('J\'ai une réservation','zhe yun g\'e-zeg\'-va-SYOH~','Mening bronim bor'), P('Une chambre pour deux nuits','yun SHAHBG\' pug\' do NWEE','Ikki kechaga xona'), P('Le petit-déjeuner est inclus ?','lo po-tee de-zho-NE e-teh~-KLYU','Nonushta narxga kiradimi?'), P('À quelle heure est le petit-déjeuner ?','a kel og\' e lo po-tee de-zho-NE','Nonushta soat nechada?'), P('La clé, s\'il vous plaît','la KLE, seel vu PLE','Kalitni bering, iltimos'), P('Quel est le mot de passe du wifi ?','kel e lo mo do PAS dyu wee-FEE','Wi-Fi paroli nima?') ],
+        fill: F('J\'ai une','.',['réservation','réservations','réserve'],'réservation','Mening bronim bor'),
+        speak:'Bonjour ! J\'ai une réservation. Une chambre pour deux nuits.',
+        dialogue:[ D('A','Bonjour ! J\'ai une réservation.','Salom! Mening bronim bor.'), D('B','Bienvenue ! Une chambre pour deux nuits ?','Xush kelibsiz! Ikki kechaga xonami?'), D('A','Oui. Le petit-déjeuner est inclus ?','Ha. Nonushta narxga kiradimi?'), D('B','Oui, à sept heures. Voici la clé.','Ha, soat yettida. Mana kalit.') ] },
+      { id:'f23', day:23, unit:4, title:'My Room', goal:'Ask for help with your room — Xonangiz bo\'yicha yordam so\'rang',
+        phrases:[ P('Il n\'y a pas d\'eau chaude','eel nya pa do SHOD','Issiq suv yo\'q'), P('La climatisation ne marche pas','la kli-ma-ti-za-SYOH~ no MAG\'SH pa','Konditsioner ishlamayapti'), P('Une serviette, s\'il vous plaît','yun seg\'-VYET, seel vu PLE','Sochiq, iltimos'), P('C\'est trop bruyant','se tg\'o bg\'wee-YAH~','Juda shovqinli'), P('Je voudrais changer de chambre','zho vu-dg\'e shah~-ZHE do SHAHBG\'','Xonani almashtirmoqchiman'), P('Merci pour votre aide','meg\'-SEE pug\' votg\' ED','Yordamingiz uchun rahmat') ],
+        fill: F('Il n\'y a pas d\'eau','.',['chaude','chaud','chaudes'],'chaude','Issiq suv yo\'q'),
+        speak:'Excusez-moi, il n\'y a pas d\'eau chaude.',
+        dialogue:[ D('A','Excusez-moi, il n\'y a pas d\'eau chaude.','Kechirasiz, issiq suv yo\'q.'), D('B','Pardon ! Je regarde tout de suite.','Kechirasiz! Hozir tekshiraman.'), D('A','Et une serviette, s\'il vous plaît.','Va sochiq, iltimos.'), D('B','Bien sûr. Merci pour votre patience.','Albatta. Sabringiz uchun rahmat.') ] },
+      { id:'f24', day:24, unit:4, title:'Visiting Friends', goal:'Visit friends, friendly tu — Do\'stlarnikiga boring, do\'stona sen',
+        phrases:[ P('Salut !','sa-LYU','Salom! (do\'stona)'), P('Comment vas-tu ?','ko-mah~ va-TYU','Qalaysan?'), P('Entre, je t\'en prie','AH~TG\', zho tah~ PG\'EE','Kir, marhamat'), P('Fais comme chez toi','fe kom she TWA','O\'z uyingdagidek bo\'l'), P('C\'est pour toi','se pug\' TWA','Bu senga'), P('Merci pour l\'invitation','meg\'-SEE pug\' leh~-vi-ta-SYOH~','Taklif uchun rahmat'), P('À la prochaine !','a la pg\'o-SHEN','Keyingi safargacha!') ],
+        fill: F('Comment','-tu ?',['vas','va','vais'],'vas','Qalaysan?'),
+        speak:'Salut ! Comment vas-tu ? Merci pour l\'invitation !',
+        dialogue:[ D('A','Salut ! Entre, je t\'en prie !','Salom! Kir, marhamat!'), D('B','Merci pour l\'invitation ! C\'est pour toi.','Taklif uchun rahmat! Bu senga.'), D('A','Merci ! Fais comme chez toi.','Rahmat! O\'z uyingdagidek bo\'l.'), D('B','Tu es très gentil !','Sen juda mehribonsan!') ] },
+      { id:'f25', day:25, unit:4, title:'Tea & Coffee', goal:'Offer and accept tea — Choy taklif qiling va qabul qiling',
+        phrases:[ P('Vous voulez du thé ?','vu vu-LE dyu TE','Choy ichasizmi?'), P('Avec plaisir','a-vek ple-ZEEG\'','Jon deb'), P('Un thé vert, s\'il vous plaît','uh~ te VEG\', seel vu PLE','Ko\'k choy, iltimos'), P('Vous prenez du sucre ?','vu pg\'o-ne dyu SYUKG\'','Shakar solasizmi?'), P('Encore un peu de thé ?','ah~-kog\' uh~ po do TE','Yana ozgina choy?'), P('C\'est très gentil','se tg\'e zhah~-TEE','Juda mehribonsiz') ],
+        fill: F('Vous voulez du','?',['thé','thés','thée'],'thé','Choy ichasizmi?'),
+        speak:'Vous voulez du thé ? Avec plaisir, merci !',
+        dialogue:[ D('A','Vous voulez du thé ?','Choy ichasizmi?'), D('B','Avec plaisir ! Un thé vert, s\'il vous plaît.','Jon deb! Ko\'k choy, iltimos.'), D('A','Vous prenez du sucre ?','Shakar solasizmi?'), D('B','Non merci, sans sucre.','Yo\'q, rahmat, shakarsiz.') ] },
+      { id:'f26', day:26, unit:4, title:'At the Pharmacy', goal:'Say you feel unwell — O\'zingizni yomon his qilayotganingizni ayting',
+        phrases:[ P('Je ne me sens pas bien','zho no mo sah~ pa BYEH~','O\'zimni yaxshi his qilmayapman'), P('J\'ai mal à la tête','zhe mal a la TET','Boshim og\'riyapti'), P('J\'ai mal au ventre','zhe mal o VAH~TG\'','Qornim og\'riyapti'), P('Je cherche une pharmacie','zho SHEG\'SH yun fag\'-ma-SEE','Dorixona qidiryapman'), P('Vous avez quelque chose contre la douleur ?','vu-za-ve kel-ko SHOS koh~tg\' la du-LOG\'','Og\'riqqa biror narsa bormi?'), P('Appelez un médecin, s\'il vous plaît','a-ple uh~ med-SEH~, seel vu PLE','Shifokor chaqiring, iltimos') ],
+        fill: F('J\'ai mal à la','.',['tête','têtes','tete'],'tête','Boshim og\'riyapti'),
+        speak:'Je ne me sens pas bien. J\'ai mal à la tête.',
+        dialogue:[ D('A','Bonjour, je ne me sens pas bien.','Salom, o\'zimni yaxshi his qilmayapman.'), D('B','Vous avez mal où ?','Qayeringiz og\'riyapti?'), D('A','J\'ai mal à la tête.','Boshim og\'riyapti.'), D('B','Voici quelque chose contre la douleur.','Mana, og\'riqqa dori.') ] },
+      { id:'f27', day:27, unit:4, title:'Help Me Understand', goal:'Ask people to slow down — Sekinroq gapirishlarini so\'rang',
+        phrases:[ P('Je ne comprends pas','zho no koh~-pg\'ah~ PA','Tushunmayapman'), P('Parlez lentement, s\'il vous plaît','pag\'-LE lah~-to-MAH~, seel vu PLE','Sekin gapiring, iltimos'), P('Répétez, s\'il vous plaît','g\'e-pe-TE, seel vu PLE','Qaytaring, iltimos'), P('Comment dit-on merci en français ?','ko-mah~ dee-toh~ meg\'-SEE ah~ fg\'ah~-SE','«Rahmat» fransuzcha qanday aytiladi?'), P('Je parle un peu français','zho PAG\'L uh~ po fg\'ah~-SE','Men ozgina fransuzcha gapiraman'), P('Vous pouvez m\'aider ?','vu pu-ve me-DE','Menga yordam bera olasizmi?'), P('Écrivez-le, s\'il vous plaît','e-kg\'i-ve-LO, seel vu PLE','Yozib bering, iltimos') ],
+        fill: F('Je ne','pas.',['comprends','comprend','comprenez'],'comprends','Tushunmayapman'),
+        speak:'Pardon, je ne comprends pas. Parlez lentement, s\'il vous plaît.',
+        dialogue:[ D('A','Pardon, je ne comprends pas.','Kechirasiz, tushunmayapman.'), D('B','Vous parlez français ?','Fransuzcha gapirasizmi?'), D('A','Un peu. Parlez lentement, s\'il vous plaît.','Ozgina. Sekin gapiring, iltimos.'), D('B','Bien sûr, avec plaisir.','Albatta, jon deb.') ] },
+      { id:'f28', day:28, unit:4, title:'Phone Numbers', goal:'Exchange phone numbers — Telefon raqamlarini almashing',
+        phrases:[ P('Quel est votre numéro ?','kel e votg\' nyu-me-G\'O','Telefon raqamingiz qanday?'), P('Mon numéro est le...','moh~ nyu-me-G\'O e LO','Mening raqamim...'), P('zéro, six','ze-G\'O, SEES','nol, olti'), P('Appelez-moi','a-ple-MWA','Menga qo\'ng\'iroq qiling'), P('Je vous envoie un message','zho vu-zah~-vwa uh~ me-SAZH','Sizga xabar yuboraman'), P('On reste en contact','oh~ g\'est ah~ koh~-TAKT','Aloqada bo\'lamiz') ],
+        fill: F('Quel est votre','?',['numéro','numéros','numérau'],'numéro','Telefon raqamingiz qanday?'),
+        speak:'Quel est votre numéro ? On reste en contact !',
+        dialogue:[ D('A','Quel est votre numéro ?','Telefon raqamingiz qanday?'), D('B','Mon numéro est le zéro six...','Mening raqamim nol olti...'), D('A','Merci ! Je vous envoie un message.','Rahmat! Sizga xabar yuboraman.'), D('B','Très bien, on reste en contact !','Juda yaxshi, aloqada bo\'lamiz!') ] },
+      { id:'f29', day:29, unit:4, title:'How I Feel', goal:'Say how you feel — Qanday his qilayotganingizni ayting',
+        phrases:[ P('Je suis content','zho swee koh~-TAH~','Xursandman'), P('Je suis fatigué','zho swee fa-ti-GE','Charchadim'), P('Je suis heureux','zho swee-zo-G\'O','Baxtliman'), P('Ça va mieux','sa va MYO','Yaxshiroq bo\'ldi'), P('Ma famille me manque','ma fa-MEEY mo MAHK','Oilamni sog\'indim'), P('Tout va bien','tu va BYEH~','Hammasi yaxshi') ],
+        fill: F('Je suis très','! ',['content','contente','contents'],'content','Juda xursandman'),
+        speak:'Je suis content. Tout va bien !',
+        dialogue:[ D('A','Comment allez-vous aujourd\'hui ?','Bugun qalaysiz?'), D('B','Je suis fatigué, mais content.','Charchadim, lekin xursandman.'), D('A','Votre famille vous manque ?','Oilangizni sog\'indingizmi?'), D('B','Oui, un peu. Mais tout va bien.','Ha, ozgina. Lekin hammasi yaxshi.') ] },
+      { id:'f30', day:30, unit:4, title:'Final: A Day in Paris', goal:'Your first day in Paris — Parijdagi birinchi kuningiz',
+        phrases:[ P('Aujourd\'hui, je visite Paris','o-zhug\'-dwEE, zho vi-ZEET pa-G\'EE','Bugun Parijni aylanaman'), P('Je voudrais voir la tour Eiffel','zho vu-dg\'e VWAG\' la tug\' e-FEL','Eyfel minorasini ko\'rmoqchiman'), P('C\'est magnifique !','se ma-nyi-FEEK','Ajoyib!'), P('Une photo, s\'il vous plaît','yun fo-TO, seel vu PLE','Bitta surat, iltimos'), P('J\'aime beaucoup la France','zhem bo-ku la FGAH~S','Fransiyani juda yaxshi ko\'raman'), P('Je reviendrai !','zho g\'o-vyeh~-DG\'E','Yana kelaman!'), P('Merci pour tout !','meg\'-SEE pug\' TU','Hammasi uchun rahmat!') ],
+        fill: F('Je voudrais voir la tour','.',['Eiffel','Eiffelle','Eifelle'],'Eiffel','Eyfel minorasini ko\'rmoqchiman'),
+        speak:'Aujourd\'hui, je visite Paris. C\'est magnifique ! Merci pour tout !',
+        dialogue:[ D('A','Excusez-moi, une photo, s\'il vous plaît ?','Kechirasiz, bitta surat, iltimos?'), D('B','Bien sûr ! Vous aimez Paris ?','Albatta! Parij sizga yoqdimi?'), D('A','J\'adore Paris ! C\'est magnifique !','Parijni juda yaxshi ko\'raman! Ajoyib!'), D('B','Merci ! À bientôt !','Rahmat! Ko\'rishguncha!') ] }
+    ,
+      { id:'testf1', day:0, unit:4, test:true, month:1, title:'📝 Month 1 Test', goal:'Prove Month 1 is yours — score 80% to open Month 2! / 1-oy imtihoni — 80% to\'plab, 2-oyni oching', phrases: [] }
+    ];
+
     var AL = LESSONS, AU = UNITS;
-    function syncDir(){ var p = state.profiles[state.current]; var uz = !!(p && p.dir === 'uz'); AL = uz ? LESSONS_UZ : LESSONS; AU = uz ? UNITS_UZ : UNITS; if (document.body) document.body.classList.toggle('uz', uz); }
+    var COURSES = {
+      en: { lessons:function(){ return LESSONS; },    units:function(){ return UNITS; },    audio:'en', recog:'en-US', tts:'en-US', quiz:"How do you say this in English?" },
+      uz: { lessons:function(){ return LESSONS_UZ; }, units:function(){ return UNITS_UZ; }, audio:'uz', recog:'uz-UZ', tts:'uz-UZ', quiz:"How do you say this in Uzbek?" },
+      ar: { lessons:function(){ return LESSONS_AR; }, units:function(){ return UNITS_AR; }, audio:'ar', recog:'ar-SA', tts:'ar-SA', quiz:"Bu arabcha qanday aytiladi?" },
+      fr: { lessons:function(){ return LESSONS_FR; }, units:function(){ return UNITS_FR; }, audio:'fr', recog:'fr-FR', tts:'fr-FR', quiz:"Bu fransuzcha qanday aytiladi?" }
+    };
+    function course(){ var p = state.profiles[state.current]; return COURSES[(p && p.dir) || 'en'] || COURSES.en; }
+    function syncDir(){ var p = state.profiles[state.current]; var d = (p && COURSES[p.dir]) ? p.dir : 'en'; AL = COURSES[d].lessons(); AU = COURSES[d].units(); if (document.body){ ['uz','ar','fr'].forEach(function(c){ document.body.classList.toggle(c, d === c); }); } }
     function setDir(d){ var p = P_(); if (!p) return; p.dir = d; syncDir(); save(); renderAll(); maybeAutoStart(); }
     /* Brand-new profiles (no XP, nothing finished) are dropped straight into
        Lesson 1 of the chosen course — activation over exploration. Fires once
@@ -1254,7 +1595,7 @@
       var p = state.profiles[state.current];
       if (!p) return;
       if (p.xp > 0 || countDone(p) > 0) return;
-      var flag = p.dir === 'uz' ? 'autoUz' : 'autoEn';
+      var flag = 'auto_' + (p.dir || 'en');
       if (p[flag]) return;
       p[flag] = true; save();
       var first = AL[0];
@@ -1263,8 +1604,8 @@
     function todayStr(){ var d=new Date(); return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2); }
     function countDone(p){ var n=0; for (var k in p.done) n++; return n; }
     function unitDone(p,u){ var n=0; AL.forEach(function(l){ if (l.unit===u && p.done[l.id]) n++; }); return n; }
-    function lessonById(id){ var all = LESSONS.concat(LESSONS_UZ); for (var i=0;i<all.length;i++) if (all[i].id===id) return all[i]; return null; }
-    var TEST_FOR = { test1:'l30', test2:'l40', test3:'l50', testu1:'u30', testu2:'u40', testu3:'u50' };
+    function lessonById(id){ var all = LESSONS.concat(LESSONS_UZ, LESSONS_AR, LESSONS_FR); for (var i=0;i<all.length;i++) if (all[i].id===id) return all[i]; return null; }
+    var TEST_FOR = { test1:'l30', test2:'l40', test3:'l50', testu1:'u30', testu2:'u40', testu3:'u50', testa1:'a30', testf1:'f30' };
     var TEST_GATE = { l31:'test1', l41:'test2', u31:'testu1', u41:'testu2' };
     function isUnlocked(p, idx){
       if (p.tester) return true;
@@ -1284,8 +1625,8 @@
       if (!p || p.unlocked) return false;
       var id = lesson.id;
       if (id === 'tobe' || id === 'artA' || id === 'artB' || id === 'artC' ||
-          id === 'test1' || id === 'testu1') return false;
-      var m = /^[lu](\d+)$/.exec(id);
+          id === 'test1' || id === 'testu1' || id === 'testa1' || id === 'testf1') return false;
+      var m = /^[luaf](\d+)$/.exec(id);
       if (m && parseInt(m[1], 10) <= 30) return false;
       return true;
     }
@@ -1324,27 +1665,28 @@
     function speakText(text, slow){
       try {
         var clean = text.replace(/\.\.\./g,'');
-        var isUz = (P_().dir === 'uz');
+        var crs = course();
         if (window._uzAudio) { try { window._uzAudio.pause(); } catch(e){} window._uzAudio = null; }
-        var au = new Audio('audio/' + (isUz ? 'uz' : 'en') + '/' + uzHash(clean) + '.mp3');
+        var au = new Audio('audio/' + crs.audio + '/' + uzHash(clean) + '.mp3');
         au.playbackRate = slow ? 0.65 : 1;
         window._uzAudio = au;
         var fell = false;
-        function fb(){ if (!fell) { fell = true; try { au.pause(); } catch(e){} speakSynth(clean, slow, isUz); } }
+        function fb(){ if (!fell) { fell = true; try { au.pause(); } catch(e){} speakSynth(clean, slow); } }
         au.addEventListener('error', fb);
         var wd = setTimeout(fb, 1200);
         au.addEventListener('playing', function(){ clearTimeout(wd); });
         var pr = au.play();
         if (pr && pr.catch) pr.catch(fb);
         return;
-      } catch(e){ try { speakSynth(text, slow, (P_().dir === 'uz')); } catch(e2){} }
+      } catch(e){ try { speakSynth(text, slow); } catch(e2){} }
     }
-    function speakSynth(text, slow, isUz){
+    function speakSynth(text, slow){
       try {
         window.speechSynthesis.cancel();
         var u = new SpeechSynthesisUtterance(text);
-        u.lang = isUz ? 'uz-UZ' : 'en-US'; u.rate = isUz ? (slow ? 0.55 : 0.8) : (slow ? 0.62 : 0.88);
-        var want = isUz ? 'uz' : 'en';
+        var crs = course();
+        u.lang = crs.tts; u.rate = slow ? 0.6 : 0.85;
+        var want = crs.tts.slice(0,2);
         var voices = window.speechSynthesis.getVoices();
         for (var i=0;i<voices.length;i++){ if (voices[i].lang && voices[i].lang.indexOf(want)===0){ u.voice=voices[i]; break; } }
         window.speechSynthesis.speak(u);
@@ -1496,10 +1838,12 @@
       });
     }
     function renderDirPicker(){
-      var p = P_(); var uz = (p && p.dir === 'uz');
-      var en = $('dirEnBtn'), zb = $('dirUzBtn'); if (!en || !zb) return;
-      en.style.background = uz ? '#ffffff' : '#2b6cb0'; en.style.color = uz ? '#2b6cb0' : '#ffffff';
-      zb.style.background = uz ? '#2b6cb0' : '#ffffff'; zb.style.color = uz ? '#ffffff' : '#2b6cb0';
+      var p = P_(); var d = (p && p.dir) || 'en';
+      [['dirEnBtn','en'],['dirUzBtn','uz'],['dirArBtn','ar'],['dirFrBtn','fr']].forEach(function(pair){
+        var b = $(pair[0]); if (!b) return;
+        var on = (d === pair[1]);
+        b.style.background = on ? '#2b6cb0' : '#ffffff'; b.style.color = on ? '#ffffff' : '#2b6cb0';
+      });
     }
     function renderAll(){ syncDir(); renderDirPicker(); renderTop(); renderHero(); renderPath(); renderBadges(); renderBoard(); }
 
@@ -1630,6 +1974,8 @@
     $('profileCloseBtn').addEventListener('click', function(){ $('profileModal').classList.remove('open'); });
       $('dirEnBtn').addEventListener('click', function(){ setDir('en'); });
       $('dirUzBtn').addEventListener('click', function(){ setDir('uz'); });
+      $('dirArBtn').addEventListener('click', function(){ setDir('ar'); });
+      $('dirFrBtn').addEventListener('click', function(){ setDir('fr'); });
 
     /* ==================== PAYWALL / UNLOCK ==================== */
     function openPaywall(){
@@ -1882,10 +2228,9 @@
         (L.phrases || []).forEach(function(ph){ pool.push(ph); });
         if (L.fill) fills.push(L.fill);
       });
-      var uz = (P_().dir === 'uz');
       var qSteps = shuffle(pool.slice()).slice(0, 9).map(function(target, n){
         var others = shuffle(pool.filter(function(o){ return o !== target; })).slice(0, 2);
-        if (n % 2 === 0) return { type:'quiz', q:{ prompt: uz ? 'How do you say this in Uzbek?' : 'How do you say this in English?', show: target.uz, options: shuffle([target.en].concat(others.map(function(o){ return o.en; }))), answer: target.en, sayIt: target.en, ph: target } };
+        if (n % 2 === 0) return { type:'quiz', q:{ prompt: course().quiz, show: target.uz, options: shuffle([target.en].concat(others.map(function(o){ return o.en; }))), answer: target.en, sayIt: target.en, ph: target } };
         return { type:'quiz', q:{ prompt:'What does this mean? — Bu nima degani?', show: target.en, options: shuffle([target.uz].concat(others.map(function(o){ return o.uz; }))), answer: target.uz, sayIt: target.en, ph: target } };
       });
       var fSteps = shuffle(fills.slice()).slice(0, 6).map(function(f){ return { type:'fill', f: f }; });
@@ -1934,7 +2279,7 @@
         var target = phr[pi];
         var others = shuffle(phr.filter(function(_,i){ return i!==pi; })).slice(0,2);
         if (n % 2 === 0){
-          qs.push({ prompt:'How do you say this in English?', show: target.uz, options: shuffle([target.en].concat(others.map(function(o){ return o.en; }))), answer: target.en, sayIt: target.en });
+          qs.push({ prompt: course().quiz, show: target.uz, options: shuffle([target.en].concat(others.map(function(o){ return o.en; }))), answer: target.en, sayIt: target.en });
         } else {
           qs.push({ prompt:'What does this mean? — Bu nima degani?', show: target.en, options: shuffle([target.uz].concat(others.map(function(o){ return o.uz; }))), answer: target.uz, sayIt: target.en });
         }
@@ -2157,7 +2502,7 @@
         return;
       }
       srActive = true;
-      recog = new SR(); recog.lang = (P_().dir === 'uz') ? 'uz-UZ' : 'en-US'; recog.interimResults = false; recog.maxAlternatives = 3;
+      recog = new SR(); recog.lang = course().recog; recog.interimResults = false; recog.maxAlternatives = 3;
       btnEl.classList.add('recording');
       heardEl.textContent = 'Listening… gapiring! 🎧'; heardEl.className = 'heard';
       srWatchdog = setTimeout(function(){
@@ -2427,10 +2772,10 @@
     function prefetchAudio(){
       try {
         if (!hasProfile()) return;
-        var dir = P_().dir === 'uz' ? 'uz' : 'en';
+        var crs = course(); var dir = crs.audio;
         if (_prefetched[dir]) return;
         _prefetched[dir] = true;
-        var list = (dir === 'uz') ? LESSONS_UZ : LESSONS;
+        var list = crs.lessons();
         var seen = {}, urls = [];
         function addA(t){ if (!t) return; var s = ('' + t).replace(/\.\.\./g, ''); if (seen[s]) return; seen[s] = 1; urls.push('audio/' + dir + '/' + uzHash(s) + '.mp3'); }
         list.forEach(function(L){
