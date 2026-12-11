@@ -12,17 +12,17 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <meta name="apple-mobile-web-app-title" content="Learn with Felix" />
     <title>Learn with Felix — Speak &amp; Play</title>
-    <meta name="description" content="Learn English and Uzbek by speaking with Felix 🐱 Speaking-first lessons with real voices, voice practice and family profiles. First 5 lessons free." />
+    <meta name="description" content="Learn English and Uzbek by speaking with Felix 🐱 Speaking-first lessons with real voices, voice practice and family profiles. First month free." />
     <link rel="canonical" href="https://learnwithfelix.app/" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Learn with Felix" />
     <meta property="og:title" content="Learn with Felix — Speak &amp; Play" />
-    <meta property="og:description" content="Learn English and Uzbek by speaking with Felix 🐱 Speaking-first lessons with real voices, voice practice and family profiles. First 5 lessons free." />
+    <meta property="og:description" content="Learn English and Uzbek by speaking with Felix 🐱 Speaking-first lessons with real voices, voice practice and family profiles. First month free." />
     <meta property="og:url" content="https://learnwithfelix.app/" />
     <meta property="og:image" content="https://learnwithfelix.app/icon-512.png" />
     <meta name="twitter:card" content="summary" />
     <meta name="twitter:title" content="Learn with Felix — Speak &amp; Play" />
-    <meta name="twitter:description" content="Learn English and Uzbek by speaking with Felix 🐱 Speaking-first lessons with real voices. First 5 lessons free." />
+    <meta name="twitter:description" content="Learn English and Uzbek by speaking with Felix 🐱 Speaking-first lessons with real voices. First month free." />
     <meta name="twitter:image" content="https://learnwithfelix.app/icon-512.png" />
     <script type="application/ld+json">
     {"@context":"https://schema.org","@type":"Organization","name":"Learn with Felix","url":"https://learnwithfelix.app/","logo":"https://learnwithfelix.app/icon-512.png","sameAs":["https://www.instagram.com/learnwithfelixapp/"]}
@@ -481,7 +481,7 @@
         <div style="font-size:46px; line-height:1.1;">🔒</div>
         <h2>Unlock the full course</h2>
         <p>To'liq kursni oching — barcha darslar sizniki bo'ladi</p>
-        <div class="pay-price">All lessons + new lessons every month — $29/month</div>
+        <div class="pay-price">Your first month is free 🎁 Keep going — all remaining months + new lessons every month, $29/month</div>
         <p style="font-size:12px;opacity:.75;margin-top:8px;">Subscription — $29/month, cancel anytime. Paid months are non-refundable.<br /><span>Obuna — oyiga $29, istalgan vaqtda bekor qilish mumkin. To'langan oylar uchun pul qaytarilmaydi.</span></p>
         <p class="pay-fam">Family? Ask Diana for your personal code 💛<br /><span>Oila a'zosimisiz? Dianadan shaxsiy kodingizni so'rang</span></p>
         <input class="name-input" id="unlockCode" type="text" maxlength="24" autocomplete="off" placeholder="Unlock code — Kod" />
@@ -1277,12 +1277,17 @@
       if (AL[idx-1].bonus && idx >= 2 && p.done[AL[idx-2].id]) return true;
       return false;
     }
-    /* Lessons 1-5 are free for everyone in both courses; everything else stays
-       locked until this profile is unlocked with a code. (Diana, Dec 6 2026) */
+    /* Month 1 is free for everyone in both courses — lessons 1-30, the bonus
+       lessons and the Month 1 Test. Month 2+ stays locked until this profile
+       is unlocked with a code. (Diana, Dec 11 2026) */
     function isPayLocked(p, lesson){
       if (!p || p.unlocked) return false;
-      var free = (p.dir === 'uz') ? ['u1','u2','u3','u4','u5'] : ['l1','l2','l3','l4','l5'];
-      return free.indexOf(lesson.id) === -1;
+      var id = lesson.id;
+      if (id === 'tobe' || id === 'artA' || id === 'artB' || id === 'artC' ||
+          id === 'test1' || id === 'testu1') return false;
+      var m = /^[lu](\d+)$/.exec(id);
+      if (m && parseInt(m[1], 10) <= 30) return false;
+      return true;
     }
     function famCode(name){ var s=(name||'').trim().toLowerCase()+'|vera-fam-2026'; var h=5381; for(var i=0;i<s.length;i++){ h=((h*33) ^ s.charCodeAt(i))>>>0; } var chars='ABCDEFGHJKMNPQRSTUVWXYZ23456789'; var out=''; for(var j=0;j<6;j++){ h=((h*33) ^ (h>>>13) ^ (j+11))>>>0; out+=chars[h % chars.length]; } return out; }
     /* ==================== ACCOUNTS (optional password per profile) ====================
