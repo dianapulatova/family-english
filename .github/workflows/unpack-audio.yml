@@ -1,0 +1,24 @@
+name: Unpack audio
+on:
+  push:
+    branches: [main]
+    paths: ['audio-pack/**', '.github/workflows/unpack-audio.yml']
+permissions:
+  contents: write
+jobs:
+  unpack:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Decode and extract audio
+        run: |
+          count=$(ls audio-pack/chunk-* | wc -l)
+          if [ "$count" -lt 13 ]; then echo "Only $count/13 chunks, waiting"; exit 0; fi
+          cat audio-pack/chunk-* | base64 -d > /tmp/audio.tgz
+          tar xzf /tmp/audio.tgz
+          rm -rf audio-pack
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Add Arabic + French audio (703 files)"
+          git push
