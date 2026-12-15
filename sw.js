@@ -1,7 +1,7 @@
 /* Learn with Felix — offline service worker
    Pages: network-first (updates arrive, cache saves you offline).
    Audio + icons: cache-first (they never change). */
-var CACHE = 'felix-cache-v1';
+var CACHE = 'felix-cache-v2';
 var SHELL = ['./', './index.html', './tobe.html', './icon-192.png', './icon-512.png', './apple-touch-icon.png', './favicon.ico'];
 
 self.addEventListener('install', function(e){
@@ -49,4 +49,23 @@ self.addEventListener('fetch', function(e){
       });
     })
   );
+});
+
+self.addEventListener('push', function(e){
+  var d = {};
+  try { d = e.data ? e.data.json() : {}; } catch(err){ d = { body: e.data ? e.data.text() : '' }; }
+  e.waitUntil(self.registration.showNotification(d.title || 'Felix 🐱', {
+    body: d.body || 'Your lesson is waiting for you 🤍',
+    icon: 'icon-192.png',
+    badge: 'icon-192.png',
+    data: { url: d.url || './' }
+  }));
+});
+self.addEventListener('notificationclick', function(e){
+  e.notification.close();
+  var url = (e.notification.data && e.notification.data.url) || './';
+  e.waitUntil(clients.matchAll({ type: 'window', includeUncontrolled: true }).then(function(list){
+    for (var i = 0; i < list.length; i++){ if ('focus' in list[i]) return list[i].focus(); }
+    if (clients.openWindow) return clients.openWindow(url);
+  }));
 });
