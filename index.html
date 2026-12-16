@@ -1665,7 +1665,7 @@
     var toastTimer=null;
     function toast(msg){ var t=$('toast'); t.textContent=msg; t.classList.add('show'); clearTimeout(toastTimer); toastTimer=setTimeout(function(){ t.classList.remove('show'); }, 3400); }
     function uzHash(t){ var h=5381; for (var i=0;i<t.length;i++){ h=((h*33)+t.charCodeAt(i))>>>0; } var s=h.toString(16); while(s.length<8) s='0'+s; return s; }
-    function speakText(text, slow){
+    function speakText(text, slow, onDone){
       try {
         var clean = text.replace(/\.\.\./g,'');
         var crs = course();
@@ -1674,10 +1674,11 @@
         au.playbackRate = slow ? 0.65 : 1;
         window._uzAudio = au;
         var fell = false;
-        function fb(){ if (!fell) { fell = true; try { au.pause(); } catch(e){} speakSynth(clean, slow); } }
+        function fb(){ if (!fell) { fell = true; try { au.pause(); } catch(e){} speakSynth(clean, slow); if (onDone) setTimeout(onDone, 1600); } }
         au.addEventListener('error', fb);
         var wd = setTimeout(fb, 1200);
         au.addEventListener('playing', function(){ clearTimeout(wd); });
+        if (onDone) au.addEventListener('ended', function(){ onDone(); });
         var pr = au.play();
         if (pr && pr.catch) pr.catch(fb);
         return;
@@ -1749,7 +1750,7 @@
       $('goalRingText').textContent = Math.min(doneToday,1) + '/1';
       var nextIdx = -1;
       for (var i=0;i<AL.length;i++){ if (!p.done[AL[i].id]){ nextIdx=i; break; } }
-      if (nextIdx === -1){ $('heroTitle').textContent = 'You finished everything! 🏆'; $('heroText').textContent = 'All 30 lessons done. Tap any lesson to practice again and keep your streak!'; }
+      if (nextIdx === -1){ $('heroTitle').textContent = 'You finished everything! 🏆'; $('heroText').textContent = 'All lessons done. Tap any lesson to practice again and keep your streak!'; }
       else if (countDone(p) === 0){ $('heroTitle').textContent = 'Salom, ' + p.name + '! 👋'; $('heroText').textContent = 'Tap the blue lesson, listen, and say every phrase OUT LOUD. Speaking is the goal — mistakes are fine!'; }
       else { $('heroTitle').textContent = 'Good to see you again!'; $('heroText').textContent = 'Next: Lesson ' + (AL[nextIdx].day || '★') + ' — ' + AL[nextIdx].title + '. Keep the streak alive!'; }
     }
@@ -1787,7 +1788,7 @@
         if (lesson.bonus && doneRec) cls = 'done';
         var icon = doneRec ? IC.check : (payLocked ? IC.lock : (!playable ? IC.lock : IC.play));
         if (lesson.bonus && playable) icon = IC.star;
-        var label = lesson.bonus ? 'BONUS ⭐' : 'DAY ' + lesson.day;
+        var label = lesson.bonus ? 'BONUS ⭐' : lesson.test ? 'TEST 📝' : 'DAY ' + lesson.day;
         wrap.innerHTML =
           (isCurrent ? '<div class="start-bubble">START</div>' : '') +
           '<button class="node ' + cls + '" aria-label="' + esc(lesson.title) + '">' + icon + '</button>' +
@@ -1835,7 +1836,7 @@
         el.className = 'lb-row' + (i===0 && row.p.xp>0 ? ' leader' : '');
         el.innerHTML = '<div class="rank">' + (medals[i] || (i+1)) + '</div>' +
           '<span class="avatar ' + avatarCls(row.p) + '" style="width:46px;height:46px;font-size:20px;">' + letterOf(row.p.name) + '</span>' +
-          '<div class="who"><b>' + esc(row.p.name) + '</b> <span style="display:inline;color:var(--gold);font-weight:900;">' + (row.key===state.current ? '· YOU' : '') + '</span><span>Level ' + levelOf(row.p.xp) + ' · ' + countDone(row.p) + ' / 30 lessons · ⭐ ' + totalStars(row.p) + ' stars · 🔥 ' + row.p.streak + ' day streak</span></div>' +
+          '<div class="who"><b>' + esc(row.p.name) + '</b> <span style="display:inline;color:var(--gold);font-weight:900;">' + (row.key===state.current ? '· YOU' : '') + '</span><span>Level ' + levelOf(row.p.xp) + ' · ' + countDone(row.p) + ' lessons done · ⭐ ' + totalStars(row.p) + ' stars · 🔥 ' + row.p.streak + ' day streak</span></div>' +
           '<div class="xp-big">' + row.p.xp + '<span>XP</span></div>';
         root.appendChild(el);
       });
@@ -1910,7 +1911,7 @@
           b.className = 'profile-row' + (row.key === state.current ? ' current' : '');
           b.style.cursor = 'pointer';
           b.innerHTML = '<span class="avatar ' + avatarCls(row.p) + '">' + letterOf(row.p.name) + '</span>' +
-            '<span class="pr-who"><b>' + esc(row.p.name) + '</b><span>Level ' + levelOf(row.p.xp) + ' · ' + countDone(row.p) + ' / 30 lessons · ⭐ ' + totalStars(row.p) + ' · 🔥 ' + row.p.streak + '</span></span>' +
+            '<span class="pr-who"><b>' + esc(row.p.name) + '</b><span>Level ' + levelOf(row.p.xp) + ' · ' + countDone(row.p) + ' lessons done · ⭐ ' + totalStars(row.p) + ' · 🔥 ' + row.p.streak + '</span></span>' +
             (row.key === state.current ? '<span class="pr-check">✓ Playing</span>' : '<span class="pr-check" style="color:var(--sky);">Tap to play →</span>') +
             '<button class="pr-del" type="button" aria-label="Delete profile">🗑</button>';
           b.addEventListener('click', function(){
@@ -2228,7 +2229,7 @@
         var nxt = nextLessonTarget(p);
         $('resumeSub').textContent = nxt
           ? 'Xush kelibsiz! Next up: ' + (nxt.bonus ? 'Bonus — ' : 'Lesson ' + nxt.day + ' — ') + nxt.title
-          : 'Xush kelibsiz! You finished all 30 lessons 🏆 — tap any lesson to practice again.';
+          : 'Xush kelibsiz! You finished all the lessons 🏆 — tap any lesson to practice again.';
       }
       $('resumeBanner').classList.remove('hidden');
     }
@@ -2315,7 +2316,11 @@
         if (L.fill) fills.push(L.fill);
       });
       var qSteps = shuffle(pool.slice()).slice(0, 9).map(function(target, n){
-        var others = shuffle(pool.filter(function(o){ return o !== target; })).slice(0, 2);
+        var seenO = {}; seenO[target.en] = 1; seenO[target.uz] = 1;
+        var others = shuffle(pool.filter(function(o){
+          if (o === target || seenO[o.en] || seenO[o.uz]) return false;
+          seenO[o.en] = 1; seenO[o.uz] = 1; return true;
+        })).slice(0, 2);
         if (n % 2 === 0) return { type:'quiz', q:{ prompt: course().quiz, show: target.uz, options: shuffle([target.en].concat(others.map(function(o){ return o.en; }))), answer: target.en, sayIt: target.en, ph: target } };
         return { type:'quiz', q:{ prompt:'What does this mean? — Bu nima degani?', show: target.en, options: shuffle([target.uz].concat(others.map(function(o){ return o.uz; }))), answer: target.uz, sayIt: target.en, ph: target } };
       });
@@ -2363,7 +2368,11 @@
       var idxs = shuffle(phr.map(function(_,i){ return i; })).slice(0, Math.min(3, phr.length));
       idxs.forEach(function(pi, n){
         var target = phr[pi];
-        var others = shuffle(phr.filter(function(_,i){ return i!==pi; })).slice(0,2);
+        var seenQ = {}; seenQ[target.en] = 1; seenQ[target.uz] = 1;
+        var others = shuffle(phr.filter(function(o,i){
+          if (i===pi || seenQ[o.en] || seenQ[o.uz]) return false;
+          seenQ[o.en] = 1; seenQ[o.uz] = 1; return true;
+        })).slice(0,2);
         if (n % 2 === 0){
           qs.push({ prompt: course().quiz, show: target.uz, options: shuffle([target.en].concat(others.map(function(o){ return o.en; }))), answer: target.en, sayIt: target.en });
         } else {
@@ -2419,7 +2428,7 @@
       var L = session.lesson;
       if (step.type === 'intro'){
         body.innerHTML = '<div style="text-align:center;">' + mascotSVG(110) + '</div>' +
-          '<div class="p-kicker">' + (L.bonus ? 'Bonus lesson' : 'Lesson ' + L.day + ' of 30') + '</div>' +
+          '<div class="p-kicker">' + (L.bonus ? 'Bonus lesson' : L.test ? 'Month ' + L.month + ' Test' : 'Lesson ' + L.day) + '</div>' +
           '<h2 class="p-title">' + esc(L.title) + '</h2>' +
           '<p class="p-sub">' + esc(L.goal) + '</p>' +
           '<p class="p-sub" style="margin-bottom:0;">🎧 Listen &nbsp;·&nbsp; 🗣 Speak out loud &nbsp;·&nbsp; ⭐ Earn XP</p>';
@@ -2508,7 +2517,13 @@
           '<p class="p-sub">Read the dialogue OUT LOUD together. One person is A, one is B — then switch! Repeat 3 times.</p>' +
           '<div class="dlg">' + lines + '</div>' +
           '<button class="btn ghost" id="dlgListen" style="margin-top:8px;">🔊 Listen to the dialogue</button>';
-        $('dlgListen').addEventListener('click', function(){ L.dialogue.forEach(function(d){ speakText(d.en, false); }); });
+        $('dlgListen').addEventListener('click', function(){
+          var lines2 = L.dialogue.slice();
+          (function playNext(){
+            if (!lines2.length) return;
+            speakText(lines2.shift().en, false, function(){ setTimeout(playNext, 250); });
+          })();
+        });
         footBtn('We did it! — Bajardik! ✓', 'green', function(b){ gainXP(10, b); next(); });
       }
       else if (step.type === 'speak'){
@@ -2570,7 +2585,7 @@
       recog = null;
     }
     var recog = null;
-    function normalize(s){ return s.toLowerCase().replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim(); }
+    function normalize(s){ return s.toLowerCase().replace(/\p{M}/gu,'').replace(/[^\p{L}\p{N} ]/gu,' ').replace(/\s+/g,' ').trim(); }
     function startRecognition(target, heardEl, btnEl, isChallenge){
       ensureAudio();
       if (srActive){ srReset(btnEl); heardEl.textContent = '🎤 Stopped. Tap SPEAK when you are ready!'; heardEl.className = 'heard'; return; } // second tap stops listening
