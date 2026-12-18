@@ -12,17 +12,17 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <meta name="apple-mobile-web-app-title" content="Learn with Felix" />
     <title>Learn with Felix — Speak &amp; Play</title>
-    <meta name="description" content="Learn English and Uzbek by speaking with Felix 🐱 Speaking-first lessons with real voices, voice practice and family profiles. First month free." />
+    <meta name="description" content="Learn English and Uzbek by speaking with Felix 🐱 Speaking-first lessons with real voices, voice practice and family profiles. Completely free." />
     <link rel="canonical" href="https://learnwithfelix.app/" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Learn with Felix" />
     <meta property="og:title" content="Learn with Felix — Speak &amp; Play" />
-    <meta property="og:description" content="Learn English and Uzbek by speaking with Felix 🐱 Speaking-first lessons with real voices, voice practice and family profiles. First month free." />
+    <meta property="og:description" content="Learn English and Uzbek by speaking with Felix 🐱 Speaking-first lessons with real voices, voice practice and family profiles. Completely free." />
     <meta property="og:url" content="https://learnwithfelix.app/" />
     <meta property="og:image" content="https://learnwithfelix.app/icon-512.png" />
     <meta name="twitter:card" content="summary" />
     <meta name="twitter:title" content="Learn with Felix — Speak &amp; Play" />
-    <meta name="twitter:description" content="Learn English and Uzbek by speaking with Felix 🐱 Speaking-first lessons with real voices. First month free." />
+    <meta name="twitter:description" content="Learn English and Uzbek by speaking with Felix 🐱 Speaking-first lessons with real voices. Completely free." />
     <meta name="twitter:image" content="https://learnwithfelix.app/icon-512.png" />
     <script type="application/ld+json">
     {"@context":"https://schema.org","@type":"Organization","name":"Learn with Felix","url":"https://learnwithfelix.app/","logo":"https://learnwithfelix.app/icon-512.png","sameAs":["https://www.instagram.com/learnwithfelixapp/"]}
@@ -496,14 +496,12 @@
         <div style="font-size:46px; line-height:1.1;">🔒</div>
         <h2>Unlock the full course</h2>
         <p>To'liq kursni oching — barcha darslar sizniki bo'ladi</p>
-        <div class="pay-price">Your first month is free 🎁 Keep going — all remaining months + new lessons every month, $29/month</div>
-        <p style="font-size:12px;opacity:.75;margin-top:8px;">Subscription — $29/month, cancel anytime. Paid months are non-refundable.<br /><span>Obuna — oyiga $29, istalgan vaqtda bekor qilish mumkin. To'langan oylar uchun pul qaytarilmaydi.</span></p>
+        <div class="pay-price">Everything is free 🎁 All languages, all lessons — Felix is a gift. Hech qanday to'lov yo'q!</div>
         <p class="pay-fam">Family? Ask Diana for your personal code 💛<br /><span>Oila a'zosimisiz? Dianadan shaxsiy kodingizni so'rang</span></p>
         <input class="name-input" id="unlockCode" type="text" maxlength="24" autocomplete="off" placeholder="Unlock code — Kod" />
         <div class="pay-error hidden" id="unlockError"></div>
         <div class="pay-helper hidden" id="payHelper">After payment you'll receive your unlock code — enter it here.<br />To'lovdan so'ng sizga ochish kodi keladi — uni shu yerga kiriting.</div>
         <button class="btn green" id="unlockBtn" style="margin-top:14px;">Unlock — Ochish</button>
-        <button class="btn" id="buyBtn" style="margin-top:12px;">Subscribe — $29/month</button>
         <button class="btn ghost" id="paywallCloseBtn" style="margin-top:12px;">Not now — Hozir emas</button>
       </div>
     </div>
@@ -1625,13 +1623,9 @@
        lessons and the Month 1 Test. Month 2+ stays locked until this profile
        is unlocked with a code. (Diana, Dec 11 2026) */
     function isPayLocked(p, lesson){
-      if (!p || p.unlocked) return false;
-      var id = lesson.id;
-      if (id === 'tobe' || id === 'artA' || id === 'artB' || id === 'artC' ||
-          id === 'test1' || id === 'testu1' || id === 'testa1' || id === 'testf1') return false;
-      var m = /^[luaf](\d+)$/.exec(id);
-      if (m && parseInt(m[1], 10) <= 30) return false;
-      return true;
+      /* Diana, Dec 18 2026: the whole app is free — every language, every
+         lesson, for everyone. Doing something good beats charging for it. */
+      return false;
     }
     function famCode(name){ var s=(name||'').trim().toLowerCase()+'|vera-fam-2026'; var h=5381; for(var i=0;i<s.length;i++){ h=((h*33) ^ s.charCodeAt(i))>>>0; } var chars='ABCDEFGHJKMNPQRSTUVWXYZ23456789'; var out=''; for(var j=0;j<6;j++){ h=((h*33) ^ (h>>>13) ^ (j+11))>>>0; out+=chars[h % chars.length]; } return out; }
     /* ==================== ACCOUNTS (optional password per profile) ====================
@@ -2016,7 +2010,7 @@
     }
     $('unlockBtn').addEventListener('click', tryUnlock);
     $('unlockCode').addEventListener('keydown', function(ev){ if (ev.key === 'Enter'){ ev.preventDefault(); tryUnlock(); } });
-    $('buyBtn').addEventListener('click', function(){
+    var buyBtnEl = $('buyBtn'); if (buyBtnEl) buyBtnEl.addEventListener('click', function(){
       window.open('https://buy.stripe.com/cNiaEZ4Xs42Q7XDeSU1Fe00', '_blank');
     });
     $('paywallCloseBtn').addEventListener('click', closePaywall);
