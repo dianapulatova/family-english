@@ -2918,6 +2918,15 @@
       });
       return hits / tWords.length;
     }
+    function speakAutoAdvance(){
+      if (!session) return;
+      var si = session.i;
+      setTimeout(function(){
+        if (!session || session.i !== si) return;
+        var b = $('pFoot') ? $('pFoot').querySelector('button') : null;
+        if (b && !b._autoClicked){ b._autoClicked = true; b.click(); }
+      }, 850);
+    }
     function startRecognition(target, heardEl, btnEl, isChallenge){
       ensureAudio();
       if (srActive){ srReset(btnEl); heardEl.textContent = '🎤 Stopped. Tap SPEAK when you are ready!'; heardEl.className = 'heard'; return; } // second tap stops listening
@@ -2935,51 +2944,64 @@
         return;
       }
       srActive = true;
-      recog = new SR(); recog.lang = course().recog; recog.interimResults = false; recog.maxAlternatives = 3;
+      recog = new SR(); recog.lang = course().recog; recog.interimResults = true; recog.maxAlternatives = 5;
       btnEl.classList.add('recording');
       heardEl.textContent = 'Listening… gapiring! 🎧'; heardEl.className = 'heard';
       srWatchdog = setTimeout(function(){
         // recognition stalled (common on iPhones) — never leave SPEAK frozen
         srReset(btnEl);
         guidedSpeak(target, heardEl, btnEl, isChallenge);
-      }, 9000);
+      }, 7000);
+      var srDone = false;
       recog.onresult = function(ev){
-        if (srWatchdog){ clearTimeout(srWatchdog); srWatchdog = null; }
-        srActive = false;
-        btnEl.classList.remove('recording');
-        // score EVERY alternative the recognizer offers and keep the best match —
-        // the first alternative is often a wrong-language guess even when the user spoke perfectly
-        var said = '', ratio = 0;
+        if (srDone) return;
+        var said = '', ratio = 0, gotFinal = false;
         try {
-          for (var j=0;j<ev.results[0].length;j++){
-            var alt = ev.results[0][j] && ev.results[0][j].transcript ? ev.results[0][j].transcript : '';
-            if (!alt) continue;
-            var r = scoreSpeech(target, alt);
-            if (r > ratio){ ratio = r; said = alt; }
-            if (!said) said = alt;
+          for (var ri=0;ri<ev.results.length;ri++){
+            if (ev.results[ri].isFinal) gotFinal = true;
+            for (var j=0;j<ev.results[ri].length;j++){
+              var alt = ev.results[ri][j] && ev.results[ri][j].transcript ? ev.results[ri][j].transcript : '';
+              if (!alt) continue;
+              var r = scoreSpeech(target, alt);
+              if (r > ratio){ ratio = r; said = alt; }
+              if (!said) said = alt;
+            }
           }
         } catch(e){ said = ''; }
         var akey = target;
         if (ratio >= 0.5){
+          srDone = true;
+          if (srWatchdog){ clearTimeout(srWatchdog); srWatchdog = null; }
+          srActive = false;
+          try { recog.stop(); } catch(e){}
+          btnEl.classList.remove('recording');
           delete srAttempts[akey];
-          heardEl.textContent = '✅ Great speaking! You said: "' + said + '"';
+          heardEl.textContent = '\u2705 Great speaking! You said: "' + said + '"';
           heardEl.className = 'heard good';
           playSuccessSound();
           if (isChallenge && session) session.speakBonus = true;
+          speakAutoAdvance();
+          return;
+        }
+        if (!gotFinal) return;
+        srDone = true;
+        if (srWatchdog){ clearTimeout(srWatchdog); srWatchdog = null; }
+        srActive = false;
+        btnEl.classList.remove('recording');
+        if (said && srAttempts[akey] >= 1){
+          delete srAttempts[akey];
+          heardEl.textContent = '\u2705 Good effort! I heard: "' + said + '" \u2014 moving on!';
+          heardEl.className = 'heard good';
+          playSuccessSound();
+          if (isChallenge && session) session.speakBonus = true;
+          speakAutoAdvance();
         } else {
           srAttempts[akey] = (srAttempts[akey] || 0) + 1;
-          if (said && srAttempts[akey] >= 2){
-            // she DID speak — never trap a learner in a "speak louder" loop because the recognizer is weak
-            delete srAttempts[akey];
-            heardEl.textContent = '✅ Good effort! I heard: "' + said + '" — the recognizer is picky, you did your part. Tap "I said it!" below.';
-            heardEl.className = 'heard good';
-            playSuccessSound();
-            if (isChallenge && session) session.speakBonus = true;
-          } else if (said) {
-            heardEl.textContent = '🙂 I heard: "' + said + '" — try once more, slowly!';
+          if (said) {
+            heardEl.textContent = '\uD83D\uDE42 I heard: "' + said + '" \u2014 try once more, slowly!';
             heardEl.className = 'heard try';
           } else {
-            heardEl.textContent = '🎤 I could not hear that — hold the phone a little closer and try again!';
+            heardEl.textContent = '\uD83C\uDFA4 I could not hear that \u2014 hold the phone a little closer and try again!';
             heardEl.className = 'heard try';
           }
         }
@@ -3085,9 +3107,10 @@
       setTimeout(function(){
         heardEl.className = 'heard good';
         playSuccessSound();
-        heardEl.textContent = '✅ Good! Now tap "I said it!" below. — Yaxshi! Endi pastdagi "Aytdim!" tugmasini bosing.';
+        heardEl.textContent = '✅ Good! \u2014 Yaxshi!';
         if (isChallenge && session) session.speakBonus = true;
-      }, 3000);
+        speakAutoAdvance();
+      }, 1800);
     }
 
     /* ==================== REVIEW MODE (flashcards after a lesson) ==================== */
