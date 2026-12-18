@@ -2903,7 +2903,21 @@
       recog = null;
     }
     var recog = null;
-    function normalize(s){ return s.toLowerCase().replace(/\p{M}/gu,'').replace(/[^\p{L}\p{N} ]/gu,' ').replace(/\s+/g,' ').trim(); }
+    function normalize(s){ return (s || '').normalize('NFD').toLowerCase().replace(/\p{M}/gu,'').replace(/[''ʼ]/g,'').replace(/[^\p{L}\p{N} ]/gu,' ').replace(/\s+/g,' ').trim(); }
+    var srAttempts = {};
+    function scoreSpeech(target, said){
+      var tWords = normalize(target.replace(/\.\.\./g,'')).split(' ').filter(function(w){ return w.length > 1; });
+      if (!tWords.length) return said ? 1 : 0;
+      var sNorm = ' ' + normalize(said) + ' ';
+      var sWords = sNorm.trim().split(' ');
+      var hits = 0;
+      tWords.forEach(function(w){
+        if (sNorm.indexOf(' ' + w + ' ') >= 0 || sNorm.indexOf(' ' + w) >= 0) { hits++; return; }
+        // close enough: a heard word that starts with the target word (or vice versa) counts
+        for (var i=0;i<sWords.length;i++){ if (sWords[i] && (sWords[i].indexOf(w) === 0 || w.indexOf(sWords[i]) === 0) && Math.min(sWords[i].length, w.length) >= 3){ hits++; return; } }
+      });
+      return hits / tWords.length;
+    }
     function startRecognition(target, heardEl, btnEl, isChallenge){
       ensureAudio();
       if (srActive){ srReset(btnEl); heardEl.textContent = '🎤 Stopped. Tap SPEAK when you are ready!'; heardEl.className = 'heard'; return; } // second tap stops listening
@@ -2933,21 +2947,41 @@
         if (srWatchdog){ clearTimeout(srWatchdog); srWatchdog = null; }
         srActive = false;
         btnEl.classList.remove('recording');
-        var said = '';
-        for (var i=0;i<ev.results[0].length;i++){ said = ev.results[0][i].transcript; if (said) break; }
-        var tWords = normalize(target.replace(/\.\.\./g,'')).split(' ').filter(function(w){ return w.length > 1; });
-        var sNorm = ' ' + normalize(said) + ' ';
-        var hits = 0;
-        tWords.forEach(function(w){ if (sNorm.indexOf(' ' + w + ' ') >= 0 || sNorm.indexOf(' ' + w) >= 0) hits++; });
-        var ratio = tWords.length ? hits / tWords.length : 0;
+        // score EVERY alternative the recognizer offers and keep the best match —
+        // the first alternative is often a wrong-language guess even when the user spoke perfectly
+        var said = '', ratio = 0;
+        try {
+          for (var j=0;j<ev.results[0].length;j++){
+            var alt = ev.results[0][j] && ev.results[0][j].transcript ? ev.results[0][j].transcript : '';
+            if (!alt) continue;
+            var r = scoreSpeech(target, alt);
+            if (r > ratio){ ratio = r; said = alt; }
+            if (!said) said = alt;
+          }
+        } catch(e){ said = ''; }
+        var akey = target;
         if (ratio >= 0.5){
+          delete srAttempts[akey];
           heardEl.textContent = '✅ Great speaking! You said: "' + said + '"';
           heardEl.className = 'heard good';
           playSuccessSound();
           if (isChallenge && session) session.speakBonus = true;
         } else {
-          heardEl.textContent = '🙂 I heard: "' + said + '" — try once more, slowly and loudly!';
-          heardEl.className = 'heard try';
+          srAttempts[akey] = (srAttempts[akey] || 0) + 1;
+          if (said && srAttempts[akey] >= 2){
+            // she DID speak — never trap a learner in a "speak louder" loop because the recognizer is weak
+            delete srAttempts[akey];
+            heardEl.textContent = '✅ Good effort! I heard: "' + said + '" — the recognizer is picky, you did your part. Tap "I said it!" below.';
+            heardEl.className = 'heard good';
+            playSuccessSound();
+            if (isChallenge && session) session.speakBonus = true;
+          } else if (said) {
+            heardEl.textContent = '🙂 I heard: "' + said + '" — try once more, slowly!';
+            heardEl.className = 'heard try';
+          } else {
+            heardEl.textContent = '🎤 I could not hear that — hold the phone a little closer and try again!';
+            heardEl.className = 'heard try';
+          }
         }
       };
       recog.onerror = function(ev){
@@ -2960,6 +2994,10 @@
           } else {
             guidedSpeak(target, heardEl, btnEl, isChallenge);
           }
+        } else if (err === 'no-speech'){
+          srAttempts[target] = (srAttempts[target] || 0) + 1;
+          if (srAttempts[target] >= 2){ delete srAttempts[target]; guidedSpeak(target, heardEl, btnEl, isChallenge); }
+          else { heardEl.textContent = '🎤 I could not hear that — hold the phone a little closer and tap SPEAK again!'; heardEl.className = 'heard try'; }
         } else if (err !== 'aborted'){
           heardEl.textContent = '🎤 I could not hear that — say it out loud and tap "I said it!"'; heardEl.className = 'heard try';
         }
