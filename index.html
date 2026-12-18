@@ -402,8 +402,10 @@
         <div id="dirPicker" style="display:flex; flex-wrap:wrap; gap:8px; justify-content:center; margin:14px 0 4px;">
           <button id="dirEnBtn" type="button" style="flex:1 1 42%; max-width:220px; padding:11px 8px; border-radius:999px; border:2px solid #2b6cb0; font-weight:700; font-size:15px; cursor:pointer;">🇺🇸 Learn English</button>
           <button id="dirUzBtn" type="button" style="flex:1 1 42%; max-width:220px; padding:11px 8px; border-radius:999px; border:2px solid #2b6cb0; font-weight:700; font-size:15px; cursor:pointer;">🇺🇿 Learn Uzbek</button>
-          <button id="dirArBtn" type="button" style="flex:1 1 42%; max-width:220px; padding:11px 8px; border-radius:999px; border:2px solid #2b6cb0; font-weight:700; font-size:15px; cursor:pointer;">🇸🇦 Learn Arabic</button>
-          <button id="dirFrBtn" type="button" style="flex:1 1 42%; max-width:220px; padding:11px 8px; border-radius:999px; border:2px solid #2b6cb0; font-weight:700; font-size:15px; cursor:pointer;">🇫🇷 Learn French</button>
+          <button id="dirArBtn" type="button" style="flex:1 1 42%; max-width:220px; padding:11px 8px; border-radius:999px; border:2px solid #2b6cb0; font-weight:700; font-size:15px; cursor:pointer;">🇸🇦 Arabic · O'zbekcha</button>
+          <button id="dirFrBtn" type="button" style="flex:1 1 42%; max-width:220px; padding:11px 8px; border-radius:999px; border:2px solid #2b6cb0; font-weight:700; font-size:15px; cursor:pointer;">🇫🇷 French · O'zbekcha</button>
+          <button id="dirArEnBtn" type="button" style="flex:1 1 42%; max-width:220px; padding:11px 8px; border-radius:999px; border:2px solid #2b6cb0; font-weight:700; font-size:15px; cursor:pointer;">🇸🇦 Arabic · English</button>
+          <button id="dirFrEnBtn" type="button" style="flex:1 1 42%; max-width:220px; padding:11px 8px; border-radius:999px; border:2px solid #2b6cb0; font-weight:700; font-size:15px; cursor:pointer;">🇫🇷 French · English</button>
         </div>
         <div style="text-align:center; margin:10px 0 2px;">
           <button id="remindBtn" type="button" style="padding:10px 18px; border-radius:999px; border:2px solid var(--line); background:var(--card); color:var(--text); font-weight:800; font-size:14.5px; cursor:pointer;">🔔 Remind me daily — Har kuni eslat</button>
@@ -1580,14 +1582,334 @@
     ];
 
     var AL = LESSONS, AU = UNITS;
+    var UNITS_AREN = [
+      { n:1, cls:'u1', name:'Meeting People', uz:'Getting started — Week 1' },
+      { n:2, cls:'u2', name:'Bazaar & Food', uz:'Shopping and eating — Week 2' },
+      { n:3, cls:'u3', name:'Getting Around', uz:'On the road — Week 3' },
+      { n:4, cls:'u4', name:'Staying & Visiting', uz:'Hotels and home visits — Week 4' }
+    ];
+    var LESSONS_AREN = [
+      { id:'ae1', day:1, unit:1, title:'Assalamu Alaykum', goal:'Greet people in Arabic',
+        phrases:[ P('السَّلَامُ عَلَيْكُمْ','as-sa-LAA-mu a-LAY-kum','Peace be upon you'), P('وَعَلَيْكُمُ السَّلَامُ','wa a-LAY-ku-mus-sa-LAAM','And peace be upon you too'), P('صَبَاحُ الْخَيْرِ','sa-BAA-hul-KHAYR','Good morning'), P('مَسَاءُ الْخَيْرِ','ma-SAA-ul-KHAYR','Good evening'), P('كَيْفَ حَالُكَ؟','KAY-fa HAA-lu-ka','How are you? (to a man)'), P('كَيْفَ حَالُكِ؟','KAY-fa HAA-lu-ki','How are you? (to a woman)'), P('أَنَا بِخَيْرٍ، الْحَمْدُ لِلَّهِ','a-NA bi-KHAYR, al-HAM-du lil-LAAH','I am well, praise God'), P('شُكْرًا لَكَ','SHUK-ran la-ka','Thank you') ],
+        fill: F('السَّلَامُ','؟', ['عَلَيْكُمْ','بِخَيْرٍ','صَبَاحُ'], 'عَلَيْكُمْ', 'Peace be upon you?'),
+        speak:'السَّلَامُ عَلَيْكُمْ. أَنَا بِخَيْرٍ، الْحَمْدُ لِلَّهِ.',
+        dialogue:[ D('A','السَّلَامُ عَلَيْكُمْ.','Peace be upon you.'), D('B','وَعَلَيْكُمُ السَّلَامُ. صَبَاحُ الْخَيْرِ.','And peace be upon you. Good morning.'), D('A','كَيْفَ حَالُكَ؟','How are you?'), D('B','أَنَا بِخَيْرٍ، الْحَمْدُ لِلَّهِ. شُكْرًا لَكَ.','I am well, praise God. Thank you.') ] },
+      { id:'ae2', day:2, unit:1, title:'My Name Is...', goal:'Say your name and where you are from',
+        phrases:[ P('مَا اسْمُكَ؟','mas-MU-ka','What is your name? (to a man)'), P('اِسْمِي...','IS-mii','My name is...'), P('أَنَا مِنْ أُوزْبَكِسْتَانَ','a-NA min uz-ba-kis-TAAN','I am from Uzbekistan'), P('مِنْ أَيْنَ أَنْتَ؟','min AY-na AN-ta','Where are you from? (to a man)'), P('مِنْ أَيْنَ أَنْتِ؟','min AY-na AN-ti','Where are you from? (to a woman)'), P('أَنَا طَالِبٌ','a-NA TAA-lib','I am a student (male)'), P('تَشَرَّفْتُ بِمَعْرِفَتِكَ','ta-SHAR-raf-tu bi-ma\'-ri-fa-tik','Pleased to meet you'), P('أَهْلًا وَسَهْلًا','AH-lan wa SAH-lan','Welcome!') ],
+        fill: F('أَنَا','أُوزْبَكِسْتَانَ.', ['مِنْ','إِلَى','فِي'], 'مِنْ', 'I am from Uzbekistan.'),
+        speak:'اِسْمِي دِيَانَا. أَنَا مِنْ أُوزْبَكِسْتَانَ. تَشَرَّفْتُ بِمَعْرِفَتِكَ.',
+        dialogue:[ D('A','أَهْلًا وَسَهْلًا! مَا اسْمُكَ؟','Welcome! What is your name?'), D('B','اِسْمِي عُمَرُ. وَأَنْتَ؟','My name is Omar. And you?'), D('A','اِسْمِي يُوسُفُ. مِنْ أَيْنَ أَنْتَ؟','My name is Yusuf. Where are you from?'), D('B','أَنَا مِنْ أُوزْبَكِسْتَانَ. تَشَرَّفْتُ بِمَعْرِفَتِكَ.','I am from Uzbekistan. Pleased to meet you.') ] },
+      { id:'ae3', day:3, unit:1, title:'My Family', goal:'Talk about your family',
+        phrases:[ P('هَذِهِ عَائِلَتِي','HAA-dhi-hi \'AA-i-la-tii','This is my family'), P('هَذَا أَبِي','HAA-dha a-BII','This is my father'), P('هَذِهِ أُمِّي','HAA-dhi-hi UM-mii','This is my mother'), P('هَذَا أَخِي','HAA-dha a-KHII','This is my brother'), P('هَذِهِ أُخْتِي','HAA-dhi-hi UKH-tii','This is my sister'), P('عِنْدِي وَلَدٌ وَبِنْتٌ','\'IN-dii WA-lad wa BINT','I have a son and a daughter'), P('زَوْجِي','ZAW-jii','My husband'), P('زَوْجَتِي','ZAW-ja-tii','My wife') ],
+        fill: F('هَذَا','.', ['أَبِي','أُمِّي','أُخْتِي'], 'أَبِي', 'This is my father.'),
+        speak:'هَذِهِ عَائِلَتِي. هَذَا أَبِي وَهَذِهِ أُمِّي.',
+        dialogue:[ D('A','هَلْ هَذِهِ عَائِلَتُكَ؟','Is this your family?'), D('B','نَعَمْ، هَذِهِ عَائِلَتِي.','Yes, this is my family.'), D('A','مَنْ هَذَا؟','Who is this?'), D('B','هَذَا أَبِي، وَهَذِهِ أُمِّي.','This is my father, and this is my mother.') ] },
+      { id:'ae4', day:4, unit:1, title:'Numbers 1–10', goal:'Count to ten',
+        phrases:[ P('وَاحِدٌ','WAA-hid','One'), P('اِثْنَانِ','ith-NAAN','Two'), P('ثَلَاثَةٌ','tha-LAA-tha','Three'), P('أَرْبَعَةٌ','AR-ba-\'a','Four'), P('خَمْسَةٌ','KHAM-sa','Five'), P('سِتَّةٌ','SIT-ta','Six'), P('سَبْعَةٌ','SAB-\'a','Seven'), P('عَشَرَةٌ','\'A-sha-ra','Ten') ],
+        fill: F('وَاحِدٌ، اِثْنَانِ،','.', ['ثَلَاثَةٌ','خَمْسَةٌ','عَشَرَةٌ'], 'ثَلَاثَةٌ', 'One, two, three.'),
+        speak:'وَاحِدٌ، اِثْنَانِ، ثَلَاثَةٌ، أَرْبَعَةٌ، خَمْسَةٌ.',
+        dialogue:[ D('A','كَمْ وَلَدًا عِنْدَكَ؟','How many sons do you have?'), D('B','عِنْدِي ثَلَاثَةُ أَوْلَادٍ.','I have three sons.'), D('A','مَا شَاءَ اللَّهُ! وَكَمْ بِنْتًا؟','Mashallah! And how many daughters?'), D('B','عِنْدِي بِنْتَانِ.','I have two daughters.') ] },
+      { id:'ae5', day:5, unit:1, title:'Numbers 11–100 & Age', goal:'Say your age',
+        phrases:[ P('أَحَدَ عَشَرَ','A-ha-da \'A-shar','Eleven'), P('عِشْرُونَ','\'ish-RUUN','Twenty'), P('ثَلَاثُونَ','tha-laa-THUUN','Thirty'), P('أَرْبَعُونَ','ar-ba-\'UUN','Forty'), P('خَمْسُونَ','kham-SUUN','Fifty'), P('مِائَةٌ','MI-a','One hundred'), P('كَمْ عُمْرُكَ؟','kam \'UM-ru-ka','How old are you?'), P('عُمْرِي ثَلَاثُونَ سَنَةً','\'UM-rii tha-laa-THUUN SA-na','I am thirty years old') ],
+        fill: F('عُمْرِي','سَنَةً.', ['عِشْرُونَ','عَشَرَةٌ','وَاحِدٌ'], 'عِشْرُونَ', 'I am twenty years old.'),
+        speak:'عُمْرِي ثَلَاثُونَ سَنَةً. وَعُمْرُ أَخِي عِشْرُونَ سَنَةً.',
+        dialogue:[ D('A','كَمْ عُمْرُكَ؟','How old are you?'), D('B','عُمْرِي ثَلَاثُونَ سَنَةً. وَأَنْتَ؟','I am thirty years old. And you?'), D('A','عُمْرِي خَمْسَةٌ وَعِشْرُونَ سَنَةً.','I am twenty-five years old.'), D('B','مَا شَاءَ اللَّهُ، أَنْتَ شَابٌّ!','Mashallah, you are young!') ] },
+      { id:'ae6', day:6, unit:1, title:'I Like, I Want', goal:'Talk about likes and wants',
+        phrases:[ P('أَنَا أُحِبُّ الشَّايَ','a-NA u-HIB-bush-SHAAY','I like tea'), P('أَنَا لَا أُحِبُّ الْقَهْوَةَ','a-NA laa u-HIB-bul-QAH-wa','I do not like coffee'), P('أُرِيدُ مَاءً','u-RII-du MAA-an','I want water'), P('أُرِيدُ أَنْ أَتَعَلَّمَ الْعَرَبِيَّةَ','u-RII-du an a-ta-\'AL-la-mal-\'a-ra-BIY-ya','I want to learn Arabic'), P('هَلْ تُحِبُّ الْقَهْوَةَ؟','hal tu-HIB-bul-QAH-wa','Do you like coffee?'), P('نَعَمْ، أُحِبُّهَا','NA-\'am, u-HIB-bu-haa','Yes, I like it'), P('لَا، شُكْرًا','laa, SHUK-ran','No, thank you') ],
+        fill: F('أُرِيدُ','.', ['مَاءً','شُكْرًا','نَعَمْ'], 'مَاءً', 'I want water.'),
+        speak:'أَنَا أُحِبُّ الشَّايَ، وَلَا أُحِبُّ الْقَهْوَةَ.',
+        dialogue:[ D('A','هَلْ تُحِبُّ الشَّايَ؟','Do you like tea?'), D('B','نَعَمْ، أُحِبُّهُ كَثِيرًا.','Yes, I like it a lot.'), D('A','وَالْقَهْوَةَ؟','And coffee?'), D('B','لَا، لَا أُحِبُّ الْقَهْوَةَ. أُرِيدُ مَاءً.','No, I do not like coffee. I want water.') ] },
+      { id:'ae7', day:7, unit:1, title:'Polite Phrases', goal:'Be polite in Arabic',
+        phrases:[ P('مِنْ فَضْلِكَ','min FAD-lik','Please (to a man)'), P('عَفْوًا','\'AF-wan','Excuse me / You are welcome'), P('آسِفٌ','AA-sif','I am sorry'), P('جَزَاكَ اللَّهُ خَيْرًا','ja-ZAA-kal-LAA-hu KHAY-ran','May God reward you with goodness (a big thank-you)'), P('إِنْ شَاءَ اللَّهُ','in SHAA-al-LAAH','God willing'), P('بَارَكَ اللَّهُ فِيكَ','BAA-ra-kal-LAA-hu FII-ka','May God bless you'), P('إِلَى اللِّقَاءِ','i-LAL-li-QAA','See you later'), P('مَعَ السَّلَامَةِ','ma-\'as-sa-LAA-ma','Goodbye, go in peace') ],
+        fill: F('','اللَّهُ خَيْرًا.', ['جَزَاكَ','بَارَكَ','شُكْرًا'], 'جَزَاكَ', 'May God reward you with goodness.'),
+        speak:'شُكْرًا لَكَ. جَزَاكَ اللَّهُ خَيْرًا. إِلَى اللِّقَاءِ، إِنْ شَاءَ اللَّهُ.',
+        dialogue:[ D('A','عَفْوًا، أَيْنَ الْمَسْجِدُ؟','Excuse me, where is the mosque?'), D('B','الْمَسْجِدُ قَرِيبٌ، هُنَاكَ.','The mosque is near, over there.'), D('A','جَزَاكَ اللَّهُ خَيْرًا.','May God reward you with goodness.'), D('B','وَإِيَّاكَ. مَعَ السَّلَامَةِ.','And you too. Goodbye.') ] },
+      { id:'ae8', day:8, unit:2, title:'At the Market', goal:'Shop at the bazaar',
+        phrases:[ P('أُرِيدُ هَذَا','u-RII-du HAA-dha','I want this'), P('مَا هَذَا؟','maa HAA-dha','What is this?'), P('هَلْ عِنْدَكَ تَمْرٌ؟','hal \'IN-da-ka TAMR','Do you have dates?'), P('أَعْطِنِي كِيلُو مِنْ فَضْلِكَ','a\'-TI-nii KII-luu min FAD-lik','Give me a kilo, please'), P('هَذَا جَمِيلٌ','HAA-dha ja-MIIL','This is beautiful'), P('أُرِيدُ الْأَحْمَرَ','u-RII-dul-AH-mar','I want the red one'), P('هَلْ هُوَ جَدِيدٌ؟','hal HU-wa ja-DIID','Is it new?') ],
+        fill: F('أَعْطِنِي','مِنْ فَضْلِكَ.', ['كِيلُو','جَمِيلٌ','هَذَا'], 'كِيلُو', 'Give me a kilo, please.'),
+        speak:'السَّلَامُ عَلَيْكُمْ. هَلْ عِنْدَكَ تَمْرٌ؟ أُرِيدُ كِيلُو.',
+        dialogue:[ D('A','أَهْلًا وَسَهْلًا! مَاذَا تُرِيدُ؟','Welcome! What would you like?'), D('B','هَلْ عِنْدَكَ تَمْرٌ؟','Do you have dates?'), D('A','نَعَمْ، عِنْدِي تَمْرٌ جَدِيدٌ.','Yes, I have fresh dates.'), D('B','أَعْطِنِي كِيلُو مِنْ فَضْلِكَ.','Give me a kilo, please.') ] },
+      { id:'ae9', day:9, unit:2, title:'How Much?', goal:'Ask prices and bargain',
+        phrases:[ P('بِكَمْ هَذَا؟','bi-KAM HAA-dha','How much is this?'), P('هَذَا غَالٍ جِدًّا','HAA-dha GHAAL jid-dan','This is very expensive'), P('هَذَا رَخِيصٌ','HAA-dha ra-KHIIS','This is cheap'), P('آخِرُ سِعْرٍ؟','AA-khi-ru SI\'R','What is your final price?'), P('خَمْسُونَ رِيَالًا','kham-SUU-na ri-YAA-lan','Fifty riyals'), P('مِائَةُ رِيَالٍ','MI-a-tu ri-YAAL','One hundred riyals'), P('اِتَّفَقْنَا!','it-ta-FAQ-naa','We have a deal!') ],
+        fill: F('هَذَا','جِدًّا.', ['غَالٍ','رَخِيصٌ','جَمِيلٌ'], 'غَالٍ', 'This is very expensive.'),
+        speak:'بِكَمْ هَذَا؟ هَذَا غَالٍ جِدًّا. آخِرُ سِعْرٍ؟',
+        dialogue:[ D('A','بِكَمْ هَذَا؟','How much is this?'), D('B','مِائَةُ رِيَالٍ.','One hundred riyals.'), D('A','هَذَا غَالٍ جِدًّا! خَمْسُونَ؟','That is very expensive! Fifty?'), D('B','سَبْعُونَ رِيَالًا. اِتَّفَقْنَا؟','Seventy riyals. Do we have a deal?') ] },
+      { id:'ae10', day:10, unit:2, title:'Food & Drink', goal:'Learn food words',
+        phrases:[ P('خُبْزٌ','KHUBZ','Bread'), P('أَرُزٌّ','a-RUZZ','Rice'), P('لَحْمٌ','LAHM','Meat'), P('دَجَاجٌ','da-JAAJ','Chicken'), P('مَاءٌ','MAA','Water'), P('شَايٌ','SHAAY','Tea'), P('قَهْوَةٌ','QAH-wa','Coffee'), P('عَصِيرٌ','\'a-SIIR','Juice') ],
+        fill: F('أُرِيدُ خُبْزًا','مَاءً.', ['وَ','فِي','مِنْ'], 'وَ', 'I want bread and water.'),
+        speak:'أُرِيدُ أَرُزًّا وَلَحْمًا وَشَايًا.',
+        dialogue:[ D('A','مَاذَا تُرِيدُ أَنْ تَأْكُلَ؟','What do you want to eat?'), D('B','أُرِيدُ أَرُزًّا وَدَجَاجًا.','I want rice and chicken.'), D('A','وَمَاذَا تَشْرَبُ؟','And what will you drink?'), D('B','أَشْرَبُ شَايًا، مِنْ فَضْلِكَ.','I will drink tea, please.') ] },
+      { id:'ae11', day:11, unit:2, title:'At a Restaurant', goal:'Order food at a restaurant',
+        phrases:[ P('أُرِيدُ طَاوِلَةً لِشَخْصَيْنِ','u-RII-du TAA-wi-la-tan li-shakh-SAYN','I would like a table for two'), P('الْقَائِمَةَ مِنْ فَضْلِكَ','al-QAA-i-ma-ta min FAD-lik','The menu, please'), P('أُرِيدُ هَذَا الطَّبَقَ','u-RII-du HAA-dhat-TA-baq','I would like this dish'), P('بِدُونِ بَصَلٍ','bi-DUU-ni BA-sal','Without onions'), P('أَنَا جَائِعٌ','a-NA JAA-i\'','I am hungry'), P('أَنَا عَطْشَانُ','a-NA \'at-SHAAN','I am thirsty'), P('الْحِسَابَ مِنْ فَضْلِكَ','al-hi-SAA-ba min FAD-lik','The bill, please') ],
+        fill: F('أَنَا','.', ['جَائِعٌ','طَاوِلَةٌ','قَائِمَةٌ'], 'جَائِعٌ', 'I am hungry.'),
+        speak:'أَنَا جَائِعٌ. أُرِيدُ هَذَا الطَّبَقَ بِدُونِ بَصَلٍ.',
+        dialogue:[ D('A','أَهْلًا وَسَهْلًا. طَاوِلَةٌ لِكَمْ شَخْصًا؟','Welcome. A table for how many people?'), D('B','طَاوِلَةٌ لِشَخْصَيْنِ، مِنْ فَضْلِكَ.','A table for two, please.'), D('A','مَاذَا تُرِيدَانِ؟','What would you both like?'), D('B','أُرِيدُ أَرُزًّا وَلَحْمًا، وَهِيَ تُرِيدُ دَجَاجًا.','I want rice and meat, and she wants chicken.') ] },
+      { id:'ae12', day:12, unit:2, title:'Fruits & Vegetables', goal:'Learn fruits and vegetables',
+        phrases:[ P('تُفَّاحٌ','tuf-FAAH','Apple'), P('عِنَبٌ','\'I-nab','Grapes'), P('بُرْتُقَالٌ','bur-tu-QAAL','Orange'), P('بَطِيخٌ','bat-TIIKH','Watermelon'), P('تَمْرٌ','TAMR','Dates'), P('طَمَاطِمُ','ta-MAA-tim','Tomatoes'), P('خِيَارٌ','khi-YAAR','Cucumber'), P('بَصَلٌ','BA-sal','Onion') ],
+        fill: F('أُحِبُّ','وَالْعِنَبَ.', ['التُّفَّاحَ','الْبَصَلَ','الْخِيَارَ'], 'التُّفَّاحَ', 'I like apples and grapes.'),
+        speak:'أُرِيدُ تُفَّاحًا وَعِنَبًا وَبَطِيخًا.',
+        dialogue:[ D('A','هَلْ عِنْدَكَ بَطِيخٌ؟','Do you have watermelon?'), D('B','نَعَمْ، عِنْدِي بَطِيخٌ كَبِيرٌ.','Yes, I have a big watermelon.'), D('A','وَعِنَبٌ؟','And grapes?'), D('B','نَعَمْ، الْعِنَبُ حُلْوٌ جِدًّا.','Yes, the grapes are very sweet.') ] },
+      { id:'ae13', day:13, unit:2, title:'Money & Paying', goal:'Pay for things',
+        phrases:[ P('أَيْنَ أَدْفَعُ؟','AY-na AD-fa\'','Where do I pay?'), P('هَلْ تَقْبَلُ الْبِطَاقَةَ؟','hal TAQ-ba-lul-bi-TAA-qa','Do you accept cards?'), P('نَقْدًا أَمْ بِالْبِطَاقَةِ؟','NAQ-dan am bil-bi-TAA-qa','Cash or card?'), P('تَفَضَّلْ، هَذَا الْمَالُ','ta-FAD-dal, HAA-dhal-MAAL','Here you are — this is the money'), P('الْبَاقِي لَكَ','al-BAA-qii la-ka','Keep the change'), P('لَيْسَ عِنْدِي صَرْفٌ','LAY-sa \'IN-dii SARF','I do not have small change'), P('كَمْ الْمَجْمُوعُ؟','kamil-maj-MUU','How much is the total?') ],
+        fill: F('هَلْ تَقْبَلُ','؟', ['الْبِطَاقَةَ','الْمَاءَ','الشَّايَ'], 'الْبِطَاقَةَ', 'Do you accept cards?'),
+        speak:'كَمْ الْمَجْمُوعُ؟ هَلْ تَقْبَلُ الْبِطَاقَةَ؟',
+        dialogue:[ D('A','كَمْ الْمَجْمُوعُ؟','How much is the total?'), D('B','ثَلَاثُونَ رِيَالًا.','Thirty riyals.'), D('A','هَلْ تَقْبَلُ الْبِطَاقَةَ؟','Do you accept cards?'), D('B','نَعَمْ، تَفَضَّلْ. شُكْرًا لَكَ.','Yes, go ahead. Thank you.') ] },
+      { id:'ae14', day:14, unit:2, title:'Delicious!', goal:'Praise the food',
+        phrases:[ P('هَذَا لَذِيذٌ جِدًّا','HAA-dha la-DHIIDH jid-dan','This is very delicious'), P('الطَّعَامُ رَائِعٌ','at-ta-\'AA-mu RAA-i\'','The food is wonderful'), P('بِسْمِ اللَّهِ','BIS-mil-LAAH','In the name of God (said before eating)'), P('بِالْهَنَاءِ وَالشِّفَاءِ','bil-ha-NAA-i wash-shi-FAA','Enjoy your meal (bon appétit)'), P('أَنَا شَبْعَانُ، الْحَمْدُ لِلَّهِ','a-NA shab-\'AAN, al-HAM-du lil-LAAH','I am full, praise God'), P('زِدْنِي قَلِيلًا','ZID-nii qa-LII-lan','Give me a little more'), P('سَلَّمَتْ يَدَاكَ','sal-la-mat ya-DAA-ka','Bless your hands (thanks to the cook)') ],
+        fill: F('الطَّعَامُ','جِدًّا.', ['لَذِيذٌ','غَالٍ','كَبِيرٌ'], 'لَذِيذٌ', 'The food is very delicious.'),
+        speak:'بِسْمِ اللَّهِ. هَذَا لَذِيذٌ جِدًّا. سَلَّمَتْ يَدَاكَ.',
+        dialogue:[ D('A','تَفَضَّلْ، كُلْ. بِالْهَنَاءِ وَالشِّفَاءِ.','Please, eat. Enjoy your meal.'), D('B','بِسْمِ اللَّهِ. هَذَا لَذِيذٌ جِدًّا!','Bismillah. This is very delicious!'), D('A','هَلْ تُرِيدُ الْمَزِيدَ؟','Would you like more?'), D('B','لَا، أَنَا شَبْعَانُ، الْحَمْدُ لِلَّهِ. سَلَّمَتْ يَدَاكَ.','No, I am full, praise God. Bless your hands.') ] },
+      { id:'ae15', day:15, unit:3, title:'Directions', goal:'Find your way',
+        phrases:[ P('أَيْنَ الْمَسْجِدُ؟','AY-nal-MAS-jid','Where is the mosque?'), P('اِذْهَبْ إِلَى الْيَمِينِ','idh-HAB i-LAL-ya-MIIN','Go to the right'), P('اِذْهَبْ إِلَى الْيَسَارِ','idh-HAB i-LAL-ya-SAAR','Go to the left'), P('اِمْشِ إِلَى الْأَمَامِ','IM-shi i-LAL-a-MAAM','Walk straight ahead'), P('هُوَ قَرِيبٌ مِنْ هُنَا','HU-wa qa-RIIB min hu-NAA','It is near here'), P('هُوَ بَعِيدٌ','HU-wa ba-\'IID','It is far'), P('أَنَا تَائِهٌ','a-NA TAA-ih','I am lost'), P('هَلْ هُوَ بِجَانِبِ السُّوقِ؟','hal HU-wa bi-JAA-ni-bis-SUUQ','Is it next to the market?') ],
+        fill: F('اِذْهَبْ إِلَى','.', ['الْيَمِينِ','الْمَسْجِدُ','قَرِيبٌ'], 'الْيَمِينِ', 'Go to the right.'),
+        speak:'عَفْوًا، أَيْنَ الْمَسْجِدُ؟ هَلْ هُوَ قَرِيبٌ مِنْ هُنَا؟',
+        dialogue:[ D('A','عَفْوًا، أَيْنَ السُّوقُ؟','Excuse me, where is the market?'), D('B','اِمْشِ إِلَى الْأَمَامِ، ثُمَّ إِلَى الْيَمِينِ.','Walk straight ahead, then to the right.'), D('A','هَلْ هُوَ بَعِيدٌ؟','Is it far?'), D('B','لَا، هُوَ قَرِيبٌ مِنْ هُنَا.','No, it is near here.') ] },
+      { id:'ae16', day:16, unit:3, title:'Taxi', goal:'Take a taxi',
+        phrases:[ P('أُرِيدُ سَيَّارَةَ أُجْرَةٍ','u-RII-du say-YAA-ra-ta UJ-ra','I want a taxi'), P('إِلَى الْمَطَارِ، مِنْ فَضْلِكَ','i-LAL-ma-TAAR, min FAD-lik','To the airport, please'), P('إِلَى الْفُنْدُقِ','i-LAL-FUN-duq','To the hotel'), P('كَمْ الْأُجْرَةُ؟','kamil-UJ-ra','How much is the fare?'), P('قِفْ هُنَا، مِنْ فَضْلِكَ','QIF hu-NAA, min FAD-lik','Stop here, please'), P('أَنَا مُسْتَعْجِلٌ','a-NA mus-TA\'-jil','I am in a hurry'), P('اِنْتَظِرْنِي هُنَا','in-ta-ZIR-nii hu-NAA','Wait for me here') ],
+        fill: F('إِلَى','، مِنْ فَضْلِكَ.', ['الْمَطَارِ','الْأُجْرَةُ','هُنَا'], 'الْمَطَارِ', 'To the airport, please.'),
+        speak:'إِلَى الْفُنْدُقِ، مِنْ فَضْلِكَ. كَمْ الْأُجْرَةُ؟',
+        dialogue:[ D('A','إِلَى أَيْنَ؟','Where to?'), D('B','إِلَى الْمَطَارِ، مِنْ فَضْلِكَ.','To the airport, please.'), D('A','حَاضِرٌ. اِرْكَبْ.','Of course. Get in.'), D('B','كَمْ الْأُجْرَةُ؟ أَنَا مُسْتَعْجِلٌ.','How much is the fare? I am in a hurry.') ] },
+      { id:'ae17', day:17, unit:3, title:'Bus & Train', goal:'Use the bus and train',
+        phrases:[ P('أَيْنَ مَحَطَّةُ الْحَافِلَاتِ؟','AY-na ma-HAT-ta-tul-HAA-fi-laat','Where is the bus station?'), P('أُرِيدُ تَذْكِرَةً وَاحِدَةً','u-RII-du tadh-KI-ra-tan WAA-hi-da','I want one ticket'), P('مَتَى يَنْطَلِقُ الْقِطَارُ؟','ma-TAA yan-TA-li-qul-qi-TAAR','When does the train leave?'), P('مَتَى نَصِلُ؟','ma-TAA NA-sil','When do we arrive?'), P('هَلْ هَذَا الْمَقْعَدُ فَارِغٌ؟','hal HAA-dhal-MAQ-\'a-du FAA-righ','Is this seat free?'), P('أُرِيدُ أَنْ أَنْزِلَ هُنَا','u-RII-du an AN-zi-la hu-NAA','I want to get off here'), P('التَّذْكِرَةُ ذَهَابًا وَإِيَابًا','at-tadh-KI-ra-tu dha-HAA-ban wa i-YAA-ban','A round-trip ticket') ],
+        fill: F('أُرِيدُ','وَاحِدَةً.', ['تَذْكِرَةً','مَحَطَّةً','حَافِلَةً'], 'تَذْكِرَةً', 'I want one ticket.'),
+        speak:'أُرِيدُ تَذْكِرَةً وَاحِدَةً. مَتَى يَنْطَلِقُ الْقِطَارُ؟',
+        dialogue:[ D('A','أُرِيدُ تَذْكِرَةً إِلَى مَكَّةَ.','I want a ticket to Mecca.'), D('B','ذَهَابًا فَقَطْ أَمْ ذَهَابًا وَإِيَابًا؟','One way only, or round trip?'), D('A','ذَهَابًا وَإِيَابًا، مِنْ فَضْلِكَ.','Round trip, please.'), D('B','تَفَضَّلْ. الْقِطَارُ فِي السَّاعَةِ التَّاسِعَةِ.','Here you are. The train is at nine o\'clock.') ] },
+      { id:'ae18', day:18, unit:3, title:'Where Is...?', goal:'Ask where things are',
+        phrases:[ P('أَيْنَ الْحَمَّامُ؟','AY-nal-ham-MAAM','Where is the bathroom?'), P('أَيْنَ الْمُسْتَشْفَى؟','AY-nal-mus-TASH-faa','Where is the hospital?'), P('أَيْنَ الصَّيْدَلِيَّةُ؟','AY-nas-say-da-LIY-ya','Where is the pharmacy?'), P('أَيْنَ الْبَنْكُ؟','AY-nal-BANK','Where is the bank?'), P('هُوَ فِي الطَّابِقِ الثَّانِي','HU-wa fit-TAA-bi-qith-THAA-nii','It is on the second floor'), P('هُوَ أَمَامَ الْمَسْجِدِ','HU-wa a-MAA-mal-MAS-jid','It is in front of the mosque'), P('لَا أَعْرِفُ','laa A\'-rif','I do not know') ],
+        fill: F('أَيْنَ','؟', ['الْبَنْكُ','قَرِيبٌ','هُنَا'], 'الْبَنْكُ', 'Where is the bank?'),
+        speak:'عَفْوًا، أَيْنَ الصَّيْدَلِيَّةُ؟ هَلْ هِيَ قَرِيبَةٌ؟',
+        dialogue:[ D('A','عَفْوًا، أَيْنَ الْحَمَّامُ؟','Excuse me, where is the bathroom?'), D('B','هُوَ فِي الطَّابِقِ الثَّانِي.','It is on the second floor.'), D('A','وَأَيْنَ الْبَنْكُ؟','And where is the bank?'), D('B','الْبَنْكُ أَمَامَ الْمَسْجِدِ.','The bank is in front of the mosque.') ] },
+      { id:'ae19', day:19, unit:3, title:'What Time?', goal:'Tell the time',
+        phrases:[ P('كَمِ السَّاعَةُ الْآنَ؟','ka-mis-SAA-\'a-tul-AAN','What time is it now?'), P('السَّاعَةُ الْوَاحِدَةُ','as-SAA-\'a-tul-WAA-hi-da','It is one o\'clock'), P('السَّاعَةُ الثَّالِثَةُ','as-SAA-\'a-tuth-THAA-li-tha','It is three o\'clock'), P('فِي الصَّبَاحِ','fis-sa-BAAH','In the morning'), P('فِي الْمَسَاءِ','fil-ma-SAA','In the evening'), P('غَدًا','GHA-dan','Tomorrow'), P('الْيَوْمَ','al-YAWM','Today'), P('بَعْدَ سَاعَةٍ','BA\'-da SAA-\'a','In one hour') ],
+        fill: F('السَّاعَةُ','الْآنَ.', ['الثَّالِثَةُ','غَدًا','الْيَوْمَ'], 'الثَّالِثَةُ', 'It is three o\'clock now.'),
+        speak:'كَمِ السَّاعَةُ الْآنَ؟ نَلْتَقِي غَدًا فِي الصَّبَاحِ، إِنْ شَاءَ اللَّهُ.',
+        dialogue:[ D('A','كَمِ السَّاعَةُ الْآنَ؟','What time is it now?'), D('B','السَّاعَةُ الثَّالِثَةُ.','It is three o\'clock.'), D('A','مَتَى نَلْتَقِي غَدًا؟','When do we meet tomorrow?'), D('B','فِي الصَّبَاحِ، إِنْ شَاءَ اللَّهُ.','In the morning, God willing.') ] },
+      { id:'ae20', day:20, unit:3, title:'Days of the Week', goal:'Learn the days of the week',
+        phrases:[ P('يَوْمُ الْجُمُعَةِ','YAW-mul-JU-mu-\'a','Friday'), P('يَوْمُ السَّبْتِ','YAW-mus-SABT','Saturday'), P('يَوْمُ الْأَحَدِ','YAW-mul-A-had','Sunday'), P('يَوْمُ الِاثْنَيْنِ','YAW-mul-ith-NAYN','Monday'), P('يَوْمُ الثُّلَاثَاءِ','YAW-muth-thu-laa-THAA','Tuesday'), P('يَوْمُ الْأَرْبِعَاءِ','YAW-mul-ar-bi-\'AA','Wednesday'), P('يَوْمُ الْخَمِيسِ','YAW-mul-kha-MIIS','Thursday'), P('فِي عُطْلَةِ نِهَايَةِ الْأُسْبُوعِ','fii \'UT-la-ti ni-HAA-ya-til-us-BUU','On the weekend') ],
+        fill: F('نُسَافِرُ يَوْمَ','.', ['الْجُمُعَةِ','غَدًا','الْيَوْمَ'], 'الْجُمُعَةِ', 'We travel on Friday.'),
+        speak:'نُسَافِرُ يَوْمَ الْجُمُعَةِ، إِنْ شَاءَ اللَّهُ.',
+        dialogue:[ D('A','مَتَى تُسَافِرُ؟','When do you travel?'), D('B','أُسَافِرُ يَوْمَ الْجُمُعَةِ.','I travel on Friday.'), D('A','وَمَتَى تَرْجِعُ؟','And when do you come back?'), D('B','أَرْجِعُ يَوْمَ الْأَحَدِ، إِنْ شَاءَ اللَّهُ.','I come back on Sunday, God willing.') ] },
+      { id:'ae21', day:21, unit:3, title:'Weather', goal:'Talk about the weather',
+        phrases:[ P('الْجَوُّ حَارٌّ الْيَوْمَ','al-JAW-wu HAARR al-YAWM','The weather is hot today'), P('الْجَوُّ بَارِدٌ','al-JAW-wu BAA-rid','The weather is cold'), P('الْجَوُّ جَمِيلٌ','al-JAW-wu ja-MIIL','The weather is beautiful'), P('الشَّمْسُ قَوِيَّةٌ','ash-SHAM-su qa-WIY-ya','The sun is strong'), P('يَنْزِلُ الْمَطَرُ','YAN-zi-lul-MA-tar','It is raining'), P('أَنَا عَطْشَانُ مِنَ الْحَرِّ','a-NA \'at-SHAAN mi-nal-HARR','I am thirsty from the heat'), P('اِشْرَبْ مَاءً كَثِيرًا','ISH-rab MAA-an ka-THII-ran','Drink lots of water') ],
+        fill: F('الْجَوُّ','الْيَوْمَ.', ['حَارٌّ','جَمِيلٌ','بَارِدٌ'], 'حَارٌّ', 'The weather is hot today.'),
+        speak:'الْجَوُّ حَارٌّ الْيَوْمَ. أُرِيدُ مَاءً بَارِدًا.',
+        dialogue:[ D('A','كَيْفَ الْجَوُّ الْيَوْمَ؟','How is the weather today?'), D('B','الْجَوُّ حَارٌّ جِدًّا.','The weather is very hot.'), D('A','اِشْرَبْ مَاءً كَثِيرًا.','Drink lots of water.'), D('B','نَعَمْ، أَنَا عَطْشَانُ. شُكْرًا.','Yes, I am thirsty. Thank you.') ] },
+      { id:'ae22', day:22, unit:4, title:'At the Hotel', goal:'Check in at a hotel',
+        phrases:[ P('عِنْدِي حَجْزٌ بِاسْمِ...','\'IN-dii HAJZ bis-mi','I have a reservation under the name...'), P('أُرِيدُ غُرْفَةً لِلَيْلَتَيْنِ','u-RII-du GHUR-fa-tan li-lay-la-TAYN','I want a room for two nights'), P('كَمْ سِعْرُ اللَّيْلَةِ؟','kam SI\'-rul-LAY-la','How much is one night?'), P('هَلِ الْفُطُورُ مَشْمُولٌ؟','ha-lil-fu-TUU-ru mash-MUUL','Is breakfast included?'), P('أَيْنَ الْمِصْعَدُ؟','AY-nal-MIS-\'ad','Where is the elevator?'), P('هَذَا جَوَازُ سَفَرِي','HAA-dha ja-WAA-zu sa-fa-RII','This is my passport'), P('فِي أَيِّ طَابِقٍ غُرْفَتِي؟','fii AY-yi TAA-bi-qin GHUR-fa-tii','Which floor is my room on?') ],
+        fill: F('عِنْدِي','بِاسْمِ عُمَرَ.', ['حَجْزٌ','غُرْفَةٌ','فُطُورٌ'], 'حَجْزٌ', 'I have a reservation under the name Omar.'),
+        speak:'السَّلَامُ عَلَيْكُمْ. عِنْدِي حَجْزٌ. هَذَا جَوَازُ سَفَرِي.',
+        dialogue:[ D('A','أَهْلًا وَسَهْلًا بِكَ فِي الْفُنْدُقِ.','Welcome to our hotel.'), D('B','عِنْدِي حَجْزٌ لِلَيْلَتَيْنِ.','I have a reservation for two nights.'), D('A','جَوَازَ السَّفَرِ مِنْ فَضْلِكَ.','Your passport, please.'), D('B','تَفَضَّلْ. فِي أَيِّ طَابِقٍ غُرْفَتِي؟','Here you are. Which floor is my room on?') ] },
+      { id:'ae23', day:23, unit:4, title:'Room Needs', goal:'Ask for things in your room',
+        phrases:[ P('أَحْتَاجُ مِفْتَاحًا آخَرَ','ah-TAA-ju mif-TAA-han AA-khar','I need another key'), P('أَحْتَاجُ مِنْشَفَةً نَظِيفَةً','ah-TAA-ju min-SHA-fa-tan na-ZII-fa','I need a clean towel'), P('الْمَاءُ السَّاخِنُ لَا يَعْمَلُ','al-MAA-us-SAA-khi-nu laa YA\'-mal','The hot water is not working'), P('الْمُكَيِّفُ بَارِدٌ جِدًّا','al-mu-KAY-yi-fu BAA-rid jid-dan','The air conditioning is too cold'), P('هَلْ يُوجَدُ وَايْ فَايْ؟','hal YUU-ja-du waay-faay','Is there Wi-Fi?'), P('مَا كَلِمَةُ السِّرِّ؟','maa ka-LI-ma-tus-SIRR','What is the password?'), P('أَيْنَ الْمَطْعَمُ؟','AY-nal-MAT-\'am','Where is the restaurant?') ],
+        fill: F('أَحْتَاجُ','نَظِيفَةً.', ['مِنْشَفَةً','غُرْفَةً','طَاوِلَةً'], 'مِنْشَفَةً', 'I need a clean towel.'),
+        speak:'عَفْوًا، أَحْتَاجُ مِنْشَفَةً نَظِيفَةً. وَمَا كَلِمَةُ سِرِّ الْوَايْ فَايْ؟',
+        dialogue:[ D('A','عَفْوًا، الْمَاءُ السَّاخِنُ لَا يَعْمَلُ.','Excuse me, the hot water is not working.'), D('B','آسِفٌ. سَأُرْسِلُ عَامِلًا الْآنَ.','I am sorry. I will send a worker right away.'), D('A','وَأَحْتَاجُ مِنْشَفَةً نَظِيفَةً.','And I need a clean towel.'), D('B','حَاضِرٌ، بِكُلِّ سُرُورٍ.','Of course, with pleasure.') ] },
+      { id:'ae24', day:24, unit:4, title:'Visiting a Home', goal:'Visit friends at home',
+        phrases:[ P('شُكْرًا عَلَى الدَّعْوَةِ','SHUK-ran \'a-LAD-DA\'-wa','Thank you for the invitation'), P('بَيْتُكَ جَمِيلٌ، مَا شَاءَ اللَّهُ','BAY-tu-ka ja-MIIL, maa SHAA-al-LAAH','Your home is beautiful, mashallah'), P('تَفَضَّلْ بِالْجُلُوسِ','ta-FAD-dal bil-ju-LUUS','Please, have a seat'), P('هَذِهِ هَدِيَّةٌ بَسِيطَةٌ','HAA-dhi-hi ha-DIY-ya-tun ba-SII-ta','This is a small gift'), P('لِمَاذَا تَعِبْتَ نَفْسَكَ؟','li-MAA-dha ta-\'IB-ta NAF-sak','Why did you go to so much trouble?'), P('كَيْفَ الْأَهْلُ؟','KAY-fal-AHL','How is the family?'), P('الْأَهْلُ بِخَيْرٍ، الْحَمْدُ لِلَّهِ','al-AH-lu bi-KHAYR, al-HAM-du lil-LAAH','The family is well, praise God') ],
+        fill: F('شُكْرًا عَلَى','.', ['الدَّعْوَةِ','الْهَدِيَّةِ','الْبَيْتِ'], 'الدَّعْوَةِ', 'Thank you for the invitation.'),
+        speak:'شُكْرًا عَلَى الدَّعْوَةِ. بَيْتُكَ جَمِيلٌ، مَا شَاءَ اللَّهُ.',
+        dialogue:[ D('A','أَهْلًا وَسَهْلًا! تَفَضَّلْ بِالْجُلُوسِ.','Welcome! Please, have a seat.'), D('B','شُكْرًا عَلَى الدَّعْوَةِ. هَذِهِ هَدِيَّةٌ بَسِيطَةٌ.','Thank you for the invitation. This is a small gift.'), D('A','لِمَاذَا تَعِبْتَ نَفْسَكَ؟ كَيْفَ الْأَهْلُ؟','Why did you go to so much trouble? How is the family?'), D('B','الْأَهْلُ بِخَيْرٍ، الْحَمْدُ لِلَّهِ.','The family is well, praise God.') ] },
+      { id:'ae25', day:25, unit:4, title:'Tea & Hospitality', goal:'Enjoy tea and hospitality',
+        phrases:[ P('هَلْ تَشْرَبُ شَايًا أَمْ قَهْوَةً؟','hal TASH-ra-bu SHAA-yan am QAH-wa','Would you like tea or coffee?'), P('شَايًا، مِنْ فَضْلِكَ','SHAA-yan, min FAD-lik','Tea, please'), P('بِدُونِ سُكَّرٍ','bi-DUU-ni SUK-kar','Without sugar'), P('تَفَضَّلْ، كُلِ التَّمْرَ','ta-FAD-dal, ku-LIT-TAMR','Please, have some dates'), P('هَذَا كَثِيرٌ، شُكْرًا','HAA-dha ka-THIIR, SHUK-ran','This is too much, thank you'), P('كَأْسٌ وَاحِدٌ يَكْفِي','KAAS WAA-hid YAK-fii','One cup is enough'), P('دَامَتْ ضِيَافَتُكَ','DAA-mat di-YAA-fa-tuk','May your hospitality last') ],
+        fill: F('أَشْرَبُ الشَّايَ','سُكَّرٍ.', ['بِدُونِ','مَعَ','فِي'], 'بِدُونِ', 'I drink tea without sugar.'),
+        speak:'شَايًا بِدُونِ سُكَّرٍ، مِنْ فَضْلِكَ. شُكْرًا لَكَ.',
+        dialogue:[ D('A','هَلْ تَشْرَبُ شَايًا أَمْ قَهْوَةً؟','Would you like tea or coffee?'), D('B','شَايًا بِدُونِ سُكَّرٍ، مِنْ فَضْلِكَ.','Tea without sugar, please.'), D('A','تَفَضَّلْ، كُلِ التَّمْرَ أَيْضًا.','Please, have some dates too.'), D('B','جَزَاكَ اللَّهُ خَيْرًا.','May God reward you with goodness.') ] },
+      { id:'ae26', day:26, unit:4, title:'Health & Doctor', goal:'Health basics',
+        phrases:[ P('أَنَا مَرِيضٌ','a-NA ma-RIID','I am sick'), P('عِنْدِي صُدَاعٌ','\'IN-dii su-DAA','I have a headache'), P('بَطْنِي يُؤْلِمُنِي','BAT-nii yu\'-LI-mu-nii','My stomach hurts'), P('أَحْتَاجُ طَبِيبًا','ah-TAA-ju ta-BII-ban','I need a doctor'), P('أَيْنَ أَقْرَبُ صَيْدَلِيَّةٍ؟','AY-na AQ-ra-bu say-da-LIY-ya','Where is the nearest pharmacy?'), P('أَشْعُرُ بِتَحَسُّنٍ الْآنَ','ASH-\'u-ru bi-ta-HAS-sun al-AAN','I feel better now'), P('شَفَاكَ اللَّهُ','sha-FAA-kal-LAAH','May God heal you') ],
+        fill: F('أَحْتَاجُ','.', ['طَبِيبًا','شَايًا','مَاءً'], 'طَبِيبًا', 'I need a doctor.'),
+        speak:'أَنَا مَرِيضٌ. عِنْدِي صُدَاعٌ. أَحْتَاجُ طَبِيبًا.',
+        dialogue:[ D('A','كَيْفَ حَالُكَ الْيَوْمَ؟','How are you today?'), D('B','أَنَا مَرِيضٌ. عِنْدِي صُدَاعٌ.','I am sick. I have a headache.'), D('A','شَفَاكَ اللَّهُ. هَلْ تَحْتَاجُ طَبِيبًا؟','May God heal you. Do you need a doctor?'), D('B','لَا، أَشْعُرُ بِتَحَسُّنٍ الْآنَ، الْحَمْدُ لِلَّهِ.','No, I feel better now, praise God.') ] },
+      { id:'ae27', day:27, unit:4, title:'Help!', goal:'Ask for help',
+        phrases:[ P('سَاعِدْنِي، مِنْ فَضْلِكَ','SAA-\'id-nii, min FAD-lik','Help me, please'), P('أَنَا لَا أَفْهَمُ','a-NA laa AF-ham','I do not understand'), P('هَلْ تَتَكَلَّمُ الْأُوزْبَكِيَّةَ؟','hal ta-ta-KAL-la-mul-uz-ba-KIY-ya','Do you speak Uzbek?'), P('تَكَلَّمْ بِبُطْءٍ، مِنْ فَضْلِكَ','ta-KAL-lam bi-BUT\', min FAD-lik','Speak slowly, please'), P('كَرِّرْ، مِنْ فَضْلِكَ','KAR-rir, min FAD-lik','Repeat that, please'), P('مَاذَا يَعْنِي هَذَا؟','MAA-dha YA\'-nii HAA-dha','What does this mean?'), P('أَنَا أَتَعَلَّمُ الْعَرَبِيَّةَ','a-NA a-ta-\'AL-la-mul-\'a-ra-BIY-ya','I am learning Arabic'), P('هَلْ أَسْتَطِيعُ أَنْ أَسْأَلَكَ؟','hal as-ta-TII-\'u an AS-a-lak','May I ask you something?') ],
+        fill: F('أَنَا لَا','.', ['أَفْهَمُ','أَعْرِفُ','أُرِيدُ'], 'أَفْهَمُ', 'I do not understand.'),
+        speak:'عَفْوًا، أَنَا أَتَعَلَّمُ الْعَرَبِيَّةَ. تَكَلَّمْ بِبُطْءٍ، مِنْ فَضْلِكَ.',
+        dialogue:[ D('A','عَفْوًا، سَاعِدْنِي، مِنْ فَضْلِكَ.','Excuse me, help me, please.'), D('B','بِكُلِّ سُرُورٍ. كَيْفَ أُسَاعِدُكَ؟','With pleasure. How can I help you?'), D('A','أَنَا لَا أَفْهَمُ هَذِهِ الْكَلِمَةَ.','I do not understand this word.'), D('B','سَأَشْرَحُ لَكَ بِبُطْءٍ.','I will explain it to you slowly.') ] },
+      { id:'ae28', day:28, unit:4, title:'Phone Numbers', goal:'Exchange phone numbers',
+        phrases:[ P('مَا رَقْمُ هَاتِفِكَ؟','maa RAQ-mu HAA-ti-fik','What is your phone number?'), P('رَقْمِي هُوَ...','RAQ-mii HU-wa','My number is...'), P('سَأُعْطِيكَ رَقْمِي','sa-U\'-tii-ka RAQ-mii','I will give you my number'), P('اِتَّصِلْ بِي غَدًا','it-TA-sil bii GHA-dan','Call me tomorrow'), P('سَأَتَّصِلُ بِكَ، إِنْ شَاءَ اللَّهُ','sa-at-TA-si-lu bi-ka, in SHAA-al-LAAH','I will call you, God willing'), P('هَاتِفِي لَا يَعْمَلُ','HAA-ti-fii laa YA\'-mal','My phone is not working'), P('أَحْتَاجُ أَنْ أَشْحَنَ هَاتِفِي','ah-TAA-ju an ASH-ha-na HAA-ti-fii','I need to charge my phone') ],
+        fill: F('مَا','هَاتِفِكَ؟', ['رَقْمُ','اِسْمُ','عُمْرُ'], 'رَقْمُ', 'What is your phone number?'),
+        speak:'مَا رَقْمُ هَاتِفِكَ؟ سَأَتَّصِلُ بِكَ غَدًا، إِنْ شَاءَ اللَّهُ.',
+        dialogue:[ D('A','مَا رَقْمُ هَاتِفِكَ؟','What is your phone number?'), D('B','رَقْمِي خَمْسَةٌ، خَمْسَةٌ، خَمْسَةٌ...','My number is five, five, five...'), D('A','شُكْرًا. سَأَتَّصِلُ بِكَ غَدًا.','Thank you. I will call you tomorrow.'), D('B','إِنْ شَاءَ اللَّهُ. إِلَى اللِّقَاءِ.','God willing. See you later.') ] },
+      { id:'ae29', day:29, unit:4, title:'Feelings', goal:'Say how you feel',
+        phrases:[ P('أَنَا سَعِيدٌ جِدًّا','a-NA sa-\'IID jid-dan','I am very happy'), P('أَنَا تَعْبَانُ','a-NA ta\'-BAAN','I am tired'), P('أَنَا حَزِينٌ','a-NA ha-ZIIN','I am sad'), P('أَشْتَاقُ إِلَى عَائِلَتِي','ash-TAA-qu i-LAA \'AA-i-la-tii','I miss my family'), P('أَنَا مُتَحَمِّسٌ','a-NA mu-ta-HAM-mis','I am excited'), P('لَا تَقْلَقْ','laa TAQ-laq','Do not worry'), P('كُلُّ شَيْءٍ بِخَيْرٍ','KUL-lu SHAY bi-KHAYR','Everything is fine') ],
+        fill: F('أَنَا','جِدًّا.', ['سَعِيدٌ','تَعْبَانُ','حَزِينٌ'], 'سَعِيدٌ', 'I am very happy.'),
+        speak:'أَنَا سَعِيدٌ جِدًّا الْيَوْمَ، الْحَمْدُ لِلَّهِ.',
+        dialogue:[ D('A','كَيْفَ تَشْعُرُ الْيَوْمَ؟','How do you feel today?'), D('B','أَنَا سَعِيدٌ، لَكِنِّي تَعْبَانُ قَلِيلًا.','I am happy, but a little tired.'), D('A','اِرْتَحْ قَلِيلًا.','Rest a little.'), D('B','نَعَمْ. أَشْتَاقُ إِلَى عَائِلَتِي أَيْضًا.','Yes. I miss my family too.') ] },
+      { id:'ae30', day:30, unit:4, title:'Final: A Day in the City', goal:'Live your first full day in Arabic',
+        phrases:[ P('أَسْتَيْقِظُ فِي الصَّبَاحِ','as-TAY-qi-zu fis-sa-BAAH','I wake up in the morning'), P('أُصَلِّي فِي الْمَسْجِدِ','u-SAL-lii fil-MAS-jid','I pray at the mosque'), P('أَتَنَاوَلُ الْفُطُورَ','a-ta-NAA-wa-lul-fu-TUUR','I have breakfast'), P('أَذْهَبُ إِلَى السُّوقِ','ADH-ha-bu i-LAS-SUUQ','I go to the market'), P('أَشْتَرِي تَمْرًا وَهَدَايَا','ASH-ta-rii TAM-ran wa ha-DAA-ya','I buy dates and gifts'), P('أَزُورُ صَدِيقِي','a-ZUU-ru sa-DII-qii','I visit my friend'), P('أَرْجِعُ إِلَى الْفُنْدُقِ فِي الْمَسَاءِ','AR-ji-\'u i-LAL-FUN-du-qi fil-ma-SAA','I return to the hotel in the evening'), P('كَانَ يَوْمًا جَمِيلًا، الْحَمْدُ لِلَّهِ','KAA-na YAW-man ja-MII-lan, al-HAM-du lil-LAAH','It was a beautiful day, praise God') ],
+        fill: F('أَذْهَبُ إِلَى','فِي الصَّبَاحِ.', ['السُّوقِ','الْمَسَاءِ','الْفُطُورَ'], 'السُّوقِ', 'I go to the market in the morning.'),
+        speak:'أَسْتَيْقِظُ فِي الصَّبَاحِ، أُصَلِّي فِي الْمَسْجِدِ، ثُمَّ أَذْهَبُ إِلَى السُّوقِ.',
+        dialogue:[ D('A','كَيْفَ كَانَ يَوْمُكَ؟','How was your day?'), D('B','كَانَ يَوْمًا جَمِيلًا، الْحَمْدُ لِلَّهِ.','It was a beautiful day, praise God.'), D('A','مَاذَا فَعَلْتَ؟','What did you do?'), D('B','ذَهَبْتُ إِلَى السُّوقِ وَزُرْتُ صَدِيقِي.','I went to the market and visited my friend.') ] },
+      { id:'testae1', test:true, month:1, unit:4, day:0, title:'Month 1 Test', goal:'Show what you know!', phrases:[], dialogue:null, fill:null, speak:'' }
+    ];
+    var UNITS_FREN = [
+      { n:1, cls:'u1', name:'Meeting People', uz:'Introductions — Week 1' },
+      { n:2, cls:'u2', name:'Bazaar & Food', uz:'Market and food — Week 2' },
+      { n:3, cls:'u3', name:'Getting Around', uz:'On the move — Week 3' },
+      { n:4, cls:'u4', name:'Staying & Visiting', uz:'Visiting and staying over — Week 4' }
+    ];
+    var LESSONS_FREN = [
+      { id:'fe1', day:1, unit:1, title:'Bonjour! My Name Is...', goal:'Introduce yourself in French',
+        phrases:[ P('Bonjour','bon-ZHOOR','Hello'), P('Bonsoir','bon-SWAHR','Good evening'), P('Je m\'appelle ...','zhuh ma-PEL','My name is ...'), P('Comment vous appelez-vous ?','ko-MAH~ voo za-play-VOO','What is your name?'), P('Enchanté','ah~-shah~-TAY','Nice to meet you'), P('Comment allez-vous ?','ko-MAH~ ta-lay-VOO','How are you?'), P('Je vais bien, merci','zhuh vay BYEH~, mair-SEE','I am well, thank you'), P('Et vous ?','ay VOO','And you?') ],
+        fill: F('Je','...',['m\'appelle','allez','vais'],'m\'appelle','My name is ...'),
+        speak:'Bonjour ! Je m\'appelle ... Enchanté !',
+        dialogue:[ D('A','Bonjour ! Comment vous appelez-vous ?','Hello! What is your name?'), D('B','Bonjour ! Je m\'appelle ... Et vous ?','Hello! My name is ... And you?'), D('A','Je m\'appelle ... Comment allez-vous ?','My name is ... How are you?'), D('B','Je vais bien, merci ! Enchanté !','I am well, thank you! Nice to meet you!') ] },
+      { id:'fe2', day:2, unit:1, title:'Where Are You From?', goal:'Say where you are from',
+        phrases:[ P('Je viens d\'Ouzbékistan','zhuh VYEH~ dooz-beh-kee-STAH~','I come from Uzbekistan'), P('D\'où venez-vous ?','doo vuh-nay-VOO','Where are you from?'), P('Je suis ouzbek','zhuh swee ooz-BEK','I am Uzbek'), P('J\'habite à Tachkent','zha-BEET a tash-KENT','I live in Tashkent'), P('Vous habitez où ?','voo za-bee-tay OO','Where do you live?'), P('Je parle ouzbek et russe','zhuh PARL ooz-BEK ay ROOSS','I speak Uzbek and Russian'), P('J\'apprends le français','zha-PRAH~ luh frah~-SAY','I am learning French') ],
+        fill: F('Je viens','...',['d\'Ouzbékistan','à Tachkent','ouzbek'],'d\'Ouzbékistan','I come from Uzbekistan'),
+        speak:'Je viens d\'Ouzbékistan. J\'habite à Tachkent. J\'apprends le français.',
+        dialogue:[ D('A','D\'où venez-vous ?','Where are you from?'), D('B','Je viens d\'Ouzbékistan. J\'habite à Tachkent.','I come from Uzbekistan. I live in Tashkent.'), D('A','Vous parlez français ?','Do you speak French?'), D('B','Un peu. J\'apprends le français.','A little. I am learning French.') ] },
+      { id:'fe3', day:3, unit:1, title:'My Family', goal:'Talk about your family',
+        phrases:[ P('ma famille','ma fa-MEE','my family'), P('mon père','moh~ PAIR','my father'), P('ma mère','ma MAIR','my mother'), P('mon frère','moh~ FRAIR','my brother'), P('ma sœur','ma SUR','my sister'), P('mon mari','moh~ ma-REE','my husband'), P('ma femme','ma FAHM','my wife'), P('mes enfants','may zah~-FAH~','my children') ],
+        fill: F('C\'est','mère.',['ma','mon','mes'],'ma','This is my mother'),
+        speak:'C\'est ma famille. C\'est mon père et ma mère.',
+        dialogue:[ D('A','C\'est votre famille ?','Is this your family?'), D('B','Oui, c\'est ma mère et mon père.','Yes, this is my mother and my father.'), D('A','Vous avez des enfants ?','Do you have children?'), D('B','Oui, j\'ai deux enfants.','Yes, I have two children.') ] },
+      { id:'fe4', day:4, unit:1, title:'Numbers 1–10', goal:'Count from one to ten',
+        phrases:[ P('un, deux, trois','uh~, DUH, TRWAH','one, two, three'), P('quatre, cinq, six','KAHTR, SEH~K, SEESS','four, five, six'), P('sept, huit, neuf, dix','SET, WEET, NUF, DEESS','seven, eight, nine, ten'), P('un café','uh~ ka-FAY','one coffee'), P('deux thés','duh TAY','two teas'), P('J\'ai trois enfants','zhay trwah zah~-FAH~','I have three children') ],
+        fill: F('J\'ai','enfants.',['deux','doux','deu'],'deux','I have two children'),
+        speak:'Un, deux, trois, quatre, cinq. J\'ai trois enfants.',
+        dialogue:[ D('A','Vous avez des enfants ?','Do you have children?'), D('B','Oui, trois enfants.','Yes, three children.'), D('A','Et combien de thés ?','And how many teas?'), D('B','Deux thés, s\'il vous plaît.','Two teas, please.') ] },
+      { id:'fe5', day:5, unit:1, title:'Numbers & Age', goal:'Big numbers and your age',
+        phrases:[ P('onze, douze, treize','OH~Z, DOOZ, TREZ','eleven, twelve, thirteen'), P('vingt, trente, quarante','VEH~T, TRAH~T, ka-RAH~T','twenty, thirty, forty'), P('cinquante, soixante','seh~-KAH~T, swa-SAH~T','fifty, sixty'), P('soixante-dix, quatre-vingts','swa-sah~t-DEESS, kahtr-VEH~','seventy, eighty'), P('cent','SAH~','one hundred'), P('Quel âge avez-vous ?','kel AHZH a-vay-VOO','How old are you?'), P('J\'ai trente ans','zhay TRAH~T ah~','I am thirty years old') ],
+        fill: F('J\'ai','ans.',['vingt','vingts','vint'],'vingt','I am twenty years old'),
+        speak:'J\'ai trente ans. Et vous, quel âge avez-vous ?',
+        dialogue:[ D('A','Quel âge avez-vous ?','How old are you?'), D('B','J\'ai trente ans. Et vous ?','I am thirty years old. And you?'), D('A','J\'ai quarante ans.','I am forty years old.'), D('B','Très bien !','Very good!') ] },
+      { id:'fe6', day:6, unit:1, title:'I Like, I Want', goal:'Say what you like and want',
+        phrases:[ P('J\'aime le thé','ZHEM luh TAY','I like tea'), P('J\'aime beaucoup','ZHEM bo-KOO','I like it a lot'), P('Je n\'aime pas','zhuh NEM PAH','I don\'t like it'), P('Je veux','zhuh VUH','I want'), P('Je voudrais','zhuh voo-DRAY','I would like (polite)'), P('Vous aimez la musique ?','voo zay-may la moo-ZEEK','Do you like music?'), P('J\'adore Paris','zha-DOR pa-REE','I love Paris') ],
+        fill: F('Je','un thé, s\'il vous plaît.',['voudrais','voudrait','voudrez'],'voudrais','I would like a tea, please'),
+        speak:'J\'aime le thé. Je voudrais un thé, s\'il vous plaît.',
+        dialogue:[ D('A','Vous aimez le café ?','Do you like coffee?'), D('B','Oui, j\'aime beaucoup. Et vous ?','Yes, I like it a lot. And you?'), D('A','Je préfère le thé.','I prefer tea.'), D('B','D\'accord, deux thés !','Okay, two teas!') ] },
+      { id:'fe7', day:7, unit:1, title:'Polite Phrases', goal:'Please, thank you, sorry',
+        phrases:[ P('S\'il vous plaît','seel voo PLAY','Please'), P('Merci beaucoup','mair-SEE bo-KOO','Thank you very much'), P('De rien','duh RYEH~','You\'re welcome'), P('Pardon','par-DOH~','Sorry / pardon'), P('Excusez-moi','ex-koo-zay-MWAH','Excuse me'), P('Au revoir','oh ruh-VWAHR','Goodbye'), P('Bonne journée','bun zhoor-NAY','Have a nice day'), P('À bientôt','a byeh~-TOH','See you soon') ],
+        fill: F('Merci','! ',['beaucoup','beaucoups','boku'],'beaucoup','Thank you very much!'),
+        speak:'Merci beaucoup ! Au revoir, bonne journée !',
+        dialogue:[ D('A','Excusez-moi, merci beaucoup !','Excuse me, thank you very much!'), D('B','De rien !','You\'re welcome!'), D('A','Au revoir, bonne journée !','Goodbye, have a nice day!'), D('B','À bientôt !','See you soon!') ] },
+      { id:'fe8', day:8, unit:2, title:'At the Market', goal:'Shop at the market',
+        phrases:[ P('le marché','luh mar-SHAY','the market'), P('Je voudrais des pommes','zhuh voo-DRAY day PUM','I would like some apples'), P('un kilo de tomates','uh~ kee-LOH duh to-MAHT','a kilo of tomatoes'), P('C\'est frais ?','say FRAY','Is it fresh?'), P('Je regarde, merci','zhuh ruh-GARD, mair-SEE','I\'m just looking, thanks'), P('Vous avez des melons ?','voo za-vay day muh-LOH~','Do you have melons?'), P('Je prends ça','zhuh PRAH~ SAH','I\'ll take this') ],
+        fill: F('Je voudrais un kilo de','.',['tomates','tomate','tomats'],'tomates','I would like a kilo of tomatoes'),
+        speak:'Bonjour ! Je voudrais un kilo de tomates, s\'il vous plaît.',
+        dialogue:[ D('A','Bonjour ! Vous avez des melons ?','Hello! Do you have melons?'), D('B','Oui, ils sont très frais !','Yes, they are very fresh!'), D('A','Je prends ça, merci.','I\'ll take this, thank you.'), D('B','Très bien, merci !','Very good, thank you!') ] },
+      { id:'fe9', day:9, unit:2, title:'How Much Is It?', goal:'Ask the price and bargain',
+        phrases:[ P('C\'est combien ?','say koh~-BYEH~','How much is it?'), P('Combien ça coûte ?','koh~-BYEH~ sah KOOT','How much does it cost?'), P('C\'est cher','say SHAIR','It\'s expensive'), P('C\'est pas cher','say pah SHAIR','It\'s not expensive'), P('C\'est trop cher','say troh SHAIR','It\'s too expensive'), P('dix euros','deez uh-ROH','ten euros'), P('Vous pouvez baisser le prix ?','voo poo-vay bay-SAY luh PREE','Can you lower the price?') ],
+        fill: F('C\'est','?',['combien','comment','quand'],'combien','How much is it?'),
+        speak:'C\'est combien ? C\'est trop cher !',
+        dialogue:[ D('A','C\'est combien, les melons ?','How much are the melons?'), D('B','Dix euros.','Ten euros.'), D('A','C\'est trop cher ! Vous pouvez baisser le prix ?','That\'s too expensive! Can you lower the price?'), D('B','D\'accord, huit euros.','Okay, eight euros.') ] },
+      { id:'fe10', day:10, unit:2, title:'Food & Drink', goal:'Name food and drink',
+        phrases:[ P('le pain','luh PEH~','bread'), P('le riz','luh REE','rice'), P('la viande','la VYAH~D','meat'), P('le poulet','luh poo-LAY','chicken'), P('l\'eau','LOH','water'), P('le thé vert','luh tay VAIR','green tea'), P('le café','luh ka-FAY','coffee'), P('J\'ai faim','zhay FEH~','I am hungry') ],
+        fill: F('Je voudrais de l\'','.',['eau','œuf','air'],'eau','I would like some water'),
+        speak:'J\'ai faim. Je voudrais du poulet et du riz.',
+        dialogue:[ D('A','Vous avez faim ?','Are you hungry?'), D('B','Oui, j\'ai faim !','Yes, I\'m hungry!'), D('A','Du poulet et du riz ?','Chicken and rice?'), D('B','Avec plaisir, et de l\'eau, s\'il vous plaît.','With pleasure, and some water, please.') ] },
+      { id:'fe11', day:11, unit:2, title:'At the Café', goal:'Order at a café',
+        phrases:[ P('Une table pour deux, s\'il vous plaît','oon TAHBL poor DUH, seel voo PLAY','A table for two, please'), P('Le menu, s\'il vous plaît','luh muh-NOO, seel voo PLAY','The menu, please'), P('Je voudrais un café','zhuh voo-DRAY uh~ ka-FAY','I would like a coffee'), P('Sans sucre, s\'il vous plaît','sah~ SOOKR, seel voo PLAY','Without sugar, please'), P('Avec du lait','a-VEK doo LAY','With milk'), P('Qu\'est-ce que vous recommandez ?','kess-kuh voo ruh-ko-mah~-DAY','What do you recommend?'), P('C\'est tout, merci','say TOO, mair-SEE','That\'s all, thank you') ],
+        fill: F('Je voudrais un café sans','.',['sucre','sucres','sucrez'],'sucre','I would like a coffee without sugar'),
+        speak:'Bonjour ! Je voudrais un café sans sucre, s\'il vous plaît.',
+        dialogue:[ D('A','Bonjour ! Une table pour deux, s\'il vous plaît.','Hello! A table for two, please.'), D('B','Bien sûr. Voici le menu.','Of course. Here is the menu.'), D('A','Je voudrais un café avec du lait.','I would like a coffee with milk.'), D('B','Et pour vous ?','And for you?') ] },
+      { id:'fe12', day:12, unit:2, title:'Fruits, Vegetables & Bread', goal:'Buy fruits and vegetables',
+        phrases:[ P('les pommes','lay PUM','apples'), P('les raisins','lay ray-ZEH~','grapes'), P('les melons','lay muh-LOH~','melons'), P('les tomates','lay to-MAHT','tomatoes'), P('les oignons','lay zun-YOH~','onions'), P('les carottes','lay ka-ROT','carrots'), P('une baguette','oon ba-GET','a baguette (French bread)') ],
+        fill: F('Je voudrais des','.',['raisins','raisin','raisines'],'raisins','I would like some grapes'),
+        speak:'Je voudrais des raisins et une baguette.',
+        dialogue:[ D('A','Bonjour ! Je voudrais des raisins.','Hello! I would like some grapes.'), D('B','Un kilo ?','One kilo?'), D('A','Oui, et une baguette, s\'il vous plaît.','Yes, and a baguette, please.'), D('B','Voilà, merci !','Here you are, thank you!') ] },
+      { id:'fe13', day:13, unit:2, title:'The Bill, Please', goal:'Pay the bill',
+        phrases:[ P('L\'addition, s\'il vous plaît','la-dee-SYOH~, seel voo PLAY','The bill, please'), P('Je peux payer par carte ?','zhuh puh pay-YAY par KART','Can I pay by card?'), P('En espèces','ah~ nay-SPESS','In cash'), P('la monnaie','la mo-NAY','the change (money)'), P('Gardez la monnaie','gar-DAY la mo-NAY','Keep the change'), P('C\'est pour moi','say poor MWAH','It\'s on me') ],
+        fill: F('L\'addition, s\'il vous','.',['plaît','plait','plaits'],'plaît','The bill, please'),
+        speak:'L\'addition, s\'il vous plaît. Je peux payer par carte ?',
+        dialogue:[ D('A','L\'addition, s\'il vous plaît.','The bill, please.'), D('B','Bien sûr. Par carte ou en espèces ?','Of course. By card or in cash?'), D('A','Par carte, s\'il vous plaît.','By card, please.'), D('B','Merci beaucoup !','Thank you very much!') ] },
+      { id:'fe14', day:14, unit:2, title:'It\'s Delicious!', goal:'Praise the food',
+        phrases:[ P('C\'est délicieux !','say day-lee-SYUH','It\'s delicious!'), P('C\'est très bon','say tray BOH~','It\'s very good'), P('J\'adore ça','zha-DOR SAH','I love this'), P('Encore un peu, s\'il vous plaît','ah~-KOR uh~ PUH, seel voo PLAY','A little more, please'), P('Je suis rassasié','zhuh swee ra-sa-ZYAY','I am full (fed)'), P('Bon appétit !','bun a-pay-TEE','Enjoy your meal!') ],
+        fill: F('C\'est très','! ',['bon','bonne','bons'],'bon','It\'s very good!'),
+        speak:'C\'est délicieux ! Encore un peu, s\'il vous plaît.',
+        dialogue:[ D('A','Bon appétit !','Enjoy your meal!'), D('B','Merci ! C\'est délicieux !','Thank you! It\'s delicious!'), D('A','Encore un peu ?','A little more?'), D('B','Non merci, je suis rassasié.','No thank you, I\'m full.') ] },
+      { id:'fe15', day:15, unit:3, title:'Left, Right, Straight', goal:'Understand directions',
+        phrases:[ P('à gauche','a GOHSH','to the left / on the left'), P('à droite','a DRWAHT','to the right / on the right'), P('tout droit','too DRWAH','straight ahead'), P('près d\'ici','pray dee-SEE','near here'), P('loin d\'ici','lweh~ dee-SEE','far from here'), P('Tournez à gauche','toor-NAY a GOHSH','Turn left'), P('C\'est loin ?','say LWEH~','Is it far?') ],
+        fill: F('Tournez à','.',['gauche','gauches','gauch'],'gauche','Turn left'),
+        speak:'Tournez à gauche, puis tout droit.',
+        dialogue:[ D('A','Excusez-moi, la gare, c\'est loin ?','Excuse me, is the station far?'), D('B','Non, c\'est près d\'ici.','No, it\'s near here.'), D('A','À gauche ou à droite ?','Left or right?'), D('B','Tout droit, puis à gauche.','Straight ahead, then left.') ] },
+      { id:'fe16', day:16, unit:3, title:'Taxi', goal:'Take a taxi',
+        phrases:[ P('Un taxi, s\'il vous plaît','uh~ tak-SEE, seel voo PLAY','A taxi, please'), P('À l\'aéroport, s\'il vous plaît','a la-ay-ro-POR, seel voo PLAY','To the airport, please'), P('Arrêtez-vous ici','a-ray-tay-VOO ee-SEE','Stop here'), P('C\'est combien jusqu\'au centre ?','say koh~-BYEH~ zhoos-koh SAH~TR','How much is it to the center?'), P('Je suis pressé','zhuh swee pray-SAY','I am in a hurry'), P('Doucement, s\'il vous plaît','dooss-MAH~, seel voo PLAY','Slowly, please') ],
+        fill: F('À l\'aéroport, s\'il vous','.',['plaît','plais','plaite'],'plaît','To the airport, please'),
+        speak:'Bonjour ! À l\'aéroport, s\'il vous plaît. Je suis pressé.',
+        dialogue:[ D('A','Bonjour ! À l\'aéroport, s\'il vous plaît.','Hello! To the airport, please.'), D('B','D\'accord. Vous êtes pressé ?','Okay. Are you in a hurry?'), D('A','Oui, un peu. C\'est combien ?','Yes, a little. How much is it?'), D('B','Quarante euros.','Forty euros.') ] },
+      { id:'fe17', day:17, unit:3, title:'Metro & Bus', goal:'Ride the metro and bus',
+        phrases:[ P('le métro','luh may-TROH','the metro (subway)'), P('le bus','luh BOOSS','the bus'), P('Un ticket, s\'il vous plaît','uh~ tee-KAY, seel voo PLAY','One ticket, please'), P('Quelle ligne pour le centre ?','kel LEENY poor luh SAH~TR','Which line for the center?'), P('Je descends ici','zhuh day-SAH~ ee-SEE','I\'m getting off here'), P('C\'est le bon bus ?','say luh boh~ BOOSS','Is this the right bus?'), P('la prochaine station','la pro-SHEN sta-SYOH~','the next station') ],
+        fill: F('Un',', s\'il vous plaît.',['ticket','tickets','tickette'],'ticket','One ticket, please'),
+        speak:'Un ticket, s\'il vous plaît. Quelle ligne pour le centre ?',
+        dialogue:[ D('A','Excusez-moi, c\'est le bon bus pour le centre ?','Excuse me, is this the right bus for the center?'), D('B','Oui, c\'est le bon bus.','Yes, it\'s the right bus.'), D('A','Un ticket, s\'il vous plaît.','One ticket, please.'), D('B','Voilà. Bonne journée !','Here you are. Have a nice day!') ] },
+      { id:'fe18', day:18, unit:3, title:'Where Is...?', goal:'Ask where things are',
+        phrases:[ P('Où est la gare ?','oo ay la GAHR','Where is the station?'), P('Où sont les toilettes ?','oo soh~ lay twa-LET','Where are the toilets?'), P('Il y a une pharmacie près d\'ici ?','eel ya oon far-ma-SEE pray dee-SEE','Is there a pharmacy near here?'), P('C\'est par là','say par LAH','It\'s that way'), P('Je cherche un hôtel','zhuh SHAIRSH uh~ no-TEL','I\'m looking for a hotel'), P('Vous pouvez me montrer sur la carte ?','voo poo-vay muh moh~-TRAY soor la KART','Can you show me on the map?') ],
+        fill: F('Où','la gare ?',['est','es','êtes'],'est','Where is the station?'),
+        speak:'Excusez-moi, où est la gare ?',
+        dialogue:[ D('A','Excusez-moi, où est la gare ?','Excuse me, where is the station?'), D('B','C\'est par là, à droite.','It\'s that way, on the right.'), D('A','Et il y a un hôtel près d\'ici ?','And is there a hotel near here?'), D('B','Oui, près de la gare.','Yes, near the station.') ] },
+      { id:'fe19', day:19, unit:3, title:'What Time Is It?', goal:'Ask and tell the time',
+        phrases:[ P('Quelle heure est-il ?','kel UHR ay-TEEL','What time is it?'), P('Il est midi','eel ay mee-DEE','It is noon'), P('Il est trois heures','eel ay trwah ZUHR','It is three o\'clock'), P('À quelle heure ?','a kel UHR','At what time?'), P('maintenant','meh~t-NAH~','now'), P('demain','duh-MEH~','tomorrow'), P('aujourd\'hui','oh-zhoor-DWEE','today') ],
+        fill: F('Il est trois','.',['heures','heure','heurez'],'heures','It is three o\'clock'),
+        speak:'Quelle heure est-il ? Il est trois heures.',
+        dialogue:[ D('A','Quelle heure est-il ?','What time is it?'), D('B','Il est midi.','It is noon.'), D('A','On mange maintenant ?','Are we eating now?'), D('B','Oui, avec plaisir !','Yes, with pleasure!') ] },
+      { id:'fe20', day:20, unit:3, title:'Days of the Week', goal:'Name the days',
+        phrases:[ P('lundi, mardi','luh~-DEE, mar-DEE','Monday, Tuesday'), P('mercredi, jeudi','mair-kruh-DEE, zhuh-DEE','Wednesday, Thursday'), P('vendredi, samedi','vah~-druh-DEE, sam-DEE','Friday, Saturday'), P('dimanche','dee-MAH~SH','Sunday'), P('Quel jour sommes-nous ?','kel ZHOOR sum NOO','What day is it today?'), P('le week-end','luh wee-KEND','the weekend') ],
+        fill: F('Demain, c\'est','.',['dimanche','dimanches','dimanch'],'dimanche','Tomorrow is Sunday'),
+        speak:'Aujourd\'hui, c\'est lundi. Demain, c\'est mardi.',
+        dialogue:[ D('A','Quel jour sommes-nous ?','What day is it today?'), D('B','Aujourd\'hui, c\'est vendredi.','Today is Friday.'), D('A','Demain, c\'est le week-end !','Tomorrow is the weekend!'), D('B','Oui, samedi et dimanche.','Yes, Saturday and Sunday.') ] },
+      { id:'fe21', day:21, unit:3, title:'The Weather', goal:'Talk about the weather',
+        phrases:[ P('Quel temps fait-il ?','kel TAH~ fay-TEEL','What\'s the weather like?'), P('Il fait beau','eel fay BOH','The weather is nice'), P('Il fait froid','eel fay FRWAH','It is cold'), P('Il fait chaud','eel fay SHOH','It is hot'), P('Il pleut','eel PLUH','It is raining'), P('Il neige','eel NEZH','It is snowing'), P('le soleil','luh so-LAY','the sun') ],
+        fill: F('Il fait','aujourd\'hui.',['beau','belle','beaux'],'beau','The weather is nice today'),
+        speak:'Quel temps fait-il ? Il fait beau aujourd\'hui.',
+        dialogue:[ D('A','Quel temps fait-il aujourd\'hui ?','What\'s the weather like today?'), D('B','Il fait beau, il y a du soleil.','The weather is nice, it\'s sunny.'), D('A','Et demain ?','And tomorrow?'), D('B','Demain, il pleut.','Tomorrow it will rain.') ] },
+      { id:'fe22', day:22, unit:4, title:'At the Hotel', goal:'Check in at a hotel',
+        phrases:[ P('J\'ai une réservation','zhay oon ray-zair-va-SYOH~','I have a reservation'), P('Une chambre pour deux nuits','oon SHAH~BR poor duh NWEE','A room for two nights'), P('Le petit-déjeuner est inclus ?','luh puh-tee day-zhuh-NAY ay teh~-KLOO','Is breakfast included?'), P('À quelle heure est le petit-déjeuner ?','a kel UHR ay luh puh-tee day-zhuh-NAY','What time is breakfast?'), P('La clé, s\'il vous plaît','la KLAY, seel voo PLAY','The key, please'), P('Quel est le mot de passe du wifi ?','kel ay luh moh duh PAHSS doo wee-FEE','What is the wifi password?') ],
+        fill: F('J\'ai une','.',['réservation','réservations','réserve'],'réservation','I have a reservation'),
+        speak:'Bonjour ! J\'ai une réservation. Une chambre pour deux nuits.',
+        dialogue:[ D('A','Bonjour ! J\'ai une réservation.','Hello! I have a reservation.'), D('B','Bienvenue ! Une chambre pour deux nuits ?','Welcome! A room for two nights?'), D('A','Oui. Le petit-déjeuner est inclus ?','Yes. Is breakfast included?'), D('B','Oui, à sept heures. Voici la clé.','Yes, at seven o\'clock. Here is the key.') ] },
+      { id:'fe23', day:23, unit:4, title:'My Room', goal:'Ask for help with your room',
+        phrases:[ P('Il n\'y a pas d\'eau chaude','eel nya pah doh SHOHD','There is no hot water'), P('La climatisation ne marche pas','la klee-ma-tee-za-SYOH~ nuh MARSH pah','The air conditioning doesn\'t work'), P('Une serviette, s\'il vous plaît','oon sair-VYET, seel voo PLAY','A towel, please'), P('C\'est trop bruyant','say troh broo-YAH~','It\'s too noisy'), P('Je voudrais changer de chambre','zhuh voo-DRAY shah~-ZHAY duh SHAH~BR','I would like to change rooms'), P('Merci pour votre aide','mair-SEE poor votr ED','Thank you for your help') ],
+        fill: F('Il n\'y a pas d\'eau','.',['chaude','chaud','chaudes'],'chaude','There is no hot water'),
+        speak:'Excusez-moi, il n\'y a pas d\'eau chaude.',
+        dialogue:[ D('A','Excusez-moi, il n\'y a pas d\'eau chaude.','Excuse me, there is no hot water.'), D('B','Pardon ! Je regarde tout de suite.','Sorry! I\'ll check right away.'), D('A','Et une serviette, s\'il vous plaît.','And a towel, please.'), D('B','Bien sûr. Merci pour votre patience.','Of course. Thank you for your patience.') ] },
+      { id:'fe24', day:24, unit:4, title:'Visiting Friends', goal:'Visit friends, friendly tu',
+        phrases:[ P('Salut !','sa-LOO','Hi! (friendly)'), P('Comment vas-tu ?','ko-MAH~ vah-TOO','How are you? (friendly)'), P('Entre, je t\'en prie','AH~TR, zhuh tah~ PREE','Come in, please'), P('Fais comme chez toi','fay kum shay TWAH','Make yourself at home'), P('C\'est pour toi','say poor TWAH','This is for you'), P('Merci pour l\'invitation','mair-SEE poor leh~-vee-ta-SYOH~','Thank you for the invitation'), P('À la prochaine !','a la pro-SHEN','See you next time!') ],
+        fill: F('Comment','-tu ?',['vas','va','vais'],'vas','How are you? (friendly)'),
+        speak:'Salut ! Comment vas-tu ? Merci pour l\'invitation !',
+        dialogue:[ D('A','Salut ! Entre, je t\'en prie !','Hi! Come in, please!'), D('B','Merci pour l\'invitation ! C\'est pour toi.','Thank you for the invitation! This is for you.'), D('A','Merci ! Fais comme chez toi.','Thank you! Make yourself at home.'), D('B','Tu es très gentil !','You are very kind!') ] },
+      { id:'fe25', day:25, unit:4, title:'Tea & Coffee', goal:'Offer and accept tea',
+        phrases:[ P('Vous voulez du thé ?','voo voo-LAY doo TAY','Would you like some tea?'), P('Avec plaisir','a-VEK play-ZEER','With pleasure'), P('Un thé vert, s\'il vous plaît','uh~ tay VAIR, seel voo PLAY','A green tea, please'), P('Vous prenez du sucre ?','voo pruh-nay doo SOOKR','Do you take sugar?'), P('Encore un peu de thé ?','ah~-KOR uh~ puh duh TAY','A little more tea?'), P('C\'est très gentil','say tray zhah~-TEE','That\'s very kind') ],
+        fill: F('Vous voulez du','?',['thé','thés','thée'],'thé','Would you like some tea?'),
+        speak:'Vous voulez du thé ? Avec plaisir, merci !',
+        dialogue:[ D('A','Vous voulez du thé ?','Would you like some tea?'), D('B','Avec plaisir ! Un thé vert, s\'il vous plaît.','With pleasure! A green tea, please.'), D('A','Vous prenez du sucre ?','Do you take sugar?'), D('B','Non merci, sans sucre.','No thank you, without sugar.') ] },
+      { id:'fe26', day:26, unit:4, title:'At the Pharmacy', goal:'Say you feel unwell',
+        phrases:[ P('Je ne me sens pas bien','zhuh nuh muh sah~ pah BYEH~','I don\'t feel well'), P('J\'ai mal à la tête','zhay mahl a la TET','My head hurts'), P('J\'ai mal au ventre','zhay mahl oh VAH~TR','My stomach hurts'), P('Je cherche une pharmacie','zhuh SHAIRSH oon far-ma-SEE','I\'m looking for a pharmacy'), P('Vous avez quelque chose contre la douleur ?','voo za-vay kel-kuh SHOHZ koh~tr la doo-LUR','Do you have something for pain?'), P('Appelez un médecin, s\'il vous plaît','a-play uh~ mayd-SEH~, seel voo PLAY','Call a doctor, please') ],
+        fill: F('J\'ai mal à la','.',['tête','têtes','tete'],'tête','My head hurts'),
+        speak:'Je ne me sens pas bien. J\'ai mal à la tête.',
+        dialogue:[ D('A','Bonjour, je ne me sens pas bien.','Hello, I don\'t feel well.'), D('B','Vous avez mal où ?','Where does it hurt?'), D('A','J\'ai mal à la tête.','My head hurts.'), D('B','Voici quelque chose contre la douleur.','Here is something for the pain.') ] },
+      { id:'fe27', day:27, unit:4, title:'Help Me Understand', goal:'Ask people to slow down',
+        phrases:[ P('Je ne comprends pas','zhuh nuh koh~-PRAH~ PAH','I don\'t understand'), P('Parlez lentement, s\'il vous plaît','par-LAY lah~t-MAH~, seel voo PLAY','Speak slowly, please'), P('Répétez, s\'il vous plaît','ray-pay-TAY, seel voo PLAY','Repeat, please'), P('Comment dit-on merci en français ?','ko-MAH~ dee-TOH~ mair-SEE ah~ frah~-SAY','How do you say "thank you" in French?'), P('Je parle un peu français','zhuh PARL uh~ puh frah~-SAY','I speak a little French'), P('Vous pouvez m\'aider ?','voo poo-vay may-DAY','Can you help me?'), P('Écrivez-le, s\'il vous plaît','ay-kree-vay-LUH, seel voo PLAY','Write it down, please') ],
+        fill: F('Je ne','pas.',['comprends','comprend','comprenez'],'comprends','I don\'t understand'),
+        speak:'Pardon, je ne comprends pas. Parlez lentement, s\'il vous plaît.',
+        dialogue:[ D('A','Pardon, je ne comprends pas.','Sorry, I don\'t understand.'), D('B','Vous parlez français ?','Do you speak French?'), D('A','Un peu. Parlez lentement, s\'il vous plaît.','A little. Speak slowly, please.'), D('B','Bien sûr, avec plaisir.','Of course, with pleasure.') ] },
+      { id:'fe28', day:28, unit:4, title:'Phone Numbers', goal:'Exchange phone numbers',
+        phrases:[ P('Quel est votre numéro ?','kel ay votr noo-may-ROH','What is your number?'), P('Mon numéro est le...','moh~ noo-may-ROH ay luh','My number is...'), P('zéro, six','zay-ROH, SEESS','zero, six'), P('Appelez-moi','a-play-MWAH','Call me'), P('Je vous envoie un message','zhuh voo zah~-VWAH uh~ may-SAHZH','I\'ll send you a message'), P('On reste en contact','oh~ REST ah~ koh~-TAHKT','Let\'s stay in touch') ],
+        fill: F('Quel est votre','?',['numéro','numéros','numérau'],'numéro','What is your number?'),
+        speak:'Quel est votre numéro ? On reste en contact !',
+        dialogue:[ D('A','Quel est votre numéro ?','What is your number?'), D('B','Mon numéro est le zéro six...','My number is zero six...'), D('A','Merci ! Je vous envoie un message.','Thank you! I\'ll send you a message.'), D('B','Très bien, on reste en contact !','Very good, let\'s stay in touch!') ] },
+      { id:'fe29', day:29, unit:4, title:'How I Feel', goal:'Say how you feel',
+        phrases:[ P('Je suis content','zhuh swee koh~-TAH~','I am happy (man)'), P('Je suis fatigué','zhuh swee fa-tee-GAY','I am tired'), P('Je suis heureux','zhuh swee uh-RUH','I am happy / joyful'), P('Ça va mieux','sah vah MYUH','I feel better'), P('Ma famille me manque','ma fa-MEE muh MAH~K','I miss my family'), P('Tout va bien','too vah BYEH~','Everything is fine') ],
+        fill: F('Je suis très','! ',['content','contente','contents'],'content','I am very happy'),
+        speak:'Je suis content. Tout va bien !',
+        dialogue:[ D('A','Comment allez-vous aujourd\'hui ?','How are you today?'), D('B','Je suis fatigué, mais content.','I am tired, but happy.'), D('A','Votre famille vous manque ?','Do you miss your family?'), D('B','Oui, un peu. Mais tout va bien.','Yes, a little. But everything is fine.') ] },
+      { id:'fe30', day:30, unit:4, title:'Final: A Day in Paris', goal:'Your first day in Paris',
+        phrases:[ P('Aujourd\'hui, je visite Paris','oh-zhoor-DWEE, zhuh vee-ZEET pa-REE','Today I am visiting Paris'), P('Je voudrais voir la tour Eiffel','zhuh voo-DRAY VWAHR la toor ay-FEL','I would like to see the Eiffel Tower'), P('C\'est magnifique !','say ma-nyee-FEEK','It\'s magnificent!'), P('Une photo, s\'il vous plaît','oon fo-TOH, seel voo PLAY','A photo, please'), P('J\'aime beaucoup la France','ZHEM bo-KOO la FRAH~SS','I like France a lot'), P('Je reviendrai !','zhuh ruh-vyeh~-DRAY','I will come back!'), P('Merci pour tout !','mair-SEE poor TOO','Thank you for everything!') ],
+        fill: F('Je voudrais voir la tour','.',['Eiffel','Eiffelle','Eifelle'],'Eiffel','I would like to see the Eiffel Tower'),
+        speak:'Aujourd\'hui, je visite Paris. C\'est magnifique ! Merci pour tout !',
+        dialogue:[ D('A','Excusez-moi, une photo, s\'il vous plaît ?','Excuse me, a photo, please?'), D('B','Bien sûr ! Vous aimez Paris ?','Of course! Do you like Paris?'), D('A','J\'adore Paris ! C\'est magnifique !','I love Paris! It\'s magnificent!'), D('B','Merci ! À bientôt !','Thank you! See you soon!') ] },
+      { id:'testfe1', test:true, month:1, unit:4, day:0, title:'Month 1 Test', goal:'Show what you know!', phrases:[], dialogue:null, fill:null, speak:'' }
+    ];
     var COURSES = {
       en: { lessons:function(){ return LESSONS; },    units:function(){ return UNITS; },    audio:'en', recog:'en-US', tts:'en-US', quiz:"How do you say this in English?" },
       uz: { lessons:function(){ return LESSONS_UZ; }, units:function(){ return UNITS_UZ; }, audio:'uz', recog:'uz-UZ', tts:'uz-UZ', quiz:"How do you say this in Uzbek?" },
       ar: { lessons:function(){ return LESSONS_AR; }, units:function(){ return UNITS_AR; }, audio:'ar', recog:'ar-SA', tts:'ar-SA', quiz:"Bu arabcha qanday aytiladi?" },
-      fr: { lessons:function(){ return LESSONS_FR; }, units:function(){ return UNITS_FR; }, audio:'fr', recog:'fr-FR', tts:'fr-FR', quiz:"Bu fransuzcha qanday aytiladi?" }
+      aren: { lessons:function(){ return LESSONS_AREN; }, units:function(){ return UNITS_AREN; }, audio:'ar', recog:'ar-SA', tts:'ar-SA', quiz:"How do you say this in Arabic?" },
+      fr: { lessons:function(){ return LESSONS_FR; }, units:function(){ return UNITS_FR; }, audio:'fr', recog:'fr-FR', tts:'fr-FR', quiz:"Bu fransuzcha qanday aytiladi?" },
+      fren: { lessons:function(){ return LESSONS_FREN; }, units:function(){ return UNITS_FREN; }, audio:'fr', recog:'fr-FR', tts:'fr-FR', quiz:"How do you say this in French?" }
     };
     function course(){ var p = state.profiles[state.current]; return COURSES[(p && p.dir) || 'en'] || COURSES.en; }
-    function syncDir(){ var p = state.profiles[state.current]; var d = (p && COURSES[p.dir]) ? p.dir : 'en'; AL = COURSES[d].lessons(); AU = COURSES[d].units(); if (document.body){ ['uz','ar','fr'].forEach(function(c){ document.body.classList.toggle(c, d === c); }); } }
+    function syncDir(){ var p = state.profiles[state.current]; var d = (p && COURSES[p.dir]) ? p.dir : 'en'; AL = COURSES[d].lessons(); AU = COURSES[d].units(); if (document.body){ var theme = d === 'aren' ? 'ar' : d === 'fren' ? 'fr' : d; ['uz','ar','fr'].forEach(function(c){ document.body.classList.toggle(c, theme === c); }); } }
     function setDir(d){ var p = P_(); if (!p) return; p.dir = d; syncDir(); save(); renderAll(); maybeAutoStart(); }
     /* Brand-new profiles (no XP, nothing finished) are dropped straight into
        Lesson 1 of the chosen course — activation over exploration. Fires once
@@ -1605,8 +1927,8 @@
     function todayStr(){ var d=new Date(); return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2); }
     function countDone(p){ var n=0; for (var k in p.done) n++; return n; }
     function unitDone(p,u){ var n=0; AL.forEach(function(l){ if (l.unit===u && p.done[l.id]) n++; }); return n; }
-    function lessonById(id){ var all = LESSONS.concat(LESSONS_UZ, LESSONS_AR, LESSONS_FR); for (var i=0;i<all.length;i++) if (all[i].id===id) return all[i]; return null; }
-    var TEST_FOR = { test1:'l30', test2:'l40', test3:'l50', testu1:'u30', testu2:'u40', testu3:'u50', testa1:'a30', testf1:'f30' };
+    function lessonById(id){ var all = LESSONS.concat(LESSONS_UZ, LESSONS_AR, LESSONS_FR, LESSONS_AREN, LESSONS_FREN); for (var i=0;i<all.length;i++) if (all[i].id===id) return all[i]; return null; }
+    var TEST_FOR = { test1:'l30', test2:'l40', test3:'l50', testu1:'u30', testu2:'u40', testu3:'u50', testa1:'a30', testf1:'f30', testae1:'ae30', testfe1:'fe30' };
     var TEST_GATE = { l31:'test1', l41:'test2', u31:'testu1', u41:'testu2' };
     function isUnlocked(p, idx){
       if (p.tester) return true;
@@ -1837,7 +2159,7 @@
     }
     function renderDirPicker(){
       var p = P_(); var d = (p && p.dir) || 'en';
-      [['dirEnBtn','en'],['dirUzBtn','uz'],['dirArBtn','ar'],['dirFrBtn','fr']].forEach(function(pair){
+      [['dirEnBtn','en'],['dirUzBtn','uz'],['dirArBtn','ar'],['dirFrBtn','fr'],['dirArEnBtn','aren'],['dirFrEnBtn','fren']].forEach(function(pair){
         var b = $(pair[0]); if (!b) return;
         var on = (d === pair[1]);
         b.style.background = on ? '#2b6cb0' : '#ffffff'; b.style.color = on ? '#ffffff' : '#2b6cb0';
@@ -1974,6 +2296,8 @@
       $('dirUzBtn').addEventListener('click', function(){ setDir('uz'); });
       $('dirArBtn').addEventListener('click', function(){ setDir('ar'); });
       $('dirFrBtn').addEventListener('click', function(){ setDir('fr'); });
+      $('dirArEnBtn').addEventListener('click', function(){ setDir('aren'); });
+      $('dirFrEnBtn').addEventListener('click', function(){ setDir('fren'); });
 
     /* ==================== PAYWALL / UNLOCK ==================== */
     function openPaywall(){
@@ -2202,7 +2526,7 @@
       if (!hasProfile() || window._rbDismissed) return;
       var p = P_();
       var gap = daysSinceLast(p);
-      var uzUi = (p.dir === 'uz');
+      var uzUi = (p.dir === 'uz' || p.dir === 'aren' || p.dir === 'fren');
       if (gap === 1){
         $('resumeTitle').textContent = uzUi ? 'Felix missed you yesterday 🐱' : 'Felix sizni sog\'indi 🐱';
         $('resumeSub').textContent = uzUi
