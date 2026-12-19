@@ -1926,11 +1926,12 @@
     function alphaLesson(id, g, gi, lang){
       var L = ALPHA_GROUPS[gi];
       var phrases = L.letters.map(function(lt, i){
-        return P(lt[0], lt[1], (lang === 'en' ? 'Letter ' + lt[2] + ' — ' : lt[2] + ' harfi — ') + (lang === 'en' ? L.en[i] : L.uz[i]));
+        var forms = lt[0] + '\u0640 \u0640' + lt[0] + '\u0640 \u0640' + lt[0];
+        return P(lt[0], lt[1], (lang === 'en' ? 'Letter ' + lt[2] + ' — ' : lt[2] + ' harfi — ') + (lang === 'en' ? L.en[i] : L.uz[i]) + (lang === 'en' ? ' · How it looks in a word: ' + forms + ' (start · middle · end)' : ' · So‘zda ko‘rinishi: ' + forms + ' (boshi · o‘rtasi · oxiri)'));
       });
       var seq = L.letters.map(function(lt){ return lt[0]; });
       var fill = F(seq.slice(0,3).join('، '), seq.slice(4).join('، '), [seq[3], seq[0], seq[5]], seq[3], lang === 'en' ? 'Which letter comes next in the alphabet?' : 'Alifboda keyingi harf qaysi?');
-      return { id:id, day:0, unit:1, bonus:true,
+      return { id:id, day:0, unit:4, bonus:true,
         title:'🔤 Alphabet ' + (gi+1) + ': ' + seq.join(' '),
         goal: lang === 'en' ? 'Read these 7 letters out loud' : 'Shu 7 harfni ovoz chiqarib o‘qing',
         phrases: phrases, fill: fill, speak: L.names, dialogue: null };
