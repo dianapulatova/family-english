@@ -12,17 +12,17 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <meta name="apple-mobile-web-app-title" content="Learn with Felix" />
     <title>Learn with Felix — Speak &amp; Play</title>
-    <meta name="description" content="Learn English, Uzbek, Arabic & French by speaking with Felix 🐱 Speaking-first lessons with real voices. Completely free." />
+    <meta name="description" content="Learn English, Uzbek, Arabic, French & Russian by speaking with Felix 🐱 Speaking-first lessons with real voices. Completely free." />
     <link rel="canonical" href="https://learnwithfelix.app/" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Learn with Felix" />
     <meta property="og:title" content="Learn with Felix — Speak &amp; Play" />
-    <meta property="og:description" content="Learn English, Uzbek, Arabic & French by speaking with Felix 🐱 Speaking-first lessons with real voices. Completely free." />
+    <meta property="og:description" content="Learn English, Uzbek, Arabic, French & Russian by speaking with Felix 🐱 Speaking-first lessons with real voices. Completely free." />
     <meta property="og:url" content="https://learnwithfelix.app/" />
     <meta property="og:image" content="https://learnwithfelix.app/icon-512.png" />
     <meta name="twitter:card" content="summary" />
     <meta name="twitter:title" content="Learn with Felix — Speak &amp; Play" />
-    <meta name="twitter:description" content="Learn English, Uzbek, Arabic & French by speaking with Felix 🐱 Speaking-first lessons with real voices. Completely free." />
+    <meta name="twitter:description" content="Learn English, Uzbek, Arabic, French & Russian by speaking with Felix 🐱 Speaking-first lessons with real voices. Completely free." />
     <meta name="twitter:image" content="https://learnwithfelix.app/icon-512.png" />
     <script type="application/ld+json">
     {"@context":"https://schema.org","@type":"Organization","name":"Learn with Felix","url":"https://learnwithfelix.app/","logo":"https://learnwithfelix.app/icon-512.png","sameAs":["https://www.instagram.com/learnwithfelixapp/"]}
@@ -68,6 +68,7 @@
       body.ar .dlg-line small{ direction:ltr; text-align:right; }
       /* French course theme: deep indigo */
       body.fr{ --bg:#0d0b2e; --bg2:#171242; --card:#1f1a52; --card2:#2a2370; --line:#3d348f; }
+      body.ru{ --bg:#26060d; --bg2:#3a0a16; --card:#4a1020; --card2:#5c1628; --line:#8a2438; }
       body.fr .topbar{ background:linear-gradient(180deg, rgba(13,11,46,.97) 70%, rgba(13,11,46,0)); }
       body.fr .level-track{ background:#100d38; }
       /* ---------- top stats bar ---------- */
@@ -406,6 +407,7 @@
           <button id="dirFrBtn" type="button" style="flex:1 1 42%; max-width:220px; padding:11px 8px; border-radius:999px; border:2px solid #2b6cb0; font-weight:700; font-size:15px; cursor:pointer;">🇫🇷 French · O'zbekcha</button>
           <button id="dirArEnBtn" type="button" style="flex:1 1 42%; max-width:220px; padding:11px 8px; border-radius:999px; border:2px solid #2b6cb0; font-weight:700; font-size:15px; cursor:pointer;">🇸🇦 Arabic · English</button>
           <button id="dirFrEnBtn" type="button" style="flex:1 1 42%; max-width:220px; padding:11px 8px; border-radius:999px; border:2px solid #2b6cb0; font-weight:700; font-size:15px; cursor:pointer;">🇫🇷 French · English</button>
+          <button id="dirRuEnBtn" type="button" style="flex:1 1 42%; max-width:220px; padding:11px 8px; border-radius:999px; border:2px solid #b02b3a; font-weight:700; font-size:15px; cursor:pointer;">🇷🇺 Russian · English</button>
         </div>
         <div style="text-align:center; margin:10px 0 2px;">
           <button id="remindBtn" type="button" style="padding:10px 18px; border-radius:999px; border:2px solid var(--line); background:var(--card); color:var(--text); font-weight:800; font-size:14.5px; cursor:pointer;">🔔 Remind me daily — Har kuni eslat</button>
@@ -1946,18 +1948,219 @@
     }
     var LESSONS_AR_ALPHA = [0,1,2,3].map(function(i){ return alphaLesson('al' + 'ABCD'[i], null, i, 'uz'); });
     var LESSONS_AREN_ALPHA = [0,1,2,3].map(function(i){ return alphaLesson('ale' + 'ABCD'[i], null, i, 'en'); });
+var UNITS_RUEN = [
+  { n:1, cls:'u1', name:'Meeting People', uz:'Introductions — Week 1' },
+  { n:2, cls:'u2', name:'Bazaar & Food', uz:'Market and food — Week 2' },
+  { n:3, cls:'u3', name:'Getting Around', uz:'On the move — Week 3' },
+  { n:4, cls:'u4', name:'Staying & Visiting', uz:'Visiting and staying over — Week 4' }
+];
+var LESSONS_RUEN = [
+  { id:'re1', day:1, unit:1, title:'Privet! My Name Is...', goal:'Introduce yourself in Russian',
+    phrases:[ P('Здравствуйте','ZDRAST-vooy-tye','Hello (formal)'), P('Привет','pree-VYET','Hi'), P('Меня зовут ...','mee-NYA za-VOOT','My name is ...'), P('Как вас зовут?','kak vas za-VOOT','What is your name?'), P('Очень приятно','O-chen pree-YAT-na','Nice to meet you'), P('Как дела?','kak dee-LA','How are you?'), P('Хорошо, спасибо','ha-ra-SHO, spa-SEE-ba','Well, thank you'), P('А у вас?','a oo VAS','And you?') ],
+    fill: F('Меня','...',['зовут','дела','приятно'],'зовут','My name is ...'),
+    speak:'Здравствуйте! Меня зовут ... Очень приятно!',
+    dialogue:[ D('A','Здравствуйте! Как вас зовут?','Hello! What is your name?'), D('B','Здравствуйте! Меня зовут ... А вас?','Hello! My name is ... And you?'), D('A','Меня зовут ... Как дела?','My name is ... How are you?'), D('B','Хорошо, спасибо! Очень приятно!','Well, thank you! Nice to meet you!') ] },
+  { id:'re2', day:2, unit:1, title:'Where Are You From?', goal:'Say where you are from',
+    phrases:[ P('Я из Узбекистана','ya iz Ooz-be-kee-STA-na','I am from Uzbekistan'), P('Откуда вы?','at-KOO-da vy','Where are you from?'), P('Я живу в Ташкенте','ya zhee-VOO f Tash-KYEN-tye','I live in Tashkent'), P('Где вы живёте?','gdye vy zhee-VYOH-tye','Where do you live?'), P('Я говорю по-узбекски','ya ga-va-RYU pa ooz-BYEK-skee','I speak Uzbek'), P('Я учу русский язык','ya oo-CHOO ROOS-kee ya-ZYK','I am learning Russian'), P('Я немного говорю по-русски','ya neem-NO-ga ga-va-RYU pa-ROOS-kee','I speak a little Russian') ],
+    fill: F('Я','в Ташкенте.',['живу','учу','говорю'],'живу','I live in Tashkent'),
+    speak:'Я из Узбекистана. Я живу в Ташкенте. Я учу русский язык.',
+    dialogue:[ D('A','Откуда вы?','Where are you from?'), D('B','Я из Узбекистана. Я живу в Ташкенте.','I am from Uzbekistan. I live in Tashkent.'), D('A','Вы говорите по-русски?','Do you speak Russian?'), D('B','Немного. Я учу русский язык.','A little. I am learning Russian.') ] },
+  { id:'re3', day:3, unit:1, title:'My Family', goal:'Talk about your family',
+    phrases:[ P('моя семья','ma-YA seem-YA','my family'), P('мой отец','moy a-TYETS','my father'), P('моя мать','ma-YA mat','my mother'), P('мой брат','moy brat','my brother'), P('моя сестра','ma-YA seest-RA','my sister'), P('мой муж','moy moosh','my husband'), P('моя жена','ma-YA zhe-NA','my wife'), P('мои дети','ma-EE DYE-tee','my children') ],
+    fill: F('Это','мать.',['моя','мой','мои'],'моя','This is my mother'),
+    speak:'Это моя семья. Это мой отец и моя мать.',
+    dialogue:[ D('A','Это ваша семья?','Is this your family?'), D('B','Да, это моя мать и мой отец.','Yes, this is my mother and my father.'), D('A','У вас есть дети?','Do you have children?'), D('B','Да, у меня двое детей.','Yes, I have two children.') ] },
+  { id:'re4', day:4, unit:1, title:'Numbers 1–10', goal:'Count from one to ten',
+    phrases:[ P('один, два, три','a-DEEN, dva, tree','one, two, three'), P('четыре, пять, шесть','che-TY-rye, pyat, shest','four, five, six'), P('семь, восемь, девять, десять','syem, VO-syem, DYE-vyet, DYE-syet','seven, eight, nine, ten'), P('один кофе','a-DEEN KO-fye','one coffee'), P('два чая','dva CHA-ya','two teas'), P('У меня трое детей','oo mee-NYA TRO-ye dee-TYEY','I have three children') ],
+    fill: F('У меня','детей.',['трое','три','трёх'],'трое','I have three children'),
+    speak:'Один, два, три, четыре, пять. У меня трое детей.',
+    dialogue:[ D('A','У вас есть дети?','Do you have children?'), D('B','Да, трое детей.','Yes, three children.'), D('A','А сколько чаю?','And how many teas?'), D('B','Два чая, пожалуйста.','Two teas, please.') ] },
+  { id:'re5', day:5, unit:1, title:'Numbers & Age', goal:'Big numbers and your age',
+    phrases:[ P('одиннадцать, двенадцать, тринадцать','a-DEE-na-tsat, dvee-NA-tsat, tree-NA-tsat','eleven, twelve, thirteen'), P('двадцать, тридцать, сорок','DVA-tsat, TREET-tsat, SO-rak','twenty, thirty, forty'), P('пятьдесят, шестьдесят','pyat-dee-SYAT, shest-dee-SYAT','fifty, sixty'), P('семьдесят, восемьдесят','SYEM-dee-syet, VO-syem-dee-syet','seventy, eighty'), P('сто','sto','one hundred'), P('Сколько вам лет?','SKOL-ka vam lyet','How old are you?'), P('Мне тридцать лет','mnye TREET-tsat lyet','I am thirty years old') ],
+    fill: F('Мне','лет.',['двадцать','двадцатью','двадцат'],'двадцать','I am twenty years old'),
+    speak:'Мне тридцать лет. А вам, сколько вам лет?',
+    dialogue:[ D('A','Сколько вам лет?','How old are you?'), D('B','Мне тридцать лет. А вам?','I am thirty years old. And you?'), D('A','Мне сорок лет.','I am forty years old.'), D('B','Очень хорошо!','Very good!') ] },
+  { id:'re6', day:6, unit:1, title:'I Like, I Want', goal:'Say what you like and want',
+    phrases:[ P('Я люблю чай','ya lyoo-BLYU chai','I like tea'), P('Мне очень нравится','mnye O-chen NRA-vee-tsa','I like it a lot'), P('Мне не нравится','mnye nye NRA-vee-tsa','I don\'t like it'), P('Я хочу','ya ha-CHOO','I want'), P('Дайте, пожалуйста','DAI-tye, pa-ZHAL-sta','Give me, please'), P('Вы любите музыку?','vy LYOO-bee-tye MOO-zy-koo','Do you like music?'), P('Я обожаю Москву','ya a-ba-ZHA-yu mas-KVOO','I love Moscow') ],
+    fill: F('Я','чай.',['люблю','любит','любим'],'люблю','I like tea'),
+    speak:'Я люблю чай. Дайте, пожалуйста, чай.',
+    dialogue:[ D('A','Вы любите кофе?','Do you like coffee?'), D('B','Да, мне очень нравится. А вы?','Yes, I like it a lot. And you?'), D('A','Я люблю чай.','I like tea.'), D('B','Хорошо, два чая!','Okay, two teas!') ] },
+  { id:'re7', day:7, unit:1, title:'Polite Phrases', goal:'Please, thank you, sorry',
+    phrases:[ P('Пожалуйста','pa-ZHAL-sta','Please / you\'re welcome'), P('Большое спасибо','bal-SHO-ye spa-SEE-ba','Thank you very much'), P('Не за что','NYE za shta','You\'re welcome'), P('Извините','eez-vee-NEE-tye','Excuse me'), P('Простите','pra-STEE-tye','Sorry'), P('До свидания','da svee-DA-nee-ya','Goodbye'), P('Хорошего дня','ha-RO-she-va dnya','Have a nice day'), P('До встречи','da FSTRYE-chee','See you soon') ],
+    fill: F('Большое','!',['спасибо','спасиба','спасибы'],'спасибо','Thank you very much!'),
+    speak:'Большое спасибо! До свидания, хорошего дня!',
+    dialogue:[ D('A','Извините, большое спасибо!','Excuse me, thank you very much!'), D('B','Не за что!','You\'re welcome!'), D('A','До свидания, хорошего дня!','Goodbye, have a nice day!'), D('B','До встречи!','See you soon!') ] },
+  { id:'re8', day:8, unit:2, title:'At the Market', goal:'Shop at the market',
+    phrases:[ P('рынок','RY-nak','the market'), P('Дайте, пожалуйста, яблоки','DAI-tye, pa-ZHAL-sta, YAB-la-kee','Give me apples, please'), P('килограмм помидоров','kee-la-GRAM pa-mee-DO-raf','a kilo of tomatoes'), P('Это свежее?','E-ta SVYE-zhe-ye','Is it fresh?'), P('Я просто смотрю, спасибо','ya PROS-ta smat-RYU, spa-SEE-ba','I\'m just looking, thanks'), P('У вас есть дыни?','oo vas yest DY-nee','Do you have melons?'), P('Я возьму это','ya vaz-MOO E-ta','I\'ll take this') ],
+    fill: F('Дайте, пожалуйста, килограмм','.',['помидоров','помидор','помидору'],'помидоров','Give me a kilo of tomatoes, please'),
+    speak:'Здравствуйте! Дайте, пожалуйста, килограмм помидоров.',
+    dialogue:[ D('A','Здравствуйте! У вас есть дыни?','Hello! Do you have melons?'), D('B','Да, они очень свежие!','Yes, they are very fresh!'), D('A','Я возьму это, спасибо.','I\'ll take this, thank you.'), D('B','Очень хорошо, спасибо!','Very good, thank you!') ] },
+  { id:'re9', day:9, unit:2, title:'How Much Is It?', goal:'Ask the price and bargain',
+    phrases:[ P('Сколько это стоит?','SKOL-ka E-ta STO-eet','How much is it?'), P('Это дорого','E-ta DO-ra-ga','It\'s expensive'), P('Это недорого','E-ta nee-DO-ra-ga','It\'s not expensive'), P('Это слишком дорого','E-ta SLEESH-kam DO-ra-ga','It\'s too expensive'), P('сто рублей','sto roob-LYEY','one hundred rubles'), P('Вы можете снизить цену?','vy MO-zhe-tye SNEE-zeet TSE-noo','Can you lower the price?'), P('Хорошо, беру','ha-ra-SHO, bee-ROO','Okay, I\'ll take it') ],
+    fill: F('Сколько это','?',['стоит','стоят','стоил'],'стоит','How much is it?'),
+    speak:'Сколько это стоит? Это слишком дорого.',
+    dialogue:[ D('A','Сколько это стоит?','How much is it?'), D('B','Сто рублей.','One hundred rubles.'), D('A','Это слишком дорого. Можете снизить цену?','It\'s too expensive. Can you lower the price?'), D('B','Хорошо, для вас — дешевле!','Okay, for you — cheaper!') ] },
+  { id:'re10', day:10, unit:2, title:'Food & Drink', goal:'Name food and drink',
+    phrases:[ P('хлеб','khlyep','bread'), P('вода','va-DA','water'), P('чай','chai','tea'), P('кофе','KO-fye','coffee'), P('мясо','MYA-sa','meat'), P('рис','rees','rice'), P('суп','soop','soup'), P('Я хочу есть','ya ha-CHOO yest','I want to eat') ],
+    fill: F('Я хочу','.',['есть','ест','едим'],'есть','I want to eat'),
+    speak:'Я хочу есть. Дайте, пожалуйста, хлеб и суп.',
+    dialogue:[ D('A','Вы хотите есть?','Do you want to eat?'), D('B','Да, я хочу есть.','Yes, I want to eat.'), D('A','Вот хлеб и суп.','Here is bread and soup.'), D('B','Большое спасибо!','Thank you very much!') ] },
+  { id:'re11', day:11, unit:2, title:'At the Café', goal:'Order at a café',
+    phrases:[ P('кафе','ka-FYE','café'), P('Меню, пожалуйста','mee-NYU, pa-ZHAL-sta','The menu, please'), P('Можно мне кофе?','MOZH-na mnye KO-fye','Can I have a coffee?'), P('чай с лимоном','chai s lee-MO-nam','tea with lemon'), P('Ещё один, пожалуйста','yee-SHCHO a-DEEN, pa-ZHAL-sta','One more, please'), P('Очень вкусно','O-chen FKOOS-na','Very tasty'), P('Дайте, пожалуйста, чай','DAI-tye, pa-ZHAL-sta, chai','Give me tea, please') ],
+    fill: F('Можно мне',', пожалуйста.',['кофе','кофя','кофу'],'кофе','Can I have a coffee, please?'),
+    speak:'Меню, пожалуйста. Можно мне кофе?',
+    dialogue:[ D('A','Меню, пожалуйста.','The menu, please.'), D('B','Вот меню. Что вы хотите?','Here is the menu. What would you like?'), D('A','Можно мне кофе и чай с лимоном?','Can I have a coffee and a tea with lemon?'), D('B','Конечно!','Of course!') ] },
+  { id:'re12', day:12, unit:2, title:'Fruits, Vegetables & Bread', goal:'Buy fruits and vegetables',
+    phrases:[ P('яблоки','YAB-la-kee','apples'), P('бананы','ba-NA-ny','bananas'), P('помидоры','pa-mee-DO-ry','tomatoes'), P('огурцы','a-goor-TSY','cucumbers'), P('картофель','kar-TO-fyel','potatoes'), P('свежий хлеб','SVYE-zhy khlyep','fresh bread'), P('виноград','vee-na-GRAD','grapes'), P('Дайте полкило','DAI-tye pol-KEE-la','Give me half a kilo') ],
+    fill: F('Дайте, пожалуйста, свежий','.',['хлеб','хлеба','хлебу'],'хлеб','Give me fresh bread, please'),
+    speak:'Дайте, пожалуйста, яблоки и свежий хлеб.',
+    dialogue:[ D('A','Дайте, пожалуйста, полкило яблок.','Give me half a kilo of apples, please.'), D('B','Вот яблоки. Ещё что-нибудь?','Here are the apples. Anything else?'), D('A','И свежий хлеб, пожалуйста.','And fresh bread, please.'), D('B','Вот, пожалуйста!','Here you go!') ] },
+  { id:'re13', day:13, unit:2, title:'The Bill, Please', goal:'Pay the bill',
+    phrases:[ P('Счёт, пожалуйста','shchot, pa-ZHAL-sta','The bill, please'), P('Можно карточкой?','MOZH-na KAR-tach-kai','Can I pay by card?'), P('Наличными','na-LEECH-ny-mee','In cash'), P('Сдачи не надо','ZDA-chee nye NA-da','Keep the change'), P('Всё было очень вкусно','fsyo BY-la O-chen FKOOS-na','Everything was very tasty'), P('Спасибо за ужин','spa-SEE-ba za OO-zheen','Thank you for dinner'), P('До свидания!','da svee-DA-nee-ya','Goodbye!') ],
+    fill: F('',', пожалуйста.',['Счёт','Счёта','Счёту'],'Счёт','The bill, please'),
+    speak:'Счёт, пожалуйста. Можно карточкой?',
+    dialogue:[ D('A','Счёт, пожалуйста.','The bill, please.'), D('B','Вот ваш счёт.','Here is your bill.'), D('A','Можно карточкой? Всё было очень вкусно!','Can I pay by card? Everything was very tasty!'), D('B','Конечно. Спасибо, до свидания!','Of course. Thank you, goodbye!') ] },
+  { id:'re14', day:14, unit:2, title:'It\'s Delicious!', goal:'Praise the food',
+    phrases:[ P('Очень вкусно!','O-chen FKOOS-na','Very tasty!'), P('Какая вкусная еда!','ka-KA-ya FKOOS-na-ya yee-DA','What delicious food!'), P('Попробуйте это','pa-PRO-booy-tye E-ta','Try this'), P('Ещё, пожалуйста','yee-SHCHO, pa-ZHAL-sta','More, please'), P('Очень сытно','O-chen SYT-na','Very filling'), P('Это моё любимое блюдо','E-ta ma-YO lyu-BEE-ma-ye BLYU-da','This is my favorite dish'), P('Спасибо, всё супер','spa-SEE-ba, fsyo SOO-pyer','Thanks, everything is great') ],
+    fill: F('Это моё любимое','.',['блюдо','блюда','блюду'],'блюдо','This is my favorite dish'),
+    speak:'Очень вкусно! Это моё любимое блюдо.',
+    dialogue:[ D('A','Попробуйте это!','Try this!'), D('B','Очень вкусно! Это ваше любимое блюдо?','Very tasty! Is this your favorite dish?'), D('A','Да, моё любимое.','Yes, my favorite.'), D('B','Какая вкусная еда!','What delicious food!') ] },
+  { id:'re15', day:15, unit:3, title:'Left, Right, Straight', goal:'Understand directions',
+    phrases:[ P('налево','na-LYE-va','to the left'), P('направо','na-PRA-va','to the right'), P('прямо','PRYA-ma','straight ahead'), P('далеко','da-lee-KO','far'), P('близко','BLEES-ka','near'), P('на углу','na oog-LOO','on the corner'), P('Идите прямо','ee-DEE-tye PRYA-ma','Go straight') ],
+    fill: F('Поверните','.',['налево','налева','налеву'],'налево','Turn left'),
+    speak:'Идите прямо, потом поверните налево.',
+    dialogue:[ D('A','Извините, это далеко?','Excuse me, is it far?'), D('B','Нет, это близко. Идите прямо.','No, it\'s near. Go straight.'), D('A','Потом налево или направо?','Then left or right?'), D('B','Налево, на углу.','Left, on the corner.') ] },
+  { id:'re16', day:16, unit:3, title:'Taxi', goal:'Take a taxi',
+    phrases:[ P('такси','tak-SEE','taxi'), P('Отвезите меня, пожалуйста, в аэропорт','at-vee-ZEE-tye mee-NYA, pa-ZHAL-sta, v a-e-ra-PORT','Take me to the airport, please'), P('Сколько стоит до центра?','SKOL-ka STO-eet da TSEN-tra','How much is it to the center?'), P('Остановите здесь, пожалуйста','as-ta-na-VEE-tye zdyes, pa-ZHAL-sta','Stop here, please'), P('Подождите минуту','pa-dazh-DEE-tye mee-NOO-too','Wait a minute'), P('Вот деньги','vot DYEN-gee','Here is the money'), P('Спасибо, до свидания','spa-SEE-ba, da svee-DA-nee-ya','Thank you, goodbye') ],
+    fill: F('Отвезите меня в','.',['аэропорт','аэропорта','аэропорту'],'аэропорт','Take me to the airport'),
+    speak:'Отвезите меня, пожалуйста, в аэропорт.',
+    dialogue:[ D('A','Отвезите меня, пожалуйста, в аэропорт.','Take me to the airport, please.'), D('B','Хорошо.','Okay.'), D('A','Сколько это стоит?','How much is it?'), D('B','Вот мы и приехали!','Here we are!') ] },
+  { id:'re17', day:17, unit:3, title:'Metro & Bus', goal:'Ride the metro and bus',
+    phrases:[ P('метро','meet-RO','metro'), P('автобус','av-TO-boos','bus'), P('Где станция метро?','gdye STAN-tsy-ya meet-RO','Where is the metro station?'), P('Один билет, пожалуйста','a-DEEN bee-LYET, pa-ZHAL-sta','One ticket, please'), P('Какая это станция?','ka-KA-ya E-ta STAN-tsy-ya','Which station is this?'), P('Я выхожу на следующей','ya vy-ha-ZHOO na SLYE-doo-yu-shchey','I\'m getting off at the next one'), P('пересадка','pee-ree-SAT-ka','transfer / change') ],
+    fill: F('Один',', пожалуйста.',['билет','билета','билету'],'билет','One ticket, please'),
+    speak:'Где станция метро? Один билет, пожалуйста.',
+    dialogue:[ D('A','Где станция метро?','Where is the metro station?'), D('B','Вот там, близко.','Over there, nearby.'), D('A','Один билет, пожалуйста.','One ticket, please.'), D('B','Вот ваш билет.','Here is your ticket.') ] },
+  { id:'re18', day:18, unit:3, title:'Where Is...?', goal:'Ask where things are',
+    phrases:[ P('Где ...?','gdye','Where is ...?'), P('Где туалет?','gdye tu-a-LYET','Where is the toilet?'), P('Где выход?','gdye VY-khat','Where is the exit?'), P('Это здесь?','E-ta zdyes','Is it here?'), P('Это там','E-ta tam','It\'s over there'), P('На втором этаже','na fta-ROM e-ta-ZHE','On the second floor'), P('Рядом','RYA-dam','Nearby') ],
+    fill: F('Где находится','?',['выход','выхода','выходу'],'выход','Where is the exit?'),
+    speak:'Извините, где выход? Это здесь?',
+    dialogue:[ D('A','Извините, где туалет?','Excuse me, where is the toilet?'), D('B','На втором этаже, рядом.','On the second floor, nearby.'), D('A','А где выход?','And where is the exit?'), D('B','Это там.','It\'s over there.') ] },
+  { id:'re19', day:19, unit:3, title:'What Time Is It?', goal:'Ask and tell the time',
+    phrases:[ P('Который час?','ka-TO-ry chai s','What time is it?'), P('Сейчас три часа','see-CHAS tree CHA-sa','It\'s three o\'clock'), P('В пять часов','f pyat cha-SOF','At five o\'clock'), P('сегодня','see-VOD-nya','today'), P('завтра','ZAF-tra','tomorrow'), P('вчера','fche-RA','yesterday'), P('утром','OOT-ram','in the morning'), P('вечером','VYE-che-ram','in the evening') ],
+    fill: F('Сейчас три','.',['часа','часов','часу'],'часа','It\'s three o\'clock'),
+    speak:'Который час? Сейчас три часа.',
+    dialogue:[ D('A','Который час?','What time is it?'), D('B','Сейчас три часа.','It\'s three o\'clock.'), D('A','А завтра утром?','And tomorrow morning?'), D('B','Завтра в пять часов.','Tomorrow at five o\'clock.') ] },
+  { id:'re20', day:20, unit:3, title:'Days of the Week', goal:'Name the days',
+    phrases:[ P('понедельник, вторник','pa-nee-DYEL-neek, FTOR-neek','Monday, Tuesday'), P('среда, четверг','sree-DA, chet-VYERK','Wednesday, Thursday'), P('пятница, суббота','PYAT-nee-tsa, soo-BO-ta','Friday, Saturday'), P('воскресенье','vas-kree-SYEN-ye','Sunday'), P('Какой сегодня день?','ka-KOY see-VOD-nya dyen','What day is today?'), P('Сегодня пятница','see-VOD-nya PYAT-nee-tsa','Today is Friday'), P('До понедельника!','da pa-nee-DYEL-nee-ka','See you on Monday!') ],
+    fill: F('Сегодня','.',['пятница','пятницу','пятницы'],'пятница','Today is Friday'),
+    speak:'Какой сегодня день? Сегодня пятница.',
+    dialogue:[ D('A','Какой сегодня день?','What day is today?'), D('B','Сегодня пятница.','Today is Friday.'), D('A','А завтра?','And tomorrow?'), D('B','Завтра суббота!','Tomorrow is Saturday!') ] },
+  { id:'re21', day:21, unit:3, title:'The Weather', goal:'Talk about the weather',
+    phrases:[ P('Какая сегодня погода?','ka-KA-ya see-VOD-nya pa-GO-da','What\'s the weather like today?'), P('Сегодня тепло','see-VOD-nya teep-LO','It\'s warm today'), P('Сегодня холодно','see-VOD-nya HO-lad-na','It\'s cold today'), P('Идёт дождь','ee-DYOT dozhd','It\'s raining'), P('Идёт снег','ee-DYOT snyek','It\'s snowing'), P('Солнечно','SOL-neech-na','It\'s sunny'), P('Завтра будет тепло','ZAF-tra BOO-dyet teep-LO','Tomorrow will be warm') ],
+    fill: F('Сегодня','.',['тепло','тепла','теплу'],'тепло','It\'s warm today'),
+    speak:'Какая сегодня погода? Сегодня тепло и солнечно.',
+    dialogue:[ D('A','Какая сегодня погода?','What\'s the weather like today?'), D('B','Сегодня тепло и солнечно.','It\'s warm and sunny today.'), D('A','А завтра?','And tomorrow?'), D('B','Завтра будет дождь.','Tomorrow there will be rain.') ] },
+  { id:'re22', day:22, unit:4, title:'At the Hotel', goal:'Check in at a hotel',
+    phrases:[ P('гостиница','gas-TEE-nee-tsa','hotel'), P('У меня бронь','oo mee-NYA bron','I have a reservation'), P('Номер на двоих','NO-myer na dva-EEKH','A room for two'), P('На три ночи','na tree NO-chee','For three nights'), P('Ключ, пожалуйста','klyuch, pa-ZHAL-sta','The key, please'), P('Завтрак включён?','ZAF-trak fklyu-CHON','Is breakfast included?'), P('Спасибо за помощь','spa-SEE-ba za PO-mashch','Thank you for your help') ],
+    fill: F('У меня','.',['бронь','брони','бронью'],'бронь','I have a reservation'),
+    speak:'Здравствуйте! У меня бронь. Ключ, пожалуйста.',
+    dialogue:[ D('A','Здравствуйте! У меня бронь.','Hello! I have a reservation.'), D('B','Ваше имя, пожалуйста?','Your name, please?'), D('A','Номер на двоих, на три ночи.','A room for two, for three nights.'), D('B','Вот ваш ключ.','Here is your key.') ] },
+  { id:'re23', day:23, unit:4, title:'My Room', goal:'Ask for help with your room',
+    phrases:[ P('В номере нет воды','v NO-mee-rye nyet va-DY','There\'s no water in the room'), P('Не работает кондиционер','nye ra-BO-ta-yet kan-dee-tsy-a-NYER','The air conditioner doesn\'t work'), P('Можно ещё полотенце?','MOZH-na yee-SHCHO pa-la-TYEN-tse','Can I have another towel?'), P('Тихий номер, пожалуйста','TEE-khee NO-myer, pa-ZHAL-sta','A quiet room, please'), P('Помогите, пожалуйста','pa-ma-GEE-tye, pa-ZHAL-sta','Help me, please'), P('Всё отлично, спасибо','fsyo at-LEECH-na, spa-SEE-ba','Everything is great, thank you') ],
+    fill: F('Можно ещё','?',['полотенце','полотенца','полотенцу'],'полотенце','Can I have another towel?'),
+    speak:'Помогите, пожалуйста. В номере нет воды.',
+    dialogue:[ D('A','Помогите, пожалуйста. Не работает кондиционер.','Help me, please. The air conditioner doesn\'t work.'), D('B','Сейчас помогу.','I\'ll help right away.'), D('A','И можно ещё полотенце?','And can I have another towel?'), D('B','Конечно!','Of course!') ] },
+  { id:'re24', day:24, unit:4, title:'Visiting Friends', goal:'Visit friends, friendly ty',
+    phrases:[ P('Привет! Как дела?','pree-VYET! kak dee-LA','Hi! How are you?'), P('Заходи!','za-ha-DEE','Come in!'), P('Чувствуй себя как дома','CHOOST-vooy see-BYA kak DO-ma','Make yourself at home'), P('Хочешь чай?','HO-chesh chai','Do you want some tea?'), P('Спасибо за приглашение','spa-SEE-ba za pree-gla-SHE-nee-ye','Thank you for the invitation'), P('Мне пора идти','mnye pa-RA eet-TEE','I have to go'), P('Было очень приятно','BY-la O-chen pree-YAT-na','It was lovely') ],
+    fill: F('', 'себя как дома.',['Чувствуй','Чувствуешь','Чувствовать'],'Чувствуй','Make yourself at home'),
+    speak:'Привет! Спасибо за приглашение! Хочешь чай?',
+    dialogue:[ D('A','Привет! Заходи!','Hi! Come in!'), D('B','Привет! Спасибо за приглашение!','Hi! Thank you for the invitation!'), D('A','Чувствуй себя как дома. Хочешь чай?','Make yourself at home. Do you want some tea?'), D('B','Да, пожалуйста!','Yes, please!') ] },
+  { id:'re25', day:25, unit:4, title:'Tea & Coffee', goal:'Offer and accept tea',
+    phrases:[ P('Хотите чаю?','ha-TEE-tye CHA-yu','Would you like some tea?'), P('С сахаром или без?','s SA-ha-ram EE-lee byez','With sugar or without?'), P('Мне с сахаром','mnye s SA-ha-ram','With sugar for me'), P('Очень горячий','O-chen ga-RYA-chee','Very hot'), P('Ещё чашку?','yee-SHCHO CHASH-koo','Another cup?'), P('Спасибо, достаточно','spa-SEE-ba, das-TA-tach-na','Thank you, that\'s enough'), P('Какой вкусный чай!','ka-KOY FKOOS-ny chai','What delicious tea!') ],
+    fill: F('Хотите','?',['чаю','чая','чай'],'чаю','Would you like some tea?'),
+    speak:'Хотите чаю? Мне с сахаром, пожалуйста.',
+    dialogue:[ D('A','Хотите чаю?','Would you like some tea?'), D('B','Да, пожалуйста. С сахаром.','Yes, please. With sugar.'), D('A','Ещё чашку?','Another cup?'), D('B','Спасибо, достаточно. Какой вкусный чай!','Thank you, that\'s enough. What delicious tea!') ] },
+  { id:'re26', day:26, unit:4, title:'At the Pharmacy', goal:'Say you feel unwell',
+    phrases:[ P('аптека','ap-TYE-ka','pharmacy'), P('У меня болит голова','oo mee-NYA ba-LEET ga-la-VA','My head hurts'), P('У меня температура','oo mee-NYA teem-pee-ra-TOO-ra','I have a fever'), P('Мне плохо','mnye PLO-ha','I feel unwell'), P('Что вы посоветуете?','shto vy pa-sa-VYE-too-ee-tye','What do you recommend?'), P('Сколько раз в день?','SKOL-ka raz v dyen','How many times a day?'), P('Спасибо за помощь','spa-SEE-ba za PO-mashch','Thank you for your help') ],
+    fill: F('У меня болит','.',['голова','голову','головы'],'голова','My head hurts'),
+    speak:'Мне плохо. У меня болит голова. Что вы посоветуете?',
+    dialogue:[ D('A','Мне плохо. У меня температура.','I feel unwell. I have a fever.'), D('B','Вот это лекарство.','Here is this medicine.'), D('A','Сколько раз в день?','How many times a day?'), D('B','Два раза в день.','Twice a day.') ] },
+  { id:'re27', day:27, unit:4, title:'Help Me Understand', goal:'Ask people to slow down',
+    phrases:[ P('Я не понимаю','ya nye pa-nee-MA-yu','I don\'t understand'), P('Повторите, пожалуйста','paf-ta-REE-tye, pa-ZHAL-sta','Repeat, please'), P('Медленнее, пожалуйста','MYED-leen-ny-ye, pa-ZHAL-sta','Slower, please'), P('Что это значит?','shto E-ta ZNA-cheet','What does this mean?'), P('Как это по-русски?','kak E-ta pa-ROOS-kee','How do you say this in Russian?'), P('Я только учу русский','ya TOL-ka oo-CHOO ROOS-kee','I\'m only learning Russian'), P('Теперь понятно','tee-PYER pa-NYAT-na','Now I understand') ],
+    fill: F('',', пожалуйста.',['Медленнее','Медленно','Медленней'],'Медленнее','Slower, please'),
+    speak:'Я не понимаю. Медленнее, пожалуйста. Я только учу русский.',
+    dialogue:[ D('A','Я не понимаю.','I don\'t understand.'), D('B','Повторить?','Shall I repeat?'), D('A','Да, медленнее, пожалуйста.','Yes, slower, please.'), D('B','Теперь понятно?','Now is it clear?') ] },
+  { id:'re28', day:28, unit:4, title:'Phone Numbers', goal:'Exchange phone numbers',
+    phrases:[ P('Ваш номер телефона?','vash NO-myer tee-lee-FO-na','What is your phone number?'), P('Мой номер ...','moy NO-myer','My number is ...'), P('Позвоните мне','paz-va-NEE-tye mnye','Call me'), P('Напишите мне','na-pee-SHEE-tye mnye','Write to me'), P('Я вам перезвоню','ya vam pee-ree-zva-NYU','I\'ll call you back'), P('До связи!','da SVYA-zee','Talk soon!') ],
+    fill: F('Позвоните',', пожалуйста.',['мне','меня','мной'],'мне','Call me, please'),
+    speak:'Ваш номер телефона? Позвоните мне, пожалуйста.',
+    dialogue:[ D('A','Ваш номер телефона?','What is your phone number?'), D('B','Мой номер ... Запишите.','My number is ... Write it down.'), D('A','Спасибо! Я вам перезвоню.','Thank you! I\'ll call you back.'), D('B','До связи!','Talk soon!') ] },
+  { id:'re29', day:29, unit:4, title:'How I Feel', goal:'Say how you feel',
+    phrases:[ P('Мне хорошо','mnye ha-ra-SHO','I feel good'), P('Мне грустно','mnye GROOS-na','I feel sad'), P('Мне весело','mnye VYE-see-la','I\'m having fun'), P('Я хочу спать','ya ha-CHOO spat','I want to sleep'), P('У меня болит нога','oo mee-NYA ba-LEET na-GA','My leg hurts'), P('Я в порядке','ya f pa-RYAT-kye','I\'m okay'), P('Всё отлично!','fsyo at-LEECH-na','Everything is great!') ],
+    fill: F('Я в','.',['порядке','порядок','порядку'],'порядке','I\'m okay'),
+    speak:'Мне хорошо. Всё отлично!',
+    dialogue:[ D('A','Как вы себя чувствуете?','How do you feel?'), D('B','Мне хорошо, спасибо!','I feel good, thank you!'), D('A','А вчера?','And yesterday?'), D('B','Вчера мне было грустно. Сегодня всё отлично!','Yesterday I felt sad. Today everything is great!') ] },
+  { id:'re30', day:30, unit:4, title:'Final: A Day in Moscow', goal:'Your first day in Moscow',
+    phrases:[ P('Сегодня я в Москве','see-VOD-nya ya v mas-KVYE','Today I\'m in Moscow'), P('Какое красивое место!','ka-KO-ye kra-SEE-va-ye MYES-ta','What a beautiful place!'), P('Я говорю по-русски','ya ga-va-RYU pa-ROOS-kee','I speak Russian'), P('Мне здесь очень нравится','mnye zdyes O-chen NRA-vee-tsa','I really like it here'), P('Спасибо всем!','spa-SEE-ba fsyem','Thank you, everyone!'), P('Я вернусь','ya veer-NOOS','I\'ll come back'), P('До новых встреч!','da NO-vykh fstryech','Until we meet again!') ],
+    fill: F('Мне здесь очень','.',['нравится','нравиться','нравлюсь'],'нравится','I really like it here'),
+    speak:'Сегодня я в Москве. Я говорю по-русски. Мне здесь очень нравится!',
+    dialogue:[ D('A','Вы в Москве первый раз?','Is this your first time in Moscow?'), D('B','Да! Какое красивое место!','Yes! What a beautiful place!'), D('A','Вы хорошо говорите по-русски!','You speak Russian well!'), D('B','Спасибо! Я вернусь!','Thank you! I\'ll come back!') ] },
+  { id:'testre1', test:true, month:1, unit:4, day:0, title:'Month 1 Test', goal:'Show what you know!', phrases:[], dialogue:null, fill:null, speak:'' }
+];
+
+/* Russian alphabet bonus lessons (for the Russian-from-English course).
+   33 letters in 5 groups (7/7/7/7/5). Russian HAS capital and small letters,
+   so every letter is shown as a pair: Аа Бб Вв ... Each phrase gloss names
+   both forms and the sound. Speak lines read the letter names in Russian. */
+var RU_ALPHA = [
+  { letters:[
+    ['Аа','ah','the "a" in father'], ['Бб','beh','"b" in book'], ['Вв','veh','"v" in voice'],
+    ['Гг','geh','"g" in go'], ['Дд','deh','"d" in dog'], ['Ее','yeh','"ye" in yes'],
+    ['Ёё','yo','"yo" in yoga'] ] },
+  { letters:[
+    ['Жж','zheh','"zh" in pleasure'], ['Зз','zeh','"z" in zoo'], ['Ии','ee','"ee" in see'],
+    ['Йй','ee kratkoy — short I','a short "y" sound'], ['Кк','kah','"k" in kite'],
+    ['Лл','el','"l" in love'], ['Мм','em','"m" in mother'] ] },
+  { letters:[
+    ['Нн','en','"n" in nose'], ['Оо','oh','"o" in more'], ['Пп','peh','"p" in park'],
+    ['Рр','ehr — rolled R','a rolled "r"'], ['Сс','es','"s" in sun'], ['Тт','teh','"t" in tea'],
+    ['Уу','oo','"oo" in moon'] ] },
+  { letters:[
+    ['Фф','ef','"f" in fish'], ['Хх','khah','"kh" — a breathy h'], ['Цц','tseh','"ts" in cats'],
+    ['Чч','cheh','"ch" in cheese'], ['Шш','shah','"sh" in ship'], ['Щщ','shchah','a soft long "shch"'],
+    ['Ъъ','tvyordy znak — the hard sign','no sound of its own — it makes the letter before it hard'] ] },
+  { letters:[
+    ['Ыы','yery','a deep "y" from the back of the throat'], ['Ьь','myagky znak — the soft sign','no sound of its own — it makes the letter before it soft'],
+    ['Ээ','eh','"e" in met'], ['Юю','yoo','"yu" in universe'], ['Яя','yah','"ya" in yard'] ] }
+];
+function ruAlphaLesson(id, grp, gi){
+  var singles = grp.letters.map(function(lt){ return lt[0].charAt(0); });
+  var phrases = grp.letters.map(function(lt){
+    return P(lt[0], lt[1], 'Capital ' + lt[0].charAt(0) + ', small ' + lt[0].charAt(1) + ' — sounds like ' + lt[2]);
+  });
+  var fill = F(singles.slice(0,3).join(', '), singles.slice(4).join(', '),
+    [singles[3], singles[0], singles[Math.min(5, singles.length-1)]], singles[3],
+    'Which letter comes next in the alphabet?');
+  return { id:id, day:0, unit:1, bonus:true,
+    title:'🔤 Alphabet ' + (gi+1) + ': ' + singles.join(' '),
+    goal:'Read these ' + grp.letters.length + ' letters out loud — capital and small',
+    phrases: phrases, fill: fill, speak: singles.join(' '), dialogue: null };
+}
+var LESSONS_RUEN_ALPHA = RU_ALPHA.map(function(g, i){ return ruAlphaLesson('rual' + 'ABCDE'[i], g, i); });
+
     var COURSES = {
       en: { lessons:function(){ return LESSONS; },    units:function(){ return UNITS; },    audio:'en', recog:'en-US', tts:'en-US', quiz:"How do you say this in English?" },
       uz: { lessons:function(){ return LESSONS_UZ; }, units:function(){ return UNITS_UZ; }, audio:'uz', recog:'uz-UZ', tts:'uz-UZ', quiz:"How do you say this in Uzbek?" },
       ar: { lessons:function(){ return LESSONS_AR_ALPHA.concat(LESSONS_AR); }, units:function(){ return UNITS_AR; }, audio:'ar', recog:'ar-SA', tts:'ar-SA', quiz:"Bu arabcha qanday aytiladi?" },
       aren: { lessons:function(){ return LESSONS_AREN_ALPHA.concat(LESSONS_AREN); }, units:function(){ return UNITS_AREN; }, audio:'ar', recog:'ar-SA', tts:'ar-SA', quiz:"How do you say this in Arabic?" },
       fr: { lessons:function(){ return LESSONS_FR; }, units:function(){ return UNITS_FR; }, audio:'fr', recog:'fr-FR', tts:'fr-FR', quiz:"Bu fransuzcha qanday aytiladi?" },
-      fren: { lessons:function(){ return LESSONS_FREN; }, units:function(){ return UNITS_FREN; }, audio:'fr', recog:'fr-FR', tts:'fr-FR', quiz:"How do you say this in French?" }
+      fren: { lessons:function(){ return LESSONS_FREN; }, units:function(){ return UNITS_FREN; }, audio:'fr', recog:'fr-FR', tts:'fr-FR', quiz:"How do you say this in French?" },
+      ruen: { lessons:function(){ return LESSONS_RUEN_ALPHA.concat(LESSONS_RUEN); }, units:function(){ return UNITS_RUEN; }, audio:'ru', recog:'ru-RU', tts:'ru-RU', quiz:"How do you say this in Russian?" }
     };
     function course(){ var p = state.profiles[state.current]; return COURSES[(p && p.dir) || 'en'] || COURSES.en; }
-    function enOnlyUi(){ var p = state.profiles[state.current]; return !!(p && (p.dir === 'aren' || p.dir === 'fren')); }
+    function enOnlyUi(){ var p = state.profiles[state.current]; return !!(p && (p.dir === 'aren' || p.dir === 'fren' || p.dir === 'ruen')); }
     function bi(en, uz){ return enOnlyUi() ? en : (uz ? en + ' \u2014 ' + uz : en); }
-    function syncDir(){ var p = state.profiles[state.current]; var d = (p && COURSES[p.dir]) ? p.dir : 'en'; AL = COURSES[d].lessons(); AU = COURSES[d].units(); if (document.body){ var theme = d === 'aren' ? 'ar' : d === 'fren' ? 'fr' : d; ['uz','ar','fr'].forEach(function(c){ document.body.classList.toggle(c, theme === c); }); } }
+    function syncDir(){ var p = state.profiles[state.current]; var d = (p && COURSES[p.dir]) ? p.dir : 'en'; AL = COURSES[d].lessons(); AU = COURSES[d].units(); if (document.body){ var theme = d === 'aren' ? 'ar' : d === 'fren' ? 'fr' : d === 'ruen' ? 'ru' : d; ['uz','ar','fr','ru'].forEach(function(c){ document.body.classList.toggle(c, theme === c); }); } }
     function setDir(d){ var p = P_(); if (!p) return; p.dir = d; syncDir(); save(); renderAll(); maybeAutoStart(); }
     /* Brand-new profiles (no XP, nothing finished) are dropped straight into
        Lesson 1 of the chosen course — activation over exploration. Fires once
@@ -1976,7 +2179,7 @@
     function countDone(p){ var n=0; for (var k in p.done) n++; return n; }
     function unitDone(p,u){ var n=0; AL.forEach(function(l){ if (l.unit===u && p.done[l.id]) n++; }); return n; }
     function lessonById(id){ var all = LESSONS.concat(LESSONS_UZ, LESSONS_AR, LESSONS_FR, LESSONS_AREN, LESSONS_FREN, LESSONS_AR_ALPHA, LESSONS_AREN_ALPHA); for (var i=0;i<all.length;i++) if (all[i].id===id) return all[i]; return null; }
-    var TEST_FOR = { test1:'l30', test2:'l40', test3:'l50', testu1:'u30', testu2:'u40', testu3:'u50', testa1:'a30', testf1:'f30', testae1:'ae30', testfe1:'fe30' };
+    var TEST_FOR = { test1:'l30', test2:'l40', test3:'l50', testu1:'u30', testu2:'u40', testu3:'u50', testa1:'a30', testf1:'f30', testae1:'ae30', testfe1:'fe30', testre1:'re30' };
     var TEST_GATE = { l31:'test1', l41:'test2', u31:'testu1', u41:'testu2' };
     function isUnlocked(p, idx){
       if (p.tester) return true;
@@ -2209,7 +2412,7 @@
     }
     function renderDirPicker(){
       var p = P_(); var d = (p && p.dir) || 'en';
-      [['dirEnBtn','en'],['dirUzBtn','uz'],['dirArBtn','ar'],['dirFrBtn','fr'],['dirArEnBtn','aren'],['dirFrEnBtn','fren']].forEach(function(pair){
+      [['dirEnBtn','en'],['dirUzBtn','uz'],['dirArBtn','ar'],['dirFrBtn','fr'],['dirArEnBtn','aren'],['dirFrEnBtn','fren'],['dirRuEnBtn','ruen']].forEach(function(pair){
         var b = $(pair[0]); if (!b) return;
         var on = (d === pair[1]);
         b.style.background = on ? '#2b6cb0' : '#ffffff'; b.style.color = on ? '#ffffff' : '#2b6cb0';
@@ -2348,6 +2551,7 @@
       $('dirFrBtn').addEventListener('click', function(){ setDir('fr'); });
       $('dirArEnBtn').addEventListener('click', function(){ setDir('aren'); });
       $('dirFrEnBtn').addEventListener('click', function(){ setDir('fren'); });
+      $('dirRuEnBtn').addEventListener('click', function(){ setDir('ruen'); });
 
     /* ==================== PAYWALL / UNLOCK ==================== */
     function openPaywall(){
@@ -2576,7 +2780,7 @@
       if (!hasProfile() || window._rbDismissed) return;
       var p = P_();
       var gap = daysSinceLast(p);
-      var uzUi = (p.dir === 'uz' || p.dir === 'aren' || p.dir === 'fren');
+      var uzUi = (p.dir === 'uz' || p.dir === 'aren' || p.dir === 'fren' || p.dir === 'ruen');
       if (gap === 1){
         $('resumeTitle').textContent = uzUi ? 'Felix missed you yesterday 🐱' : 'Felix sizni sog\'indi 🐱';
         $('resumeSub').textContent = uzUi
