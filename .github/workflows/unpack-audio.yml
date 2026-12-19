@@ -13,7 +13,7 @@ jobs:
       - name: Decode and extract audio
         run: |
           count=$(ls audio-pack/chunk-* 2>/dev/null | wc -l)
-          if [ "$count" -lt 3 ]; then echo "Only $count/3 chunks, waiting"; exit 0; fi
+          if [ "$count" -lt 1 ]; then echo "Only $count/1 chunks, waiting"; exit 0; fi
           cat audio-pack/chunk-* | base64 -d > /tmp/audio.tgz
           tar xzf /tmp/audio.tgz
           rm -rf audio-pack
