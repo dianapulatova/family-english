@@ -2178,7 +2178,7 @@ var LESSONS_RUEN_ALPHA = RU_ALPHA.map(function(g, i){ return ruAlphaLesson('rual
     function todayStr(){ var d=new Date(); return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2); }
     function countDone(p){ var n=0; for (var k in p.done) n++; return n; }
     function unitDone(p,u){ var n=0; AL.forEach(function(l){ if (l.unit===u && p.done[l.id]) n++; }); return n; }
-    function lessonById(id){ var all = LESSONS.concat(LESSONS_UZ, LESSONS_AR, LESSONS_FR, LESSONS_AREN, LESSONS_FREN, LESSONS_AR_ALPHA, LESSONS_AREN_ALPHA); for (var i=0;i<all.length;i++) if (all[i].id===id) return all[i]; return null; }
+    function lessonById(id){ var all = LESSONS.concat(LESSONS_UZ, LESSONS_AR, LESSONS_FR, LESSONS_AREN, LESSONS_FREN, LESSONS_AR_ALPHA, LESSONS_AREN_ALPHA, LESSONS_RUEN, LESSONS_RUEN_ALPHA); for (var i=0;i<all.length;i++) if (all[i].id===id) return all[i]; return null; }
     var TEST_FOR = { test1:'l30', test2:'l40', test3:'l50', testu1:'u30', testu2:'u40', testu3:'u50', testa1:'a30', testf1:'f30', testae1:'ae30', testfe1:'fe30', testre1:'re30' };
     var TEST_GATE = { l31:'test1', l41:'test2', u31:'testu1', u41:'testu2' };
     function isUnlocked(p, idx){
@@ -2635,7 +2635,7 @@ var LESSONS_RUEN_ALPHA = RU_ALPHA.map(function(g, i){ return ruAlphaLesson('rual
       $('authModal').classList.add('open');
       if (mode === 'login' || mode === 'register') setTimeout(function(){ try { $('authPassword').focus(); } catch(e){} }, 250);
     }
-    function closeAuth(){ $('authModal').classList.remove('open'); authTarget = null; maybeAutoStart(); }
+    function closeAuth(){ if (authTarget){ if (!window._authDismissed) window._authDismissed = {}; window._authDismissed[authTarget.name] = true; } $('authModal').classList.remove('open'); authTarget = null; maybeAutoStart(); }
     function authSuccess(p){
       p.hasPw = true;
       save();
@@ -2717,8 +2717,11 @@ var LESSONS_RUEN_ALPHA = RU_ALPHA.map(function(g, i){ return ruAlphaLesson('rual
     function gateProfile(p){
       try {
         if (!p || !p.name || p.token) return;
+        if (!window._authGate) window._authGate = {};
+        if (window._authGate[p.name]) return;
+        window._authGate[p.name] = true;
         authCall('hasaccount', { name: p.name }, function(resp){
-          if (resp && resp.ok && resp.hasPassword && !p.token) openAuth('login', p);
+          if (resp && resp.ok && resp.hasPassword && !p.token && !(window._authDismissed && window._authDismissed[p.name])) openAuth('login', p);
         });
       } catch(e){}
     }
@@ -3049,6 +3052,18 @@ var LESSONS_RUEN_ALPHA = RU_ALPHA.map(function(g, i){ return ruAlphaLesson('rual
           '<p class="p-sub">' + esc(L.goal) + '</p>' +
           '<p class="p-sub" style="margin-bottom:0;">🎧 Listen &nbsp;·&nbsp; 🗣 Speak out loud &nbsp;·&nbsp; ⭐ Earn XP</p>';
         footBtn(bi('Let\'s go!','Boshladik!'), 'green', function(){ next(); });
+        if (L.bonus){
+          var sk = document.createElement('button');
+          sk.className = 'btn ghost'; sk.style.marginTop = '10px';
+          sk.textContent = bi('Skip alphabet — I know it ⏭','Alifboni bilaman — o\'tkazib yuborish ⏭');
+          sk.addEventListener('click', function(){
+            var p = P_();
+            AL.forEach(function(x){ if (x.bonus && !p.done[x.id]) p.done[x.id] = { stars: 0 }; });
+            save(); closeLesson(); renderAll();
+            toast(bi('Alphabet skipped — straight to the lessons! ⏭','Alifbo o\'tkazildi — to\'g\'ri darslarga! ⏭'));
+          });
+          foot.appendChild(sk);
+        }
       }
       else if (step.type === 'phrase'){
         var ph = step.ph;
