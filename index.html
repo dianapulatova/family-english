@@ -2642,7 +2642,7 @@
           seenO[o.en] = 1; seenO[o.uz] = 1; return true;
         })).slice(0, 2);
         if (n % 2 === 0) return { type:'quiz', q:{ prompt: course().quiz, show: target.uz, options: shuffle([target.en].concat(others.map(function(o){ return o.en; }))), answer: target.en, sayIt: target.en, ph: target } };
-        return { type:'quiz', q:{ prompt:'What does this mean? — Bu nima degani?', show: target.en, options: shuffle([target.uz].concat(others.map(function(o){ return o.uz; }))), answer: target.uz, sayIt: target.en, ph: target } };
+        return { type:'quiz', q:{ prompt:(enOnlyUi() ? 'What does this mean?' : 'What does this mean? — Bu nima degani?'), show: target.en, options: shuffle([target.uz].concat(others.map(function(o){ return o.uz; }))), answer: target.uz, sayIt: target.en, ph: target } };
       });
       var fSteps = shuffle(fills.slice()).slice(0, 6).map(function(f){ return { type:'fill', f: f }; });
       var steps = [{ type:'intro' }];
@@ -2696,7 +2696,7 @@
         if (n % 2 === 0){
           qs.push({ prompt: course().quiz, show: target.uz, options: shuffle([target.en].concat(others.map(function(o){ return o.en; }))), answer: target.en, sayIt: target.en });
         } else {
-          qs.push({ prompt:'What does this mean? — Bu nima degani?', show: target.en, options: shuffle([target.uz].concat(others.map(function(o){ return o.uz; }))), answer: target.uz, sayIt: target.en });
+          qs.push({ prompt:(enOnlyUi() ? 'What does this mean?' : 'What does this mean? — Bu nima degani?'), show: target.en, options: shuffle([target.uz].concat(others.map(function(o){ return o.uz; }))), answer: target.uz, sayIt: target.en });
         }
       });
       return qs;
