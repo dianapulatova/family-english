@@ -410,7 +410,11 @@
         <div style="text-align:center; margin:10px 0 2px;">
           <button id="remindBtn" type="button" style="padding:10px 18px; border-radius:999px; border:2px solid var(--line); background:var(--card); color:var(--text); font-weight:800; font-size:14.5px; cursor:pointer;">🔔 Remind me daily — Har kuni eslat</button>
           <button id="shareBtn" type="button" style="padding:10px 18px; border-radius:999px; border:2px solid var(--line); background:var(--card); color:var(--text); font-weight:800; font-size:14.5px; cursor:pointer; margin-left:8px;">📤 Share Felix</button>
+          <label id="remindTimeWrap" style="display:none; margin-left:8px; font-weight:800; font-size:14.5px;">⏰ <select id="remindTimeSel" style="padding:9px 10px; border-radius:999px; border:2px solid var(--line); background:var(--card); color:var(--text); font-weight:800; font-size:14.5px;">
+            <option value="06:00">6:00 AM</option><option value="07:00">7:00 AM</option><option value="08:00">8:00 AM</option><option value="09:00">9:00 AM</option><option value="12:00">12:00 PM</option><option value="17:00">5:00 PM</option><option value="18:00">6:00 PM</option><option value="19:00">7:00 PM</option><option value="20:00">8:00 PM</option><option value="21:00">9:00 PM</option><option value="22:00">10:00 PM</option>
+          </select></label>
         </div>
+        <div id="weekStrip" style="margin-top:14px;"></div>
         <div id="pathRoot"></div>
       </section>
 
@@ -861,7 +865,7 @@
       'linear-gradient(145deg,#a78bfa,#7c3aed)',
       'linear-gradient(145deg,#fb7185,#e11d48)'
     ];
-    function freshProfile(name, color){ return { name: name || 'Learner', color: (typeof color === 'number' ? color : 0), xp:0, done:{}, streak:0, bestStreak:0, lastDay:'', todayDate:'', todayCount:0, perfect:0, unlocked:false, token:'', hasPw:false, dir:'en' }; }
+    function freshProfile(name, color){ return { name: name || 'Learner', color: (typeof color === 'number' ? color : 0), xp:0, done:{}, streak:0, bestStreak:0, lastDay:'', todayDate:'', todayCount:0, perfect:0, unlocked:false, token:'', hasPw:false, dir:'en', days:[], remindTime:'19:00', remindTz:null }; }
     function letterOf(name){ var c = String(name || '?').trim().charAt(0); return c ? c.toUpperCase() : '?'; }
     function avatarCls(p){ return 'c' + (((p && p.color) || 0) % 6); }
     function totalStars(p){ var n = 0; for (var k in p.done) n += (p.done[k].stars || 0); return n; }
@@ -980,6 +984,9 @@
             if (typeof cloud.lastDay === 'string') target.lastDay = cloud.lastDay;
             if (typeof cloud.todayDate === 'string') target.todayDate = cloud.todayDate;
             if (typeof cloud.todayCount === 'number') target.todayCount = cloud.todayCount;
+            if (Array.isArray(cloud.days)){ var du = {}; (target.days||[]).forEach(function(d){ du[d]=1; }); cloud.days.forEach(function(d){ du[d]=1; }); target.days = Object.keys(du).sort().slice(-60); }
+            if (typeof cloud.remindTime === 'string') target.remindTime = cloud.remindTime;
+            if (typeof cloud.remindTz === 'number') target.remindTz = cloud.remindTz;
             if (typeof cloud.perfect === 'number') target.perfect = cloud.perfect;
             if (typeof cloud.unlocked === 'boolean') target.unlocked = cloud.unlocked;
             save();
@@ -2621,6 +2628,44 @@
       var on = hasProfile() && P_().remind;
       b.textContent = on ? '🔔 Daily reminders ON — tap to turn off' : (enOnlyUi() ? '🔔 Remind me daily' : '🔔 Remind me daily — Har kuni eslat');
       b.style.borderColor = on ? '#2ecc71' : 'var(--line)';
+      var w = $('remindTimeWrap'), sel = $('remindTimeSel');
+      if (w && sel){ w.style.display = on ? 'inline-block' : 'none'; if (on && P_().remindTime) sel.value = P_().remindTime; }
+      renderWeekStrip();
+    }
+    function renderWeekStrip(){
+      var el = $('weekStrip'); if (!el) return;
+      if (!hasProfile()){ el.innerHTML = ''; return; }
+      var p = P_();
+      var days = {}; (p.days || []).forEach(function(d){ days[d] = 1; });
+      if (p.lastDay) days[p.lastDay] = 1;
+      var now = new Date(); var dow = (now.getDay() + 6) % 7; // Monday = 0
+      var monday = new Date(now.getFullYear(), now.getMonth(), now.getDate() - dow);
+      var names = enOnlyUi() ? ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'] : ['Du','Se','Ch','Pa','Ju','Sh','Ya'];
+      var filled = 0, cells = '';
+      for (var i = 0; i < 7; i++){
+        var d = new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() + i);
+        var key = d.getFullYear() + '-' + ('0'+(d.getMonth()+1)).slice(-2) + '-' + ('0'+d.getDate()).slice(-2);
+        var isToday = key === todayStr(); var has = !!days[key]; if (has) filled++;
+        cells += '<div style="flex:1; text-align:center;">' +
+          '<div style="width:38px; height:38px; margin:0 auto; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:17px; ' +
+          (has ? 'background:linear-gradient(135deg,#ffc531,#ff8a3d); color:#fff; box-shadow:0 4px 12px rgba(255,150,50,.45);' : 'background:var(--card); border:2px solid var(--line); color:var(--muted);') +
+          (isToday ? ' outline:3px solid #2ecc71; outline-offset:2px;' : '') + '">' + (has ? '✓' : '·') + '</div>' +
+          '<div style="font-size:11.5px; font-weight:800; margin-top:5px; color:var(--muted);">' + names[i] + '</div></div>';
+      }
+      var head = enOnlyUi() ? 'Your week' : 'Haftangiz — Your week';
+      var html = '<div style="background:var(--card); border:2px solid var(--line); border-radius:18px; padding:14px 12px 10px;">' +
+        '<div style="font-weight:900; font-size:14.5px; margin-bottom:10px;">📅 ' + head + ' · 🔥 ' + (p.streak || 0) + '</div>' +
+        '<div style="display:flex; gap:4px;">' + cells + '</div>';
+      if (filled === 7){
+        html += '<div style="margin-top:12px; text-align:center; font-weight:900; font-size:16px;">🎉👏 ' + (enOnlyUi() ? 'FULL WEEK! You practiced every single day — Felix is so proud of you! 🐱🏆' : 'TO\'LIQ HAFTA! Har kuni o\'rgandingiz — Felix siz bilan faxrlanadi! 🐱🏆') + '</div>';
+        try {
+          var wk = 'felixWeekCheer-' + monday.getFullYear() + '-' + (monday.getMonth()+1) + '-' + monday.getDate();
+          if (!localStorage.getItem(wk)){ localStorage.setItem(wk, '1'); setTimeout(function(){ confetti(); }, 400); }
+        } catch(e){}
+      } else if ((p.streak || 0) >= 7){
+        html += '<div style="margin-top:12px; text-align:center; font-weight:900; font-size:15px;">👏 ' + (enOnlyUi() ? p.streak + '-day streak — amazing, keep going! 🔥' : p.streak + ' kunlik seriya — zo\'r, davom eting! 🔥') + '</div>';
+      }
+      el.innerHTML = html + '</div>';
     }
     function refreshPushSub(){
       try {
@@ -2640,6 +2685,11 @@
       } catch(e){}
     }
     $('shareBtn').addEventListener('click', shareFelix);
+    $('remindTimeSel').addEventListener('change', function(){
+      if (!hasProfile()) return;
+      var p = P_(); p.remindTime = this.value; p.remindTz = -new Date().getTimezoneOffset() / 60; save();
+      toast(enOnlyUi() ? 'Reminder time set ⏰ ' + this.value : 'Eslatma vaqti ⏰ ' + this.value);
+    });
     $('remindBtn').addEventListener('click', function(){
       if (!hasProfile()){ toast('Add your name first 🐱'); return; }
       var p = P_();
@@ -2658,7 +2708,7 @@
         return navigator.serviceWorker.ready.then(function(reg){
           return reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: urlB64ToU8(VAPID_PUBLIC) });
         }).then(function(sub){
-          p.remind = true; p.pushSub = sub.toJSON(); save(); renderRemindBtn();
+          p.remind = true; p.pushSub = sub.toJSON(); p.remindTz = -new Date().getTimezoneOffset() / 60; if (!p.remindTime) p.remindTime = '19:00'; save(); renderRemindBtn();
           toast('Done! Felix will gently remind you once a day 🐱💌');
         });
       }).catch(function(){ toast('Add Felix to your home screen first, then tap this again 🐱'); });
@@ -3234,6 +3284,8 @@
         var yStr = y.getFullYear() + '-' + ('0'+(y.getMonth()+1)).slice(-2) + '-' + ('0'+y.getDate()).slice(-2);
         p.streak = (p.lastDay === yStr) ? p.streak + 1 : 1;
         p.lastDay = t;
+        if (!Array.isArray(p.days)) p.days = [];
+        if (p.days.indexOf(t) === -1){ p.days.push(t); p.days = p.days.slice(-60); }
         if (p.streak > p.bestStreak) p.bestStreak = p.streak;
       }
       if (p.todayDate !== t){ p.todayDate = t; p.todayCount = 0; }
