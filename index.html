@@ -1900,11 +1900,48 @@
         dialogue:[ D('A','Excusez-moi, une photo, s\'il vous plaît ?','Excuse me, a photo, please?'), D('B','Bien sûr ! Vous aimez Paris ?','Of course! Do you like Paris?'), D('A','J\'adore Paris ! C\'est magnifique !','I love Paris! It\'s magnificent!'), D('B','Merci ! À bientôt !','Thank you! See you soon!') ] },
       { id:'testfe1', test:true, month:1, unit:4, day:0, title:'Month 1 Test', goal:'Show what you know!', phrases:[], dialogue:null, fill:null, speak:'' }
     ];
+    // Arabic alphabet bonus lessons — appended to LESSONS_AR (Uzbek glosses) and LESSONS_AREN (English glosses)
+    var ALPHA_GROUPS = [
+      { letters:[['ا','A-lif','Alif'],['ب','BAA','Baa'],['ت','TAA','Taa'],['ث','THAA','Thaa'],['ج','JEEM','Jeem'],['ح','HAA','Haa (deep)'],['خ','KHAA','Khaa']],
+        en:['the long "aa" sound — it never connects to the next letter','the "b" sound','the "t" sound','the "th" sound, as in "three"','the "j" sound','a deep "h" from the throat','a throaty "kh" sound, like clearing your throat'],
+        uz:['uzun "aa" tovushi — keyingi harfga ulanmaydi','"b" tovushi','"t" tovushi','"th" tovushi, inglizcha "three"dagidek','"j" tovushi','tomog‘dan chiqadigan chuqur "h"','"kh" tovushi, tomoq qirgandek'],
+        names:'أَلِف، بَاء، تَاء، ثَاء، جِيم، حَاء، خَاء',
+        next:['ب','ت','ث','ج','ح','خ','ا'] },
+      { letters:[['د','DAAL','Daal'],['ذ','DHAAL','Dhaal'],['ر','RAA','Raa'],['ز','ZAAY','Zaay'],['س','SEEN','Seen'],['ش','SHEEN','Sheen'],['ص','SAAD','Saad']],
+        en:['the "d" sound','the "th" sound, as in "this"','a rolled "r" sound','the "z" sound','the "s" sound','the "sh" sound','a heavy, deep "s" sound'],
+        uz:['"d" tovushi','"th" tovushi, inglizcha "this"dagidek','dumalatilgan "r" tovushi','"z" tovushi','"s" tovushi','"sh" tovushi','og‘ir, chuqur "s" tovushi'],
+        names:'دَال، ذَال، رَاء، زَاي، سِين، شِين، صَاد',
+        next:['ذ','ر','ز','س','ش','ص','د'] },
+      { letters:[['ض','DAAD','Daad'],['ط','TAA','Taa (heavy)'],['ظ','DHAA','Dhaa (heavy)'],['ع','AYN','Ayn'],['غ','GHAYN','Ghayn'],['ف','FAA','Faa'],['ق','QAAF','Qaaf']],
+        en:['a heavy, deep "d" sound — Arabic is called the language of Daad','a heavy, deep "t" sound','a heavy "th" sound','a deep sound from the throat — no English equivalent, practice makes it easy','a gargled "gh" sound, like the French "r"','the "f" sound','a deep "k" from the back of the throat'],
+        uz:['og‘ir, chuqur "d" tovushi — arab tili Daad tili deb ataladi','og‘ir, chuqur "t" tovushi','og‘ir "th" tovushi','tomog‘dan chiqadigan chuqur tovush — o‘zbekchada yo‘q, mashq bilan osonlashadi','"gh" tovushi, fransuzcha "r"ga o‘xshaydi','"f" tovushi','tomoq orqasidan chiqadigan chuqur "k"'],
+        names:'ضَاد، طَاء، ظَاء، عَيْن، غَيْن، فَاء، قَاف',
+        next:['ط','ظ','ع','غ','ف','ق','ض'] },
+      { letters:[['ك','KAAF','Kaaf'],['ل','LAAM','Laam'],['م','MEEM','Meem'],['ن','NOON','Noon'],['ه','HAA','Haa (soft)'],['و','WAAW','Waaw'],['ي','YAA','Yaa']],
+        en:['the "k" sound','the "l" sound','the "m" sound','the "n" sound','a soft "h" sound','the "w" sound — also the long "oo" vowel','the "y" sound — also the long "ee" vowel'],
+        uz:['"k" tovushi','"l" tovushi','"m" tovushi','"n" tovushi','yumshoq "h" tovushi','"w" tovushi — hamda uzun "oo" unlisi','"y" tovushi — hamda uzun "ee" unlisi'],
+        names:'كَاف، لَام، مِيم، نُون، هَاء، وَاو، يَاء',
+        next:['ل','م','ن','ه','و','ي','ك'] }
+    ];
+    function alphaLesson(id, g, gi, lang){
+      var L = ALPHA_GROUPS[gi];
+      var phrases = L.letters.map(function(lt, i){
+        return P(lt[0], lt[1], (lang === 'en' ? 'Letter ' + lt[2] + ' — ' : lt[2] + ' harfi — ') + (lang === 'en' ? L.en[i] : L.uz[i]));
+      });
+      var seq = L.letters.map(function(lt){ return lt[0]; });
+      var fill = F(seq.slice(0,3).join('، '), seq.slice(4).join('، '), [seq[3], seq[0], seq[5]], seq[3], lang === 'en' ? 'Which letter comes next in the alphabet?' : 'Alifboda keyingi harf qaysi?');
+      return { id:id, day:0, unit:1, bonus:true,
+        title:'🔤 Alphabet ' + (gi+1) + ': ' + seq.join(' '),
+        goal: lang === 'en' ? 'Read these 7 letters out loud' : 'Shu 7 harfni ovoz chiqarib o‘qing',
+        phrases: phrases, fill: fill, speak: L.names, dialogue: null };
+    }
+    var LESSONS_AR_ALPHA = [0,1,2,3].map(function(i){ return alphaLesson('al' + 'ABCD'[i], null, i, 'uz'); });
+    var LESSONS_AREN_ALPHA = [0,1,2,3].map(function(i){ return alphaLesson('ale' + 'ABCD'[i], null, i, 'en'); });
     var COURSES = {
       en: { lessons:function(){ return LESSONS; },    units:function(){ return UNITS; },    audio:'en', recog:'en-US', tts:'en-US', quiz:"How do you say this in English?" },
       uz: { lessons:function(){ return LESSONS_UZ; }, units:function(){ return UNITS_UZ; }, audio:'uz', recog:'uz-UZ', tts:'uz-UZ', quiz:"How do you say this in Uzbek?" },
-      ar: { lessons:function(){ return LESSONS_AR; }, units:function(){ return UNITS_AR; }, audio:'ar', recog:'ar-SA', tts:'ar-SA', quiz:"Bu arabcha qanday aytiladi?" },
-      aren: { lessons:function(){ return LESSONS_AREN; }, units:function(){ return UNITS_AREN; }, audio:'ar', recog:'ar-SA', tts:'ar-SA', quiz:"How do you say this in Arabic?" },
+      ar: { lessons:function(){ return LESSONS_AR_ALPHA.concat(LESSONS_AR); }, units:function(){ return UNITS_AR; }, audio:'ar', recog:'ar-SA', tts:'ar-SA', quiz:"Bu arabcha qanday aytiladi?" },
+      aren: { lessons:function(){ return LESSONS_AREN_ALPHA.concat(LESSONS_AREN); }, units:function(){ return UNITS_AREN; }, audio:'ar', recog:'ar-SA', tts:'ar-SA', quiz:"How do you say this in Arabic?" },
       fr: { lessons:function(){ return LESSONS_FR; }, units:function(){ return UNITS_FR; }, audio:'fr', recog:'fr-FR', tts:'fr-FR', quiz:"Bu fransuzcha qanday aytiladi?" },
       fren: { lessons:function(){ return LESSONS_FREN; }, units:function(){ return UNITS_FREN; }, audio:'fr', recog:'fr-FR', tts:'fr-FR', quiz:"How do you say this in French?" }
     };
@@ -1929,7 +1966,7 @@
     function todayStr(){ var d=new Date(); return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2); }
     function countDone(p){ var n=0; for (var k in p.done) n++; return n; }
     function unitDone(p,u){ var n=0; AL.forEach(function(l){ if (l.unit===u && p.done[l.id]) n++; }); return n; }
-    function lessonById(id){ var all = LESSONS.concat(LESSONS_UZ, LESSONS_AR, LESSONS_FR, LESSONS_AREN, LESSONS_FREN); for (var i=0;i<all.length;i++) if (all[i].id===id) return all[i]; return null; }
+    function lessonById(id){ var all = LESSONS.concat(LESSONS_UZ, LESSONS_AR, LESSONS_FR, LESSONS_AREN, LESSONS_FREN, LESSONS_AR_ALPHA, LESSONS_AREN_ALPHA); for (var i=0;i<all.length;i++) if (all[i].id===id) return all[i]; return null; }
     var TEST_FOR = { test1:'l30', test2:'l40', test3:'l50', testu1:'u30', testu2:'u40', testu3:'u50', testa1:'a30', testf1:'f30', testae1:'ae30', testfe1:'fe30' };
     var TEST_GATE = { l31:'test1', l41:'test2', u31:'testu1', u41:'testu2' };
     function isUnlocked(p, idx){
@@ -1939,8 +1976,10 @@
       if (L && TEST_GATE[L.id] && !p.done[TEST_GATE[L.id]]) return false;
       if (idx===0) return true;
       if (p.done[AL[idx-1].id]) return true;
-      // a bonus lesson never blocks the path: the lesson after it can open from the one before it
-      if (AL[idx-1].bonus && idx >= 2 && p.done[AL[idx-2].id]) return true;
+      // bonus lessons never block the path: walk back past any run of them
+      var bj = idx - 1; while (bj >= 0 && AL[bj].bonus) bj--;
+      if (bj < 0) return true;
+      if (p.done[AL[bj].id]) return true;
       return false;
     }
     /* Month 1 is free for everyone in both courses — lessons 1-30, the bonus
