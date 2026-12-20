@@ -2741,13 +2741,17 @@ var LESSONS_RUEN_ALPHA = RU_ALPHA.map(function(g, i){ return ruAlphaLesson('rual
     /* If this name has a password but this device is not logged in, ask for it.
        Name-only profiles (everyone today) are never asked. */
     function gateProfile(p){
+      /* Diana, Dec 20 2026: NEVER auto-pop the sign-in sheet on entry — she
+         signed in once and it kept greeting her every single time. Login is
+         now only ever opened by the user's own tap (account box). This call
+         just quietly learns whether the profile has a password, for labels. */
       try {
         if (!p || !p.name || p.token) return;
         if (!window._authGate) window._authGate = {};
         if (window._authGate[p.name]) return;
         window._authGate[p.name] = true;
         authCall('hasaccount', { name: p.name }, function(resp){
-          if (resp && resp.ok && resp.hasPassword && !p.token && !(window._authDismissed && window._authDismissed[p.name])) openAuth('login', p);
+          if (resp && resp.ok && resp.hasPassword && !p.hasPw){ p.hasPw = true; save(); renderAccountBox(); }
         });
       } catch(e){}
     }
