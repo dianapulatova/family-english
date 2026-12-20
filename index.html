@@ -3615,11 +3615,29 @@ var LESSONS_RUEN_ALPHA = RU_ALPHA.map(function(g, i){ return ruAlphaLesson('rual
       var rs = recState; recState = null;
       clearTimeout(rs.timer);
       try { rs.mr.onstop = null; if (rs.mr.state !== 'inactive') rs.mr.stop(); } catch(e){}
-      if (rs.stream) rs.stream.getTracks().forEach(function(t){ try { t.stop(); } catch(e){} });
+      /* shared mic stream stays warm — do not stop its tracks */
       try { rs.btnEl.classList.remove('recording'); } catch(e){}
     }
     function finishRecording(){
       if (recState && recState.mr && recState.mr.state !== 'inactive'){ try { recState.mr.stop(); } catch(e){} }
+    }
+    /* Diana, Dec 20 2026: the mic Allow prompt appeared on EVERY speak step.
+       Ask iOS once per app visit and keep the stream warm — every later
+       recording reuses it, so no repeat prompt. (In-app browsers may still
+       ask again on a brand-new visit; that part is the browser's rule.) */
+    var _micStreamP = null;
+    function getMicStream(){
+      if (_micStreamP){
+        return _micStreamP.then(function(st){
+          var live = false;
+          try { live = st && st.getAudioTracks().some(function(t){ return t.readyState === 'live'; }); } catch(e){}
+          if (live) return st;
+          _micStreamP = null; return getMicStream();
+        }, function(){ _micStreamP = null; return getMicStream(); });
+      }
+      _micStreamP = navigator.mediaDevices.getUserMedia({ audio:true });
+      _micStreamP.then(function(){}, function(){ _micStreamP = null; });
+      return _micStreamP;
     }
     function startRecordingFallback(target, heardEl, btnEl, isChallenge){
       recPending = true;
@@ -3629,15 +3647,14 @@ var LESSONS_RUEN_ALPHA = RU_ALPHA.map(function(g, i){ return ruAlphaLesson('rual
       var pendTimer = setTimeout(function(){
         if (!settled){ settled = true; recPending = false; guidedSpeak(target, heardEl, btnEl, isChallenge); }
       }, 6000); // if the mic prompt hangs (in-app browsers), never leave SPEAK frozen
-      navigator.mediaDevices.getUserMedia({ audio:true }).then(function(stream){
+      getMicStream().then(function(stream){
         clearTimeout(pendTimer);
-        if (settled){ stream.getTracks().forEach(function(t){ try { t.stop(); } catch(e){} }); return; }
+        if (settled){ return; }
         settled = true;
         recPending = false;
         var mr = null;
         try { mr = new MediaRecorder(stream); } catch(e){ mr = null; }
         if (!mr){
-          stream.getTracks().forEach(function(t){ try { t.stop(); } catch(e){} });
           guidedSpeak(target, heardEl, btnEl, isChallenge);
           return;
         }
@@ -3660,7 +3677,7 @@ var LESSONS_RUEN_ALPHA = RU_ALPHA.map(function(g, i){ return ruAlphaLesson('rual
     function completeRecording(){
       var rs = recState; if (!rs) return; recState = null;
       clearTimeout(rs.timer);
-      if (rs.stream) rs.stream.getTracks().forEach(function(t){ try { t.stop(); } catch(e){} });
+      /* shared mic stream stays warm — do not stop its tracks */
       rs.btnEl.classList.remove('recording');
       playSuccessSound();
       var blob = new Blob(rs.chunks, { type: rs.mr.mimeType || 'audio/webm' });
