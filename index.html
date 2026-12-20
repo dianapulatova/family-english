@@ -2260,7 +2260,7 @@ var LESSONS_RUEN_ALPHA = RU_ALPHA.map(function(g, i){ return ruAlphaLesson('rual
         var fell = false;
         function fb(){ if (!fell) { fell = true; try { au.pause(); } catch(e){} speakSynth(clean, slow); if (onDone) setTimeout(onDone, 1600); } }
         au.addEventListener('error', fb);
-        var wd = setTimeout(fb, 1200);
+        var wd = setTimeout(fb, 2600);
         au.addEventListener('playing', function(){ clearTimeout(wd); });
         if (onDone) au.addEventListener('ended', function(){ onDone(); });
         var pr = au.play();
@@ -2273,10 +2273,21 @@ var LESSONS_RUEN_ALPHA = RU_ALPHA.map(function(g, i){ return ruAlphaLesson('rual
         window.speechSynthesis.cancel();
         var u = new SpeechSynthesisUtterance(text);
         var crs = course();
-        u.lang = crs.tts; u.rate = slow ? 0.6 : 0.85;
+        u.lang = crs.tts; u.rate = slow ? 0.62 : 0.92; u.pitch = 1.0;
         var want = crs.tts.slice(0,2);
         var voices = window.speechSynthesis.getVoices();
-        for (var i=0;i<voices.length;i++){ if (voices[i].lang && voices[i].lang.indexOf(want)===0){ u.voice=voices[i]; break; } }
+        var MALE = { en:['daniel','andrew','brian','christopher','google us english','alex','fred','tom'], uz:['sardor'], ar:['hamed','salim','majed'], fr:['thomas','henri','paul'], ru:['yuri','dmitry','pavel','nikolai'] };
+        var prefs = MALE[want] || [];
+        var best = null, bestScore = -1;
+        for (var i=0;i<voices.length;i++){
+          var v = voices[i]; if (!v.lang || v.lang.indexOf(want)!==0) continue;
+          var nm = (v.name || '').toLowerCase(); var sc = 0;
+          for (var j=0;j<prefs.length;j++) if (nm.indexOf(prefs[j]) >= 0) sc = Math.max(sc, 100 - j);
+          if (/enhanced|premium|natural|neural|quality/.test(nm)) sc = Math.max(sc, 60);
+          if (/compact|eloquence/.test(nm)) sc -= 40;
+          if (sc > bestScore){ bestScore = sc; best = v; }
+        }
+        if (best) u.voice = best;
         window.speechSynthesis.speak(u);
       } catch(e){}
     }
@@ -2829,7 +2840,11 @@ var LESSONS_RUEN_ALPHA = RU_ALPHA.map(function(g, i){ return ruAlphaLesson('rual
         var today = new Date(); var key = today.getFullYear() + '-' + ('0' + (today.getMonth() + 1)).slice(-2) + '-' + ('0' + today.getDate()).slice(-2);
         p.days = p.days || []; if (p.days.indexOf(key) < 0) p.days.push(key); if (p.days.length > 60) p.days = p.days.slice(-60);
         save();
-        footBtn(bi('Done 🎉','Tayyor 🎉'), 'green', function(){ closeTalk(); });
+        var db = document.createElement('button');
+        db.className = 'btn green'; db.style.width = '100%';
+        db.textContent = bi('Done 🎉','Tayyor 🎉');
+        db.addEventListener('click', function(){ closeTalk(); });
+        foot.appendChild(db);
         playSuccessSound();
         return;
       }
