@@ -2264,7 +2264,7 @@ var LESSONS_RUEN_ALPHA = RU_ALPHA.map(function(g, i){ return ruAlphaLesson('rual
         var a = getFelixAudio();
         if (!a.dataset.unlocked){
           a.dataset.unlocked = '1';
-          a.src = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=';
+          a.src = 'silence.mp3';
           var pr = a.play(); if (pr && pr.then) pr.then(function(){ try { a.pause(); } catch(e){} }).catch(function(){});
         }
       } catch(e){}
@@ -3386,7 +3386,7 @@ var LESSONS_RUEN_ALPHA = RU_ALPHA.map(function(g, i){ return ruAlphaLesson('rual
           var hint = document.getElementById('dlgHint'); if (hint) hint.remove();
           dlgBubble('me', d);
           dlg.i++;
-          setTimeout(dlgRun, 500);
+          setTimeout(dlgRun, 60);
         }
         function dlgRecognize(d, heardEl, btnEl){
           var target = String(d.en || '').replace(/\.\.\./g, ' ').replace(/\s+/g, ' ').trim();
