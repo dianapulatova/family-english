@@ -2249,20 +2249,46 @@ var LESSONS_RUEN_ALPHA = RU_ALPHA.map(function(g, i){ return ruAlphaLesson('rual
     var toastTimer=null;
     function toast(msg){ var t=$('toast'); t.textContent=msg; t.classList.add('show'); clearTimeout(toastTimer); toastTimer=setTimeout(function(){ t.classList.remove('show'); }, 3400); }
     function uzHash(t){ var h=5381; for (var i=0;i<t.length;i++){ h=((h*33)+t.charCodeAt(i))>>>0; } var s=h.toString(16); while(s.length<8) s='0'+s; return s; }
+    /* ONE shared audio element for Felix's voice (Diana, Dec 20 2026): in the
+       in-app browser a fresh Audio() created after an async step loses the
+       tap gesture, play() gets rejected, and Felix falls back to the phone's
+       robot voice. Unlocking one element on the first tap and reusing it for
+       every line keeps the real Azure recordings playing. */
+    var felixAudio = null, _auH = null;
+    function getFelixAudio(){
+      if (!felixAudio){ felixAudio = new Audio(); felixAudio.preload = 'auto'; }
+      return felixAudio;
+    }
+    document.addEventListener('pointerdown', function(){
+      try {
+        var a = getFelixAudio();
+        if (!a.dataset.unlocked){
+          a.dataset.unlocked = '1';
+          a.src = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=';
+          var pr = a.play(); if (pr && pr.then) pr.then(function(){ try { a.pause(); } catch(e){} }).catch(function(){});
+        }
+      } catch(e){}
+    }, true);
     function speakText(text, slow, onDone){
       try {
         var clean = text.replace(/\.\.\./g,'');
         var crs = course();
-        if (window._uzAudio) { try { window._uzAudio.pause(); } catch(e){} window._uzAudio = null; }
-        var au = new Audio('audio/' + crs.audio + '/' + uzHash(clean) + '.mp3');
+        var au = getFelixAudio();
+        try { au.pause(); } catch(e){}
+        if (_auH){ au.removeEventListener('error', _auH.fb); au.removeEventListener('playing', _auH.pl); au.removeEventListener('ended', _auH.en); _auH = null; }
+        if (window._auWd) { clearTimeout(window._auWd); window._auWd = null; }
+        au.src = 'audio/' + crs.audio + '/' + uzHash(clean) + '.mp3';
         au.playbackRate = slow ? 0.65 : 1;
         window._uzAudio = au;
         var fell = false;
-        function fb(){ if (!fell) { fell = true; try { au.pause(); } catch(e){} speakSynth(clean, slow); if (onDone) setTimeout(onDone, 1600); } }
+        function fb(){ if (!fell) { fell = true; speakSynth(clean, slow); if (onDone) setTimeout(onDone, 1600); } }
+        function pl(){ if (window._auWd){ clearTimeout(window._auWd); window._auWd = null; } }
+        function en(){ if (onDone) onDone(); }
+        _auH = { fb: fb, pl: pl, en: en };
         au.addEventListener('error', fb);
-        var wd = setTimeout(fb, 2600);
-        au.addEventListener('playing', function(){ clearTimeout(wd); });
-        if (onDone) au.addEventListener('ended', function(){ onDone(); });
+        window._auWd = setTimeout(fb, 2600);
+        au.addEventListener('playing', pl);
+        if (onDone) au.addEventListener('ended', en);
         var pr = au.play();
         if (pr && pr.catch) pr.catch(fb);
         return;
