@@ -1,7 +1,7 @@
 /* Learn with Felix — offline service worker
    Pages: network-first (updates arrive, cache saves you offline).
-   Audio + icons: cache-first (they never change). */
-var CACHE = 'felix-cache-v2';
+   Audio + icons: cache-first (they never change — v3: Russian re-voiced, cache reset). */
+var CACHE = 'felix-cache-v3';
 var SHELL = ['./', './index.html', './tobe.html', './icon-192.png', './icon-512.png', './apple-touch-icon.png', './favicon.ico'];
 
 self.addEventListener('install', function(e){
