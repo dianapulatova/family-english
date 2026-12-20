@@ -3291,13 +3291,15 @@ var LESSONS_RUEN_ALPHA = RU_ALPHA.map(function(g, i){ return ruAlphaLesson('rual
         });
       }
       else if (step.type === 'dialogue'){
-        var lines = L.dialogue.map(function(d, i){
-          return '<div class="dlg-line ' + (d.who === 'A' ? 'a' : 'b') + '"><span class="who">' + (d.who === 'A' ? 'PERSON A' : 'PERSON B') + '</span>' + esc(d.en) + '<small>' + esc(d.uz) + '</small></div>';
-        }).join('');
-        body.innerHTML = '<div class="p-kicker">' + bi('Practice together','Birga mashq qiling') + '</div>' +
-          '<p class="p-sub">Read the dialogue OUT LOUD together. One person is A, one is B — then switch! Repeat 3 times.</p>' +
-          '<div class="dlg">' + lines + '</div>' +
-          '<button class="btn ghost" id="dlgListen" style="margin-top:8px;">🔊 Listen to the dialogue</button>';
+        // Role-play: Felix plays one part with his real voice, the learner
+        // SPEAKS the other part line by line — then they can switch roles.
+        if (!session.dlg) session.dlg = { i: 0, role: 'B' };
+        var dlg = session.dlg;
+        body.innerHTML = '<div class="p-kicker">' + bi('Talk with Felix 🎭','Felix bilan gaplashing 🎭') + '</div>' +
+          '<p class="p-sub">' + (dlg.role === 'B' ? bi('Felix starts — you answer as Person B. Speak out loud!','Felix boshlaydi — siz B bo\'lib javob bering. Ovoz chiqarib gapiring!') : bi('Your turn to lead — you are Person A now!','Endi siz boshlaysiz — siz A siz!')) + '</p>' +
+          '<div id="dlgChat"></div>' +
+          '<button class="btn ghost" id="dlgListen" style="margin-top:8px;">🔊 ' + bi('Listen to the dialogue','Dialogni tinglash') + '</button>' +
+          '<button class="btn ghost" id="dlgSwitch" style="margin-top:8px; margin-left:8px;">🔄 ' + bi('Switch roles','Rollarni almashtirish') + '</button>';
         $('dlgListen').addEventListener('click', function(){
           var lines2 = L.dialogue.slice();
           (function playNext(){
@@ -3305,7 +3307,85 @@ var LESSONS_RUEN_ALPHA = RU_ALPHA.map(function(g, i){ return ruAlphaLesson('rual
             speakText(lines2.shift().en, false, function(){ setTimeout(playNext, 250); });
           })();
         });
-        footBtn(bi('We did it!','Bajardik! ✓'), 'green', function(b){ gainXP(10, b); next(); });
+        $('dlgSwitch').addEventListener('click', function(){
+          session.dlg = { i: 0, role: dlg.role === 'B' ? 'A' : 'B' };
+          renderStep();
+        });
+        var chat = $('dlgChat');
+        function dlgBubble(who, d){
+          var row = document.createElement('div');
+          var mine = d.who === dlg.role;
+          row.style.cssText = 'display:flex; gap:8px; margin:10px 0; align-items:flex-start;' + (mine ? ' flex-direction:row-reverse;' : '');
+          if (!mine) row.innerHTML = '<div style="flex:0 0 40px;">' + mascotSVG(40) + '</div>';
+          var bub = document.createElement('div');
+          bub.style.cssText = 'max-width:80%; padding:10px 14px; border-radius:16px; font-size:17px; font-weight:700; line-height:1.35;' +
+            (mine ? ' background:#58cc02; color:#fff; border-top-right-radius:4px;' : ' background:var(--card); border:2px solid var(--line); border-top-left-radius:4px;');
+          bub.innerHTML = esc(d.en) + '<div style="font-size:13px; font-weight:600; opacity:.75; margin-top:2px;">' + esc(d.uz) + '</div>';
+          row.appendChild(bub); chat.appendChild(row);
+        }
+        function dlgRun(){
+          foot.innerHTML = '';
+          if (dlg.i >= L.dialogue.length){
+            footBtn(bi('We did it!','Bajardik! ✓'), 'green', function(b){ gainXP(10, b); next(); });
+            return;
+          }
+          var d = L.dialogue[dlg.i];
+          if (d.who !== dlg.role){
+            dlgBubble('felix', d);
+            dlg.i++;
+            speakText(d.en, false, function(){ setTimeout(dlgRun, 350); });
+            // safety: if audio callback never fires, do not stall the scene
+            setTimeout(function(){ if (session && session.dlg === dlg && dlg.i < L.dialogue.length && L.dialogue[dlg.i] && L.dialogue[dlg.i].who === dlg.role && !document.getElementById('dlgHint')) dlgRun(); }, 4000);
+          } else {
+            if (document.getElementById('dlgHint')) return; // already waiting on this line
+            var hint = document.createElement('div');
+            hint.className = 'phrase-card'; hint.id = 'dlgHint'; hint.style.margin = '12px 0 6px';
+            hint.innerHTML = '<div class="p-kicker">' + bi('Your line — say it:','Sizning replikangiz — ayting:') + '</div>' +
+              '<p class="phrase-en" style="font-size:21px;">' + esc(d.en) + '</p>' +
+              '<p class="phrase-uz">' + esc(d.uz) + '</p>' +
+              '<div class="listen-row"><button class="round-btn listen" id="dlgHear">' + IC.speaker + 'LISTEN</button>' +
+              '<button class="round-btn mic" id="dlgMic">' + IC.mic + 'SPEAK</button></div>' +
+              '<div class="heard" id="dlgHeard">' + bi('Listen, then say your line out loud!','Tinglang, keyin replikangizni ovoz chiqarib ayting!') + '</div>';
+            chat.appendChild(hint);
+            $('dlgHear').addEventListener('click', function(){ speakText(d.en, false); });
+            $('dlgMic').addEventListener('click', function(){ dlgRecognize(d, $('dlgHeard'), $('dlgMic')); });
+            var said = document.createElement('button');
+            said.className = 'btn ghost'; said.style.marginTop = '10px'; said.textContent = bi('I said it ✓','Aytdim ✓');
+            said.addEventListener('click', function(){ dlgSaid(d); });
+            foot.appendChild(said);
+          }
+          try { chat.scrollIntoView(false); } catch(e){}
+        }
+        function dlgSaid(d){
+          var hint = document.getElementById('dlgHint'); if (hint) hint.remove();
+          dlgBubble('me', d);
+          dlg.i++;
+          setTimeout(dlgRun, 500);
+        }
+        function dlgRecognize(d, heardEl, btnEl){
+          var target = String(d.en || '').replace(/\.\.\./g, ' ').replace(/\s+/g, ' ').trim();
+          var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+          if (!SR){ heardEl.textContent = bi('No voice checker on this phone — tap “I said it ✓”','Bu telefonda ovoz tekshiruvi yo\'q — “Aytdim ✓” ni bosing'); return; }
+          var rec = new SR(); rec.lang = course().recog; rec.interimResults = true; rec.maxAlternatives = 5;
+          btnEl.classList.add('recording'); heardEl.textContent = bi('Listening… 🎧','Eshitayapman… 🎧');
+          var done = false;
+          var wd = setTimeout(function(){ if (!done){ done = true; try { rec.stop(); } catch(e){} btnEl.classList.remove('recording'); heardEl.textContent = bi('Did not catch that — try again or tap “I said it ✓”','Eshitilmadi — qayta urining yoki “Aytdim ✓” ni bosing'); } }, 7000);
+          rec.onresult = function(ev){
+            if (done) return;
+            var ratio = 0;
+            try {
+              for (var ri = 0; ri < ev.results.length; ri++)
+                for (var j = 0; j < ev.results[ri].length; j++){
+                  var alt = ev.results[ri][j] && ev.results[ri][j].transcript ? ev.results[ri][j].transcript : '';
+                  var r = scoreSpeech(target, alt); if (r > ratio) ratio = r;
+                }
+            } catch(e){}
+            if (ratio >= 0.5){ done = true; clearTimeout(wd); try { rec.stop(); } catch(e){} btnEl.classList.remove('recording'); playSuccessSound(); dlgSaid(d); }
+          };
+          rec.onerror = function(){ if (!done){ done = true; clearTimeout(wd); btnEl.classList.remove('recording'); heardEl.textContent = bi('Voice checker hiccup — tap “I said it ✓”','Ovoz tekshiruvida xatolik — “Aytdim ✓” ni bosing'); } };
+          try { rec.start(); } catch(e){ btnEl.classList.remove('recording'); }
+        }
+        dlgRun();
       }
       else if (step.type === 'speak'){
         body.innerHTML = '<div class="p-kicker">🎤 Speaking challenge</div>' +
