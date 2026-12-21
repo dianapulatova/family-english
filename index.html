@@ -435,9 +435,9 @@
         <div class="card" id="friendCard" style="margin-bottom:14px;">
           <b style="font-size:16px;">🔍 Find people</b>
           <p style="color:var(--muted); font-weight:700; margin:6px 0 0; line-height:1.55; font-size:14.5px;">Search learners by name and send a friend request. When they accept, they join your leaderboard — even from their own phone.</p>
-          <div style="display:flex; gap:8px; margin-top:10px;">
-            <input id="friendQ" type="text" placeholder="Type a name… · Ism yozing…" autocomplete="off" style="flex:1; min-width:0; padding:12px 14px; border-radius:12px; border:2px solid var(--line); background:var(--card); color:var(--ink); font-size:16px; font-weight:700;">
-            <button class="btn" id="friendSearchBtn" style="padding:12px 18px;">Search</button>
+          <div style="margin-top:10px;">
+            <input id="friendQ" type="text" placeholder="Type a name… · Ism yozing…" autocomplete="off" style="display:block; width:100%; box-sizing:border-box; padding:13px 14px; border-radius:12px; border:2px solid var(--line); background:var(--card); color:var(--ink); font-size:16px; font-weight:700;">
+            <button class="btn" id="friendSearchBtn" style="display:block; width:100%; margin-top:10px; padding:13px 18px;">Search 🔍</button>
           </div>
           <div id="friendResults" style="margin-top:6px;"></div>
         </div>
@@ -2537,7 +2537,7 @@ var LESSONS_RUEN_ALPHA = RU_ALPHA.map(function(g, i){ return ruAlphaLesson('rual
       box.innerHTML = '<p style="color:var(--muted); font-weight:700; margin-top:8px;">Searching… 🔍</p>';
       authCall('searchnames', { name: me.name, code: authCodeFor(me), q: q }, function(resp){
         if (!resp || !resp.ok){
-          box.innerHTML = '<p style="color:var(--muted); font-weight:700; margin-top:8px;">' + ((resp && resp.error === 'unknown_action') ? 'Friend search is being switched on — try again soon ✨' : '⚠️ Search did not work — check your connection and try again') + '</p>';
+          box.innerHTML = '<p style="color:var(--muted); font-weight:700; margin-top:8px;">' + ((resp && resp.error === 'unknown_action') ? 'Friend search needs its one-time switch-on in the Google backend — Max has it ready, it takes a minute ⏳' : '⚠️ Search did not work — check your connection and try again') + '</p>';
           return;
         }
         if (!resp.results.length){ box.innerHTML = '<p style="color:var(--muted); font-weight:700; margin-top:8px;">Nobody found with that name yet. Ask them to open Learn with Felix and add their name first 🐱</p>'; return; }
