@@ -432,6 +432,16 @@
       <section class="view" id="view-board">
         <h2 class="section-title">Family Leaderboard</h2>
         <p class="section-sub">Everyone learns under their own name — so you can see each person's XP, streak, stars and lessons separately.</p>
+        <div class="card" id="friendCard" style="margin-bottom:14px;">
+          <b style="font-size:16px;">🔍 Find people</b>
+          <p style="color:var(--muted); font-weight:700; margin:6px 0 0; line-height:1.55; font-size:14.5px;">Search learners by name and send a friend request. When they accept, they join your leaderboard — even from their own phone.</p>
+          <div style="display:flex; gap:8px; margin-top:10px;">
+            <input id="friendQ" type="text" placeholder="Type a name… · Ism yozing…" autocomplete="off" style="flex:1; min-width:0; padding:12px 14px; border-radius:12px; border:2px solid var(--line); background:var(--card); color:var(--ink); font-size:16px; font-weight:700;">
+            <button class="btn" id="friendSearchBtn" style="padding:12px 18px;">Search</button>
+          </div>
+          <div id="friendResults" style="margin-top:6px;"></div>
+        </div>
+        <div id="reqRoot"></div>
         <div id="boardRoot"></div>
         <button class="btn ghost" id="addLearnerBtn" style="margin-bottom:14px;">+ Add a learner</button>
         <div class="card" style="margin-top:6px;">
@@ -2442,24 +2452,116 @@ var LESSONS_RUEN_ALPHA = RU_ALPHA.map(function(g, i){ return ruAlphaLesson('rual
     }
     function renderBoard(){
       var root = $('boardRoot'); root.innerHTML = '';
-      var arr = Object.keys(state.profiles).map(function(k){ return { key:k, p:state.profiles[k] }; });
-      if (!arr.length){
+      var rows = Object.keys(state.profiles).map(function(k){
+        var p = state.profiles[k];
+        return { name: p.name, xp: p.xp || 0, lessons: countDone(p), stars: totalStars(p), streak: p.streak || 0, color: p.color || 0, you: k === state.current, friend: false };
+      });
+      var me = P_();
+      var localNames = {}; rows.forEach(function(r){ localNames[r.name.toLowerCase()] = 1; });
+      ((me && me.friendsCache) || []).forEach(function(f){
+        if (localNames[String(f.name).toLowerCase()]) return;
+        rows.push({ name: f.name, xp: f.xp || 0, lessons: f.lessons || 0, stars: f.stars || 0, streak: f.streak || 0, color: f.color || 0, you: false, friend: true });
+      });
+      if (!rows.length){
         var empty = document.createElement('div');
         empty.className = 'card'; empty.style.marginBottom = '12px';
         empty.innerHTML = '<b style="font-size:16px;">No learners yet</b><p style="color:var(--muted); font-weight:700; margin:6px 0 0; line-height:1.55; font-size:14.5px;">Tap "+ Add a learner" below — each person adds their own name and gets their own progress here.</p>';
         root.appendChild(empty);
         return;
       }
-      arr.sort(function(a,b){ return b.p.xp - a.p.xp; });
+      rows.sort(function(a,b){ return b.xp - a.xp; });
       var medals = ['🥇','🥈','🥉'];
-      arr.forEach(function(row, i){
+      rows.forEach(function(row, i){
         var el = document.createElement('div');
-        el.className = 'lb-row' + (i===0 && row.p.xp>0 ? ' leader' : '');
+        el.className = 'lb-row' + (i===0 && row.xp>0 ? ' leader' : '');
         el.innerHTML = '<div class="rank">' + (medals[i] || (i+1)) + '</div>' +
-          '<span class="avatar ' + avatarCls(row.p) + '" style="width:46px;height:46px;font-size:20px;">' + letterOf(row.p.name) + '</span>' +
-          '<div class="who"><b>' + esc(row.p.name) + '</b> <span style="display:inline;color:var(--gold);font-weight:900;">' + (row.key===state.current ? '· YOU' : '') + '</span><span>Level ' + levelOf(row.p.xp) + ' · ' + countDone(row.p) + ' lessons done · ⭐ ' + totalStars(row.p) + ' stars · 🔥 ' + row.p.streak + ' day streak</span></div>' +
-          '<div class="xp-big">' + row.p.xp + '<span>XP</span></div>';
+          '<span class="avatar ' + avatarCls(row) + '" style="width:46px;height:46px;font-size:20px;">' + letterOf(row.name) + '</span>' +
+          '<div class="who"><b>' + esc(row.name) + '</b> <span style="display:inline;color:var(--gold);font-weight:900;">' + (row.you ? '· YOU' : (row.friend ? '· FRIEND 👥' : '')) + '</span><span>Level ' + levelOf(row.xp) + ' · ' + row.lessons + ' lessons done · ⭐ ' + row.stars + ' stars · 🔥 ' + row.streak + ' day streak</span></div>' +
+          '<div class="xp-big">' + row.xp + '<span>XP</span></div>';
         root.appendChild(el);
+      });
+    }
+    /* ==================== FRIENDS: search people, requests, cloud leaderboard ==================== */
+    function friendStatus(name){
+      var me = P_(); if (!me) return '';
+      var lname = String(name).toLowerCase();
+      if (((me.friendsCache) || []).some(function(f){ return String(f.name).toLowerCase() === lname; })) return 'friend';
+      if (((me.reqOut) || []).some(function(r){ return String(r.to).toLowerCase() === lname; })) return 'requested';
+      if (((me.reqIn) || []).some(function(r){ return String(r.from).toLowerCase() === lname; })) return 'incoming';
+      return '';
+    }
+    function renderRequests(){
+      var root = $('reqRoot'); if (!root) return; root.innerHTML = '';
+      var me = P_(); var inc = (me && me.reqIn) || [];
+      if (!inc.length) return;
+      var card = document.createElement('div');
+      card.className = 'card'; card.style.marginBottom = '14px'; card.style.border = '2px solid var(--gold)';
+      card.innerHTML = '<b style="font-size:16px;">👋 Friend requests</b>';
+      inc.forEach(function(r){
+        var row = document.createElement('div');
+        row.style.cssText = 'display:flex; align-items:center; gap:10px; margin-top:10px;';
+        row.innerHTML = '<span class="avatar ' + avatarCls({ name: r.from, color: 1 }) + '" style="width:40px;height:40px;font-size:17px;">' + letterOf(r.from) + '</span><div style="flex:1; font-weight:800;">' + esc(r.from) + '</div>';
+        var acc = document.createElement('button'); acc.className = 'btn'; acc.style.padding = '9px 14px'; acc.textContent = 'Accept ✓';
+        var dec = document.createElement('button'); dec.className = 'btn ghost'; dec.style.padding = '9px 14px'; dec.textContent = 'Decline';
+        acc.addEventListener('click', function(){ respondRequest(r.from, true); });
+        dec.addEventListener('click', function(){ respondRequest(r.from, false); });
+        row.appendChild(acc); row.appendChild(dec);
+        card.appendChild(row);
+      });
+      root.appendChild(card);
+    }
+    function respondRequest(from, accept){
+      var me = P_(); if (!me) return;
+      authCall('respondrequest', { name: me.name, code: authCodeFor(me), from: from, accept: accept ? '1' : '0' }, function(resp){
+        if (resp && resp.ok){ toast(accept ? '🎉 You are friends now!' : 'Request declined'); refreshFriends(true); }
+        else toast('⚠️ Could not do that — try again in a moment');
+      });
+    }
+    function refreshFriends(force){
+      var me = P_(); if (!me || !me.name) return;
+      var now = Date.now();
+      if (!force && window._friendsAt && now - window._friendsAt < 60000) { renderRequests(); return; }
+      window._friendsAt = now;
+      authCall('listfriends', { name: me.name, code: authCodeFor(me) }, function(resp){
+        if (resp && resp.ok){ me.friendsCache = resp.friends || []; save(); renderBoard(); }
+        else if (resp && resp.error === 'unknown_action'){ window._friendsOff = true; var fr = $('friendResults'); if (fr && !fr.innerHTML) fr.innerHTML = '<p style="color:var(--muted); font-weight:700; margin-top:8px;">Friend search is being switched on — try again soon ✨</p>'; }
+      });
+      authCall('listrequests', { name: me.name, code: authCodeFor(me) }, function(resp){
+        if (resp && resp.ok){ me.reqIn = resp.incoming || []; me.reqOut = resp.outgoing || []; save(); renderRequests(); }
+      });
+    }
+    function doFriendSearch(){
+      var me = P_(); if (!me){ toast('✏️ Add your name first!'); return; }
+      var q = ($('friendQ').value || '').trim();
+      var box = $('friendResults');
+      box.innerHTML = '<p style="color:var(--muted); font-weight:700; margin-top:8px;">Searching… 🔍</p>';
+      authCall('searchnames', { name: me.name, code: authCodeFor(me), q: q }, function(resp){
+        if (!resp || !resp.ok){
+          box.innerHTML = '<p style="color:var(--muted); font-weight:700; margin-top:8px;">' + ((resp && resp.error === 'unknown_action') ? 'Friend search is being switched on — try again soon ✨' : '⚠️ Search did not work — check your connection and try again') + '</p>';
+          return;
+        }
+        if (!resp.results.length){ box.innerHTML = '<p style="color:var(--muted); font-weight:700; margin-top:8px;">Nobody found with that name yet. Ask them to open Learn with Felix and add their name first 🐱</p>'; return; }
+        box.innerHTML = '';
+        resp.results.forEach(function(person){
+          var row = document.createElement('div');
+          row.style.cssText = 'display:flex; align-items:center; gap:10px; padding:9px 2px; border-bottom:1px solid var(--line);';
+          var st = friendStatus(person.name);
+          row.innerHTML = '<span class="avatar ' + avatarCls({ name: person.name, color: 2 }) + '" style="width:40px;height:40px;font-size:17px;">' + letterOf(person.name) + '</span>' +
+            '<div style="flex:1;"><b>' + esc(person.name) + '</b><div style="color:var(--muted); font-weight:700; font-size:13px;">' + (person.xp || 0) + ' XP · ' + (person.lessons || 0) + ' lessons</div></div>';
+          var btn = document.createElement('button');
+          btn.className = 'btn' + (st ? ' ghost' : ''); btn.style.padding = '9px 14px';
+          btn.textContent = st === 'friend' ? 'Friends ✓' : st === 'requested' ? 'Requested…' : st === 'incoming' ? 'Accept ✓' : 'Send request ➕';
+          if (!st) btn.addEventListener('click', function(){
+            btn.textContent = 'Sending…';
+            authCall('sendrequest', { name: me.name, code: authCodeFor(me), to: person.name }, function(r2){
+              if (r2 && r2.ok){ me.reqOut = me.reqOut || []; me.reqOut.push({ to: person.name, ts: Date.now() }); save(); btn.textContent = r2.status === 'accepted' ? 'Friends ✓' : 'Requested…'; btn.className = 'btn ghost'; toast('📨 Request sent to ' + person.name + '!'); refreshFriends(true); }
+              else { btn.textContent = 'Send request ➕'; toast('⚠️ Could not send — try again'); }
+            });
+          });
+          else if (st === 'incoming') btn.addEventListener('click', function(){ respondRequest(person.name, true); });
+          row.appendChild(btn);
+          box.appendChild(row);
+        });
       });
     }
     function renderDirPicker(){
@@ -2470,7 +2572,7 @@ var LESSONS_RUEN_ALPHA = RU_ALPHA.map(function(g, i){ return ruAlphaLesson('rual
         b.style.background = on ? '#2b6cb0' : '#ffffff'; b.style.color = on ? '#ffffff' : '#2b6cb0';
       });
     }
-    function renderAll(){ syncDir(); renderDirPicker(); renderTop(); renderHero(); renderPath(); renderBadges(); renderBoard(); renderRemindBtn(); }
+    function renderAll(){ syncDir(); renderDirPicker(); renderTop(); renderHero(); renderPath(); renderBadges(); renderBoard(); renderRequests(); renderRemindBtn(); }
 
     /* ==================== VIEWS & PROFILE ==================== */
     document.querySelectorAll('.nav-btn').forEach(function(btn){
@@ -2479,6 +2581,7 @@ var LESSONS_RUEN_ALPHA = RU_ALPHA.map(function(g, i){ return ruAlphaLesson('rual
         btn.classList.add('active');
         document.querySelectorAll('.view').forEach(function(v){ v.classList.remove('active'); });
         $('view-' + btn.getAttribute('data-view')).classList.add('active');
+        if (btn.getAttribute('data-view') === 'board'){ refreshFriends(false); renderRequests(); }
         window.scrollTo({ top:0 });
       });
     });
@@ -2594,6 +2697,8 @@ var LESSONS_RUEN_ALPHA = RU_ALPHA.map(function(g, i){ return ruAlphaLesson('rual
     }
     $('profileChip').addEventListener('click', openProfileModal);
     $('addLearnerBtn').addEventListener('click', openProfileModal);
+    $('friendSearchBtn').addEventListener('click', doFriendSearch);
+    $('friendQ').addEventListener('keydown', function(e){ if (e.key === 'Enter') doFriendSearch(); });
     $('addProfileBtn').addEventListener('click', addProfileFromForm);
     $('newName').addEventListener('keydown', function(ev){ if (ev.key === 'Enter'){ ev.preventDefault(); addProfileFromForm(); } });
     $('profileCloseBtn').addEventListener('click', function(){ $('profileModal').classList.remove('open'); });
