@@ -2913,7 +2913,7 @@ var LESSONS_RUEN_ALPHA = RU_ALPHA.map(function(g, i){ return ruAlphaLesson('rual
     }
     function talkRecognize(uPh, heardEl, btnEl){
       var target = String(uPh.en || '').replace(/\.\.\./g, ' ').replace(/\s+/g, ' ').trim();
-      var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      var SR = srUsable() ? (window.SpeechRecognition || window.webkitSpeechRecognition) : null;
       if (!SR){ heardEl.textContent = bi('No voice checker on this phone — tap “I said it ✓”','Bu telefonda ovoz tekshiruvi yo\'q — “Aytdim ✓” ni bosing'); return; }
       var rec = new SR(); if (talk) talk.recog = rec;
       rec.lang = course().recog; rec.interimResults = true; rec.maxAlternatives = 5;
@@ -3390,7 +3390,7 @@ var LESSONS_RUEN_ALPHA = RU_ALPHA.map(function(g, i){ return ruAlphaLesson('rual
         }
         function dlgRecognize(d, heardEl, btnEl){
           var target = String(d.en || '').replace(/\.\.\./g, ' ').replace(/\s+/g, ' ').trim();
-          var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+          var SR = srUsable() ? (window.SpeechRecognition || window.webkitSpeechRecognition) : null;
           if (!SR){ heardEl.textContent = bi('No voice checker on this phone — tap “I said it ✓”','Bu telefonda ovoz tekshiruvi yo\'q — “Aytdim ✓” ni bosing'); return; }
           var rec = new SR(); rec.lang = course().recog; rec.interimResults = true; rec.maxAlternatives = 5;
           btnEl.classList.add('recording'); heardEl.textContent = bi('Listening… 🎧','Eshitayapman… 🎧');
@@ -3505,12 +3505,28 @@ var LESSONS_RUEN_ALPHA = RU_ALPHA.map(function(g, i){ return ruAlphaLesson('rual
         if (b && !b._autoClicked){ b._autoClicked = true; b.click(); }
       }, 850);
     }
+    /* Diana, Dec 20 2026 (second mic fix): her prompts were coming from the
+       speech-recognition checker, not the recorder. Inside iPhone in-app
+       browsers, iOS re-asks mic permission on EVERY recognition start and no
+       website can make it remember. In those browsers we skip the checker
+       and use record-and-listen on the warm shared stream instead (asks
+       once per visit). Real Safari and the home-screen app keep the checker:
+       there, Allow is remembered. */
+    function srUsable(){
+      if (window._srBlocked) return false;
+      var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR) return false;
+      var ua = navigator.userAgent || '';
+      var ios = /iPhone|iPad|iPod/.test(ua);
+      if (ios && !window.navigator.standalone && !/Version\/[\d.]+.*Safari/.test(ua)) return false;
+      return true;
+    }
     function startRecognition(target, heardEl, btnEl, isChallenge){
       ensureAudio();
       if (srActive){ srReset(btnEl); heardEl.textContent = '🎤 Stopped. Tap SPEAK when you are ready!'; heardEl.className = 'heard'; return; } // second tap stops listening
       if (recState){ finishRecording(); return; } // a second SPEAK tap stops the recording early
       if (recPending) return;
-      var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      var SR = srUsable() ? (window.SpeechRecognition || window.webkitSpeechRecognition) : null;
       if (!SR){
         // No speech recognition on this phone/browser — SPEAK still works:
         // record & compare if a microphone API exists, otherwise guided mode.
@@ -3588,6 +3604,7 @@ var LESSONS_RUEN_ALPHA = RU_ALPHA.map(function(g, i){ return ruAlphaLesson('rual
         var err = ev && ev.error ? ev.error : '';
         srReset(btnEl);
         if (err === 'not-allowed' || err === 'service-not-allowed' || err === 'audio-capture'){
+          window._srBlocked = true;
           // mic blocked for recognition — use the recorder or guided mode instead of a dead end
           if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia && typeof MediaRecorder !== 'undefined'){
             startRecordingFallback(target, heardEl, btnEl, isChallenge);
