@@ -3028,15 +3028,17 @@ var LESSONS_RUEN_ALPHA = RU_ALPHA.map(function(g, i){ return ruAlphaLesson('rual
       var wd = setTimeout(function(){ if (!done){ done = true; try { rec.stop(); } catch(e){} btnEl.classList.remove('recording'); heardEl.textContent = bi('Did not catch that — try again or tap “I said it ✓”','Eshitilmadi — qayta urining yoki “Aytdim ✓” ni bosing'); } }, 7000);
       rec.onresult = function(ev){
         if (done) return;
-        var ratio = 0;
+        var ratio = 0, anyFinal = false;
         try {
-          for (var ri = 0; ri < ev.results.length; ri++)
+          for (var ri = 0; ri < ev.results.length; ri++){
+            if (ev.results[ri].isFinal) anyFinal = true;
             for (var j = 0; j < ev.results[ri].length; j++){
               var alt = ev.results[ri][j] && ev.results[ri][j].transcript ? ev.results[ri][j].transcript : '';
               var r = scoreSpeech(target, alt); if (r > ratio) ratio = r;
             }
+          }
         } catch(e){}
-        if (ratio >= 0.5){ done = true; clearTimeout(wd); try { rec.stop(); } catch(e){} btnEl.classList.remove('recording'); talkAnswer(uPh, true); }
+        if (speechPass(ratio, anyFinal)){ done = true; clearTimeout(wd); try { rec.stop(); } catch(e){} btnEl.classList.remove('recording'); talkAnswer(uPh, true); }
       };
       rec.onerror = function(){ if (!done){ done = true; clearTimeout(wd); btnEl.classList.remove('recording'); heardEl.textContent = bi('Voice checker hiccup — tap “I said it ✓”','Ovoz tekshiruvida xatolik — “Aytdim ✓” ni bosing'); } };
       try { rec.start(); } catch(e){ btnEl.classList.remove('recording'); }
@@ -3503,15 +3505,17 @@ var LESSONS_RUEN_ALPHA = RU_ALPHA.map(function(g, i){ return ruAlphaLesson('rual
           var wd = setTimeout(function(){ if (!done){ done = true; try { rec.stop(); } catch(e){} btnEl.classList.remove('recording'); heardEl.textContent = bi('Did not catch that — try again or tap “I said it ✓”','Eshitilmadi — qayta urining yoki “Aytdim ✓” ni bosing'); } }, 7000);
           rec.onresult = function(ev){
             if (done) return;
-            var ratio = 0;
+            var ratio = 0, anyFinal = false;
             try {
-              for (var ri = 0; ri < ev.results.length; ri++)
+              for (var ri = 0; ri < ev.results.length; ri++){
+                if (ev.results[ri].isFinal) anyFinal = true;
                 for (var j = 0; j < ev.results[ri].length; j++){
                   var alt = ev.results[ri][j] && ev.results[ri][j].transcript ? ev.results[ri][j].transcript : '';
                   var r = scoreSpeech(target, alt); if (r > ratio) ratio = r;
                 }
+              }
             } catch(e){}
-            if (ratio >= 0.5){ done = true; clearTimeout(wd); try { rec.stop(); } catch(e){} btnEl.classList.remove('recording'); playSuccessSound(); dlgSaid(d); }
+            if (speechPass(ratio, anyFinal)){ done = true; clearTimeout(wd); try { rec.stop(); } catch(e){} btnEl.classList.remove('recording'); playSuccessSound(); dlgSaid(d); }
           };
           rec.onerror = function(){ if (!done){ done = true; clearTimeout(wd); btnEl.classList.remove('recording'); heardEl.textContent = bi('Voice checker hiccup — tap “I said it ✓”','Ovoz tekshiruvida xatolik — “Aytdim ✓” ni bosing'); } };
           try { rec.start(); } catch(e){ btnEl.classList.remove('recording'); }
@@ -3601,15 +3605,20 @@ var LESSONS_RUEN_ALPHA = RU_ALPHA.map(function(g, i){ return ruAlphaLesson('rual
         navigator.clipboard.writeText(text + ' ' + url).then(function(){ toast(enOnlyUi() ? 'Link copied \u2014 share it with someone you love \uD83E\uDD0D' : 'Havola nusxalandi \u2014 yaqinlaringizga ulashing \uD83E\uDD0D'); }).catch(function(){ toast(url); });
       } else { toast(url); }
     }
-    function speakAutoAdvance(){
+    function speakAutoAdvance(){ speakAdvanceAfter(850); }
+    function speakAdvanceAfter(ms){
       if (!session) return;
       var si = session.i;
       setTimeout(function(){
         if (!session || session.i !== si) return;
         var b = $('pFoot') ? $('pFoot').querySelector('button') : null;
         if (b && !b._autoClicked){ b._autoClicked = true; b.click(); }
-      }, 850);
+      }, ms);
     }
+    /* Diana, Dec 20 2026: "make sure it hears correctly then moves to next card."
+       Interim (still-speaking) transcripts are guesses — only a near-perfect
+       interim match passes early; a finished sentence passes at 0.6. */
+    function speechPass(ratio, isFinal){ return ratio >= (isFinal ? 0.6 : 0.85); }
     /* Diana, Dec 20 2026 (second mic fix): her prompts were coming from the
        speech-recognition checker, not the recorder. Inside iPhone in-app
        browsers, iOS re-asks mic permission on EVERY recognition start and no
@@ -3668,7 +3677,7 @@ var LESSONS_RUEN_ALPHA = RU_ALPHA.map(function(g, i){ return ruAlphaLesson('rual
           }
         } catch(e){ said = ''; }
         var akey = target;
-        if (ratio >= 0.5){
+        if (speechPass(ratio, gotFinal)){
           srDone = true;
           if (srWatchdog){ clearTimeout(srWatchdog); srWatchdog = null; }
           srActive = false;
@@ -3816,6 +3825,13 @@ var LESSONS_RUEN_ALPHA = RU_ALPHA.map(function(g, i){ return ruAlphaLesson('rual
       replay.addEventListener('click', function(){ speakText(rs.target, false); });
       rs.heardEl.appendChild(label); rs.heardEl.appendChild(audio); rs.heardEl.appendChild(replay);
       if (rs.isChallenge && session) session.speakBonus = true;
+      /* Diana, Dec 20 2026: record-mode must also move on by itself — play her
+         recording back, then advance when it ends (4s safety if it cannot play). */
+      var advanced = false;
+      var goNext = function(){ if (advanced) return; advanced = true; speakAdvanceAfter(400); };
+      audio.addEventListener('ended', goNext);
+      setTimeout(goNext, 4000);
+      try { var pp = audio.play(); if (pp && pp.catch) pp.catch(function(){}); } catch(e){}
     }
     function guidedSpeak(target, heardEl, btnEl, isChallenge){
       speakText(target, false);
