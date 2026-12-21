@@ -511,7 +511,8 @@
         <h2 id="profileModalTitle">Who is learning?</h2>
         <p id="profileModalSub">Each person learns under their own name, with their own XP, streak and badges on this phone.</p>
         <div class="profile-list" id="profileList"></div>
-        <div class="add-box">
+        <button class="btn ghost hidden" id="addToggleBtn" style="margin-top:4px;">✏️ New learner? Add a name</button>
+        <div class="add-box" id="addBox">
           <label for="newName" id="addBoxTitle">✏️ Add your name to start</label>
           <input class="name-input" id="newName" type="text" maxlength="24" autocomplete="off" placeholder="Your name — Ismingiz" />
           <input class="name-input" id="newPassword" type="password" maxlength="32" autocomplete="new-password" placeholder="Password (optional) — Parol (ixtiyoriy)" style="margin-top:10px;" />
@@ -2626,6 +2627,12 @@ var LESSONS_RUEN_ALPHA = RU_ALPHA.map(function(g, i){ return ruAlphaLesson('rual
         : 'Tap your name to continue — or add a new name below. Each person\'s progress stays separate.';
       $('addBoxTitle').textContent = keys.length === 0 ? '✏️ Add your name to start' : '✏️ New learner? Add your name';
       $('profileCloseBtn').classList.toggle('hidden', !hasProfile());
+      /* Diana, Dec 21 2026: if someone is already signed in on this phone, the
+         new-learner form stays tucked away behind one tap — the page is just
+         their profile + Close. First-run (no profiles) keeps the form open. */
+      var signedIn = hasProfile();
+      $('addBox').classList.toggle('hidden', signedIn);
+      $('addToggleBtn').classList.toggle('hidden', !signedIn);
       renderAccountBox();
       var list = $('profileList'); list.innerHTML = '';
       keys.map(function(k){ return { key:k, p:state.profiles[k] }; })
@@ -2702,6 +2709,7 @@ var LESSONS_RUEN_ALPHA = RU_ALPHA.map(function(g, i){ return ruAlphaLesson('rual
     $('addProfileBtn').addEventListener('click', addProfileFromForm);
     $('newName').addEventListener('keydown', function(ev){ if (ev.key === 'Enter'){ ev.preventDefault(); addProfileFromForm(); } });
     $('profileCloseBtn').addEventListener('click', function(){ $('profileModal').classList.remove('open'); });
+    $('addToggleBtn').addEventListener('click', function(){ $('addBox').classList.remove('hidden'); $('addToggleBtn').classList.add('hidden'); setTimeout(function(){ try { $('newName').focus(); } catch(e){} }, 150); });
       $('dirEnBtn').addEventListener('click', function(){ setDir('en'); });
       $('dirUzBtn').addEventListener('click', function(){ setDir('uz'); });
       $('dirArBtn').addEventListener('click', function(){ setDir('ar'); });
