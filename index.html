@@ -511,6 +511,7 @@
         <h2 id="profileModalTitle">Who is learning?</h2>
         <p id="profileModalSub">Each person learns under their own name, with their own XP, streak and badges on this phone.</p>
         <div class="profile-list" id="profileList"></div>
+        <div id="langProgress"></div>
         <button class="btn ghost hidden" id="addToggleBtn" style="margin-top:4px;">✏️ New learner? Add a name</button>
         <div class="add-box" id="addBox">
           <label for="newName" id="addBoxTitle">✏️ Add your name to start</label>
@@ -2633,6 +2634,7 @@ var LESSONS_RUEN_ALPHA = RU_ALPHA.map(function(g, i){ return ruAlphaLesson('rual
       var signedIn = hasProfile();
       $('addBox').classList.toggle('hidden', signedIn);
       $('addToggleBtn').classList.toggle('hidden', !signedIn);
+      renderLangProgress();
       renderAccountBox();
       var list = $('profileList'); list.innerHTML = '';
       keys.map(function(k){ return { key:k, p:state.profiles[k] }; })
@@ -2659,6 +2661,43 @@ var LESSONS_RUEN_ALPHA = RU_ALPHA.map(function(g, i){ return ruAlphaLesson('rual
           });
           list.appendChild(b);
         });
+    }
+    /* Diana, Dec 22 2026: per-language progress for the current profile,
+       grouped by the language being learned (both French courses count as
+       one French line). Only languages with at least one finished lesson. */
+    var LANG_GROUPS = [
+      { flag:'\uD83C\uDDEB\uD83C\uDDF7', name:'French',  dirs:['fr','fren'] },
+      { flag:'\uD83C\uDDFA\uD83C\uDDF8', name:'English', dirs:['en'] },
+      { flag:'\uD83C\uDDFA\uD83C\uDDFF', name:'Uzbek',   dirs:['uz'] },
+      { flag:'\uD83C\uDDF8\uD83C\uDDE6', name:'Arabic',  dirs:['ar','aren'] },
+      { flag:'\uD83C\uDDF7\uD83C\uDDFA', name:'Russian', dirs:['ruen'] }
+    ];
+    function renderLangProgress(){
+      var el = $('langProgress'); if (!el) return;
+      if (!hasProfile()){ el.innerHTML = ''; return; }
+      var p = P_(); var done = p.done || {};
+      var rows = [];
+      LANG_GROUPS.forEach(function(g){
+        var n = 0, stars = 0, total = 0;
+        g.dirs.forEach(function(d){
+          var c = COURSES[d]; if (!c) return;
+          c.lessons().forEach(function(L){
+            total++;
+            if (done[L.id]){ n++; stars += (done[L.id].stars || 0); }
+          });
+        });
+        if (n > 0) rows.push({ flag:g.flag, name:g.name, n:n, stars:stars, total:total });
+      });
+      if (!rows.length){ el.innerHTML = ''; return; }
+      rows.sort(function(a,b){ return b.n - a.n; });
+      var html = '<div style="background:var(--card); border:2px solid var(--line); border-radius:18px; padding:12px 14px; margin-top:12px;">' +
+        '<div style="font-weight:900; font-size:14.5px; margin-bottom:8px;">\uD83C\uDF0D My languages</div>';
+      rows.forEach(function(r){
+        html += '<div style="display:flex; justify-content:space-between; align-items:center; padding:5px 0; font-size:14px;">' +
+          '<span style="font-weight:800;">' + r.flag + ' ' + r.name + '</span>' +
+          '<span style="color:var(--muted); font-weight:700;">' + r.n + ' of ' + r.total + ' lessons · \u2B50 ' + r.stars + '</span></div>';
+      });
+      el.innerHTML = html + '</div>';
     }
     function openProfileModal(){
       renderProfilePicker();
