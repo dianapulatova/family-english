@@ -2621,10 +2621,14 @@ var LESSONS_RUEN_ALPHA = RU_ALPHA.map(function(g, i){ return ruAlphaLesson('rual
       var keys = Object.keys(state.profiles);
       selectedColor = keys.length % SWATCH_GRADIENTS.length;
       buildSwatches();
-      $('profileModalTitle').textContent = keys.length === 0 ? 'Welcome! What is your name?' : 'Who is learning?';
+      /* Diana, Dec 22 2026: when someone is already in, the page greets them
+         by name — "Hi, Diana 👋 / Here's how far you've come." (her pick,
+         the identity + progress framing). Welcome/first-run text unchanged. */
+      var current = hasProfile() ? P_() : null;
+      $('profileModalTitle').textContent = keys.length === 0 ? 'Welcome! What is your name?' : (current ? 'Hi, ' + current.name + ' 👋' : 'Who is learning?');
       $('profileModalSub').textContent = keys.length === 0
         ? 'Everyone starts by adding their name. Your XP, streak, stars and lessons are saved under your name only — separate from everyone else.'
-        : 'Tap your name to continue. Each person\'s progress stays separate.';
+        : (current ? 'Here\'s how far you\'ve come.' : 'Tap your name to continue. Each person\'s progress stays separate.');
       $('addBoxTitle').textContent = keys.length === 0 ? '✏️ Add your name to start' : '✏️ New learner? Add your name';
       $('profileCloseBtn').classList.toggle('hidden', !hasProfile());
       /* Diana, Dec 21 2026: if someone is already signed in on this phone, the
