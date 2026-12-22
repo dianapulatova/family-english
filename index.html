@@ -512,7 +512,6 @@
         <p id="profileModalSub">Each person learns under their own name, with their own XP, streak and badges on this phone.</p>
         <div class="profile-list" id="profileList"></div>
         <div id="langProgress"></div>
-        <button class="btn ghost hidden" id="addToggleBtn" style="margin-top:4px;">✏️ New learner? Add a name</button>
         <div class="add-box" id="addBox">
           <label for="newName" id="addBoxTitle">✏️ Add your name to start</label>
           <input class="name-input" id="newName" type="text" maxlength="24" autocomplete="off" placeholder="Your name — Ismingiz" />
@@ -2631,9 +2630,9 @@ var LESSONS_RUEN_ALPHA = RU_ALPHA.map(function(g, i){ return ruAlphaLesson('rual
       /* Diana, Dec 21 2026: if someone is already signed in on this phone, the
          new-learner form stays tucked away behind one tap — the page is just
          their profile + Close. First-run (no profiles) keeps the form open. */
-      var signedIn = hasProfile();
-      $('addBox').classList.toggle('hidden', signedIn);
-      $('addToggleBtn').classList.toggle('hidden', !signedIn);
+      /* Dec 22 2026: Diana removed the toggle too — for signed-in users the
+         add-learner form never appears on this page at all. */
+      $('addBox').classList.toggle('hidden', hasProfile());
       renderLangProgress();
       renderAccountBox();
       var list = $('profileList'); list.innerHTML = '';
@@ -2748,7 +2747,6 @@ var LESSONS_RUEN_ALPHA = RU_ALPHA.map(function(g, i){ return ruAlphaLesson('rual
     $('addProfileBtn').addEventListener('click', addProfileFromForm);
     $('newName').addEventListener('keydown', function(ev){ if (ev.key === 'Enter'){ ev.preventDefault(); addProfileFromForm(); } });
     $('profileCloseBtn').addEventListener('click', function(){ $('profileModal').classList.remove('open'); });
-    $('addToggleBtn').addEventListener('click', function(){ $('addBox').classList.remove('hidden'); $('addToggleBtn').classList.add('hidden'); setTimeout(function(){ try { $('newName').focus(); } catch(e){} }, 150); });
       $('dirEnBtn').addEventListener('click', function(){ setDir('en'); });
       $('dirUzBtn').addEventListener('click', function(){ setDir('uz'); });
       $('dirArBtn').addEventListener('click', function(){ setDir('ar'); });
@@ -2962,11 +2960,9 @@ var LESSONS_RUEN_ALPHA = RU_ALPHA.map(function(g, i){ return ruAlphaLesson('rual
           openAuth('login', p);
         });
       } else {
-        b.textContent = '🔑 Add a password to my profile — Parol qo\'yish';
-        b.addEventListener('click', function(){
-          $('profileModal').classList.remove('open');
-          openAuth('register', p);
-        });
+        /* Diana, Dec 22 2026: no "add a password" pitch on this page —
+           passwordless profiles just see their profile and languages. */
+        return;
       }
       box.appendChild(b);
     }
