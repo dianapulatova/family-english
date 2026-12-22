@@ -3678,15 +3678,24 @@ var LESSONS_RUEN_ALPHA = RU_ALPHA.map(function(g, i){ return ruAlphaLesson('rual
       if (ios && !window.navigator.standalone && !/Version\/[\d.]+.*Safari/.test(ua)) return false;
       return true;
     }
+    /* Diana, Dec 22 2026: French lessons use record-and-playback SPEAK —
+       she wants to hear her own voice back. In fr/fren the SPEAK button
+       records, plays the learner back, then advances (no live checker). */
+    function frenchRecMode(){
+      var p = state.profiles[state.current];
+      var d = (p && p.dir) || 'en';
+      return d === 'fr' || d === 'fren';
+    }
     function startRecognition(target, heardEl, btnEl, isChallenge){
       ensureAudio();
       if (srActive){ srReset(btnEl); heardEl.textContent = '🎤 Stopped. Tap SPEAK when you are ready!'; heardEl.className = 'heard'; return; } // second tap stops listening
       if (recState){ finishRecording(); return; } // a second SPEAK tap stops the recording early
       if (recPending) return;
       var SR = srUsable() ? (window.SpeechRecognition || window.webkitSpeechRecognition) : null;
-      if (!SR){
+      if (!SR || frenchRecMode()){
         // No speech recognition on this phone/browser — SPEAK still works:
         // record & compare if a microphone API exists, otherwise guided mode.
+        // (French lessons always take this record-and-playback path.)
         if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia && typeof MediaRecorder !== 'undefined'){
           startRecordingFallback(target, heardEl, btnEl, isChallenge);
         } else {
@@ -3859,7 +3868,9 @@ var LESSONS_RUEN_ALPHA = RU_ALPHA.map(function(g, i){ return ruAlphaLesson('rual
       rs.heardEl.className = 'heard good';
       rs.heardEl.innerHTML = '';
       var label = document.createElement('div');
-      label.textContent = enOnlyUi() ? '✅ That is YOU! Listen to yourself — then tap below to hear the phrase again.' : '✅ That is YOU! Listen to yourself — then tap below to hear the phrase again. Bu sizning ovozingiz!';
+      label.textContent = frenchRecMode()
+        ? (enOnlyUi() ? '✅ That is YOU! Listen to yourself — tap Next when you are ready.' : '✅ That is YOU! Listen to yourself — tap Next when you are ready. Bu sizning ovozingiz!')
+        : (enOnlyUi() ? '✅ That is YOU! Listen to yourself — then tap below to hear the phrase again.' : '✅ That is YOU! Listen to yourself — then tap below to hear the phrase again. Bu sizning ovozingiz!');
       var audio = document.createElement('audio');
       audio.controls = true; audio.src = url;
       var replay = document.createElement('button');
@@ -3868,12 +3879,22 @@ var LESSONS_RUEN_ALPHA = RU_ALPHA.map(function(g, i){ return ruAlphaLesson('rual
       replay.addEventListener('click', function(){ speakText(rs.target, false); });
       rs.heardEl.appendChild(label); rs.heardEl.appendChild(audio); rs.heardEl.appendChild(replay);
       if (rs.isChallenge && session) session.speakBonus = true;
-      /* Diana, Dec 20 2026: record-mode must also move on by itself — play her
-         recording back, then advance when it ends (4s safety if it cannot play). */
-      var advanced = false;
-      var goNext = function(){ if (advanced) return; advanced = true; speakAdvanceAfter(400); };
-      audio.addEventListener('ended', goNext);
-      setTimeout(goNext, 4000);
+      if (frenchRecMode()){
+        /* Diana, Dec 22 2026: French lessons do NOT move on by themselves —
+           she listens, replays as much as she wants, and taps Next herself. */
+        var nextBtn = document.createElement('button');
+        nextBtn.className = 'btn'; nextBtn.style.marginTop = '10px';
+        nextBtn.textContent = bi('Next →','Keyingi →');
+        nextBtn.addEventListener('click', function(){ speakAdvanceAfter(0); });
+        rs.heardEl.appendChild(nextBtn);
+      } else {
+        /* Diana, Dec 20 2026: record-mode must also move on by itself — play her
+           recording back, then advance when it ends (4s safety if it cannot play). */
+        var advanced = false;
+        var goNext = function(){ if (advanced) return; advanced = true; speakAdvanceAfter(400); };
+        audio.addEventListener('ended', goNext);
+        setTimeout(goNext, 4000);
+      }
       try { var pp = audio.play(); if (pp && pp.catch) pp.catch(function(){}); } catch(e){}
     }
     function guidedSpeak(target, heardEl, btnEl, isChallenge){
