@@ -3065,6 +3065,15 @@ var LESSONS_RUEN_ALPHA = RU_ALPHA.map(function(g, i){ return ruAlphaLesson('rual
     }
     function talkRecognize(uPh, heardEl, btnEl){
       var target = String(uPh.en || '').replace(/\.\.\./g, ' ').replace(/\s+/g, ' ').trim();
+      if (recState){ finishRecording(); return; }
+      if (frenchRecMode()){
+        if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia && typeof MediaRecorder !== 'undefined'){
+          startRecordingFallback(target, heardEl, btnEl, false, function(){ talkAnswer(uPh, true); });
+        } else {
+          guidedSpeak(target, heardEl, btnEl, false, function(){ talkAnswer(uPh, true); });
+        }
+        return;
+      }
       var SR = srUsable() ? (window.SpeechRecognition || window.webkitSpeechRecognition) : null;
       if (!SR){ heardEl.textContent = bi('No voice checker on this phone — tap “I said it ✓”','Bu telefonda ovoz tekshiruvi yo\'q — “Aytdim ✓” ni bosing'); return; }
       var rec = new SR(); if (talk) talk.recog = rec;
@@ -3544,6 +3553,15 @@ var LESSONS_RUEN_ALPHA = RU_ALPHA.map(function(g, i){ return ruAlphaLesson('rual
         }
         function dlgRecognize(d, heardEl, btnEl){
           var target = String(d.en || '').replace(/\.\.\./g, ' ').replace(/\s+/g, ' ').trim();
+          if (recState){ finishRecording(); return; }
+          if (frenchRecMode()){
+            if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia && typeof MediaRecorder !== 'undefined'){
+              startRecordingFallback(target, heardEl, btnEl, false, function(){ dlgSaid(d); });
+            } else {
+              guidedSpeak(target, heardEl, btnEl, false, function(){ dlgSaid(d); });
+            }
+            return;
+          }
           var SR = srUsable() ? (window.SpeechRecognition || window.webkitSpeechRecognition) : null;
           if (!SR){ heardEl.textContent = bi('No voice checker on this phone — tap “I said it ✓”','Bu telefonda ovoz tekshiruvi yo\'q — “Aytdim ✓” ni bosing'); return; }
           var rec = new SR(); rec.lang = course().recog; rec.interimResults = true; rec.maxAlternatives = 5;
@@ -3826,13 +3844,13 @@ var LESSONS_RUEN_ALPHA = RU_ALPHA.map(function(g, i){ return ruAlphaLesson('rual
       _micStreamP.then(function(){}, function(){ _micStreamP = null; });
       return _micStreamP;
     }
-    function startRecordingFallback(target, heardEl, btnEl, isChallenge){
+    function startRecordingFallback(target, heardEl, btnEl, isChallenge, onNext){
       recPending = true;
       heardEl.textContent = '🎙 One moment — getting the microphone ready… Mikrofon tayyorlanmoqda…';
       heardEl.className = 'heard';
       var settled = false;
       var pendTimer = setTimeout(function(){
-        if (!settled){ settled = true; recPending = false; guidedSpeak(target, heardEl, btnEl, isChallenge); }
+        if (!settled){ settled = true; recPending = false; guidedSpeak(target, heardEl, btnEl, isChallenge, onNext); }
       }, 6000); // if the mic prompt hangs (in-app browsers), never leave SPEAK frozen
       getMicStream().then(function(stream){
         clearTimeout(pendTimer);
@@ -3842,13 +3860,13 @@ var LESSONS_RUEN_ALPHA = RU_ALPHA.map(function(g, i){ return ruAlphaLesson('rual
         var mr = null;
         try { mr = new MediaRecorder(stream); } catch(e){ mr = null; }
         if (!mr){
-          guidedSpeak(target, heardEl, btnEl, isChallenge);
+          guidedSpeak(target, heardEl, btnEl, isChallenge, onNext);
           return;
         }
-        recState = { mr:mr, stream:stream, chunks:[], btnEl:btnEl, heardEl:heardEl, target:target, isChallenge:isChallenge, timer:null };
+        recState = { mr:mr, stream:stream, chunks:[], btnEl:btnEl, heardEl:heardEl, target:target, isChallenge:isChallenge, onNext:onNext || null, timer:null };
         mr.ondataavailable = function(ev){ if (recState && ev.data && ev.data.size) recState.chunks.push(ev.data); };
         mr.onstop = completeRecording;
-        try { mr.start(); } catch(e){ cancelRecording(); guidedSpeak(target, heardEl, btnEl, isChallenge); return; }
+        try { mr.start(); } catch(e){ cancelRecording(); guidedSpeak(target, heardEl, btnEl, isChallenge, onNext); return; }
         btnEl.classList.add('recording');
         heardEl.textContent = enOnlyUi() ? '🎙 Recording… say it out loud! Tap SPEAK to stop.' : '🎙 Recording… say it out loud! Tap SPEAK to stop. — Yozib olinmoqda: ovoz chiqarib ayting!';
         heardEl.className = 'heard try';
@@ -3858,7 +3876,7 @@ var LESSONS_RUEN_ALPHA = RU_ALPHA.map(function(g, i){ return ruAlphaLesson('rual
         if (settled) return;
         settled = true;
         recPending = false;
-        guidedSpeak(target, heardEl, btnEl, isChallenge);
+        guidedSpeak(target, heardEl, btnEl, isChallenge, onNext);
       });
     }
     function completeRecording(){
@@ -3889,7 +3907,7 @@ var LESSONS_RUEN_ALPHA = RU_ALPHA.map(function(g, i){ return ruAlphaLesson('rual
         var nextBtn = document.createElement('button');
         nextBtn.className = 'btn'; nextBtn.style.marginTop = '10px';
         nextBtn.textContent = bi('Next →','Keyingi →');
-        nextBtn.addEventListener('click', function(){ speakAdvanceAfter(0); });
+        nextBtn.addEventListener('click', function(){ if (rs.onNext) rs.onNext(); else speakAdvanceAfter(0); });
         rs.heardEl.appendChild(nextBtn);
       } else {
         /* Diana, Dec 20 2026: record-mode must also move on by itself — play her
@@ -3901,16 +3919,29 @@ var LESSONS_RUEN_ALPHA = RU_ALPHA.map(function(g, i){ return ruAlphaLesson('rual
       }
       try { var pp = audio.play(); if (pp && pp.catch) pp.catch(function(){}); } catch(e){}
     }
-    function guidedSpeak(target, heardEl, btnEl, isChallenge){
+    function guidedSpeak(target, heardEl, btnEl, isChallenge, onNext){
       speakText(target, false);
       heardEl.className = 'heard say-now';
       heardEl.textContent = enOnlyUi() ? '🗣 Say it out loud now!' : '🗣 Say it out loud now! — Ovoz chiqarib ayting!';
       setTimeout(function(){
         heardEl.className = 'heard good';
         playSuccessSound();
-        heardEl.textContent = enOnlyUi() ? '✅ Good!' : '✅ Good! — Yaxshi!';
         if (isChallenge && session) session.speakBonus = true;
-        speakAutoAdvance();
+        if (frenchRecMode()){
+          /* Diana, Dec 22 2026: French never moves on by itself, even when
+             the microphone is unavailable — she taps Next herself. */
+          heardEl.innerHTML = '';
+          var glabel = document.createElement('div');
+          glabel.textContent = enOnlyUi() ? '✅ Good! Tap Next when you are ready.' : '✅ Good! Tap Next when you are ready. Yaxshi!';
+          var gnext = document.createElement('button');
+          gnext.className = 'btn'; gnext.style.marginTop = '10px';
+          gnext.textContent = bi('Next →','Keyingi →');
+          gnext.addEventListener('click', function(){ if (onNext) onNext(); else speakAdvanceAfter(0); });
+          heardEl.appendChild(glabel); heardEl.appendChild(gnext);
+        } else {
+          heardEl.textContent = enOnlyUi() ? '✅ Good!' : '✅ Good! — Yaxshi!';
+          speakAutoAdvance();
+        }
       }, 1800);
     }
 
