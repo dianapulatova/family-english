@@ -444,13 +444,34 @@
   "use strict";
 
   /* ---------------- speech ---------------- */
-  function speak(text){
+  /* Diana, Dec 22 2026: Azure recordings first (same voice as the main
+     app — Andrew for English, Sardor for Uzbek lines). The phone's robot
+     voice is only a last-resort fallback if a recording cannot load. */
+  function uzHash(t){ var h=5381; for (var i=0;i<t.length;i++){ h=((h*33)+t.charCodeAt(i))>>>0; } var s=h.toString(16); while(s.length<8) s='0'+s; return s; }
+  var tobeAudio = null;
+  function speakSynth(text, isUz){
     try{
       var u = new SpeechSynthesisUtterance(text);
-      u.lang = "en-US"; u.rate = 0.88;
+      u.lang = isUz ? "uz-UZ" : "en-US"; u.rate = 0.88;
       speechSynthesis.cancel();
       speechSynthesis.speak(u);
     }catch(e){}
+  }
+  function speak(text){
+    try{
+      var isUz = /mening|emas|yaxshi|oilam|sizning|otangizmi|o‘zbek/i.test(text);
+      var clean = String(text).replace(/…/g, "").replace(/\.\.\./g, "");
+      if (!tobeAudio){ tobeAudio = new Audio(); tobeAudio.preload = "auto"; }
+      try { tobeAudio.pause(); } catch(e){}
+      var fell = false;
+      function fb(){ if (!fell){ fell = true; speakSynth(text, isUz); } }
+      tobeAudio.onerror = fb;
+      var wd = setTimeout(fb, 2600);
+      tobeAudio.onplaying = function(){ clearTimeout(wd); };
+      tobeAudio.src = "audio/" + (isUz ? "uz" : "en") + "/" + uzHash(clean) + ".mp3";
+      var pr = tobeAudio.play();
+      if (pr && pr.catch) pr.catch(fb);
+    }catch(e){ speakSynth(text, /mening|emas|yaxshi|oilam|sizning|otangizmi|o‘zbek/i.test(text)); }
   }
 
   /* ---------------- formula table ---------------- */
