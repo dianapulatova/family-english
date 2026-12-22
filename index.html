@@ -3066,7 +3066,7 @@ var LESSONS_RUEN_ALPHA = RU_ALPHA.map(function(g, i){ return ruAlphaLesson('rual
     function talkRecognize(uPh, heardEl, btnEl){
       var target = String(uPh.en || '').replace(/\.\.\./g, ' ').replace(/\s+/g, ' ').trim();
       if (recState){ finishRecording(); return; }
-      if (frenchRecMode()){
+      if (recMode()){
         if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia && typeof MediaRecorder !== 'undefined'){
           startRecordingFallback(target, heardEl, btnEl, false, function(){ talkAnswer(uPh, true); });
         } else {
@@ -3554,7 +3554,7 @@ var LESSONS_RUEN_ALPHA = RU_ALPHA.map(function(g, i){ return ruAlphaLesson('rual
         function dlgRecognize(d, heardEl, btnEl){
           var target = String(d.en || '').replace(/\.\.\./g, ' ').replace(/\s+/g, ' ').trim();
           if (recState){ finishRecording(); return; }
-          if (frenchRecMode()){
+          if (recMode()){
             if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia && typeof MediaRecorder !== 'undefined'){
               startRecordingFallback(target, heardEl, btnEl, false, function(){ dlgSaid(d); });
             } else {
@@ -3703,10 +3703,11 @@ var LESSONS_RUEN_ALPHA = RU_ALPHA.map(function(g, i){ return ruAlphaLesson('rual
     /* Diana, Dec 22 2026: French lessons use record-and-playback SPEAK —
        she wants to hear her own voice back. In fr/fren the SPEAK button
        records, plays the learner back, then advances (no live checker). */
-    function frenchRecMode(){
-      var p = state.profiles[state.current];
-      var d = (p && p.dir) || 'en';
-      return d === 'fr' || d === 'fren';
+    function recMode(){
+      /* Diana, Dec 22 2026: EVERY language gets the French treatment —
+         record yourself, listen back, and tap Next yourself.
+         Nothing auto-advances and no robot judging anywhere. */
+      return true;
     }
     function startRecognition(target, heardEl, btnEl, isChallenge){
       ensureAudio();
@@ -3714,7 +3715,7 @@ var LESSONS_RUEN_ALPHA = RU_ALPHA.map(function(g, i){ return ruAlphaLesson('rual
       if (recState){ finishRecording(); return; } // a second SPEAK tap stops the recording early
       if (recPending) return;
       var SR = srUsable() ? (window.SpeechRecognition || window.webkitSpeechRecognition) : null;
-      if (!SR || frenchRecMode()){
+      if (!SR || recMode()){
         // No speech recognition on this phone/browser — SPEAK still works:
         // record & compare if a microphone API exists, otherwise guided mode.
         // (French lessons always take this record-and-playback path.)
@@ -3890,7 +3891,7 @@ var LESSONS_RUEN_ALPHA = RU_ALPHA.map(function(g, i){ return ruAlphaLesson('rual
       rs.heardEl.className = 'heard good';
       rs.heardEl.innerHTML = '';
       var label = document.createElement('div');
-      label.textContent = frenchRecMode()
+      label.textContent = recMode()
         ? (enOnlyUi() ? '✅ That is YOU! Listen to yourself — tap Next when you are ready.' : '✅ That is YOU! Listen to yourself — tap Next when you are ready. Bu sizning ovozingiz!')
         : (enOnlyUi() ? '✅ That is YOU! Listen to yourself — then tap below to hear the phrase again.' : '✅ That is YOU! Listen to yourself — then tap below to hear the phrase again. Bu sizning ovozingiz!');
       var audio = document.createElement('audio');
@@ -3901,8 +3902,8 @@ var LESSONS_RUEN_ALPHA = RU_ALPHA.map(function(g, i){ return ruAlphaLesson('rual
       replay.addEventListener('click', function(){ speakText(rs.target, false); });
       rs.heardEl.appendChild(label); rs.heardEl.appendChild(audio); rs.heardEl.appendChild(replay);
       if (rs.isChallenge && session) session.speakBonus = true;
-      if (frenchRecMode()){
-        /* Diana, Dec 22 2026: French lessons do NOT move on by themselves —
+      if (recMode()){
+        /* Diana, Dec 22 2026: lessons do NOT move on by themselves —
            she listens, replays as much as she wants, and taps Next herself. */
         var nextBtn = document.createElement('button');
         nextBtn.className = 'btn'; nextBtn.style.marginTop = '10px';
@@ -3927,7 +3928,7 @@ var LESSONS_RUEN_ALPHA = RU_ALPHA.map(function(g, i){ return ruAlphaLesson('rual
         heardEl.className = 'heard good';
         playSuccessSound();
         if (isChallenge && session) session.speakBonus = true;
-        if (frenchRecMode()){
+        if (recMode()){
           /* Diana, Dec 22 2026: French never moves on by itself, even when
              the microphone is unavailable — she taps Next herself. */
           heardEl.innerHTML = '';
