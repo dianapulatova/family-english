@@ -1936,87 +1936,146 @@
         dialogue:[ D('A','Excusez-moi, une photo, s\'il vous plaît ?','Excuse me, a photo, please?'), D('B','Bien sûr ! Vous aimez Paris ?','Of course! Do you like Paris?'), D('A','J\'adore Paris ! C\'est magnifique !','I love Paris! It\'s magnificent!'), D('B','Merci ! À bientôt !','Thank you! See you soon!') ] },
       { id:'testfe1', test:true, month:1, unit:4, day:0, title:'Month 1 Test', goal:'Show what you know!', phrases:[], dialogue:null, fill:null, speak:'' }
     ];
-    // Arabic alphabet bonus lessons — SHAPE FAMILIES, small bites (rebuilt Dec 27, 2026 at Diana's word:
-    // look-alike letters together, 3-4 per lesson, simple picture hints a 5-year-old can hold,
-    // say each family's names out loud, spot-the-difference comes from the lesson quizzes + sequence fill).
+    // Arabic alphabet bonus lessons — SOUND FIRST, DOTS LAST, FORMS LATER (rebuilt Dec 27, 2026 at Diana's word,
+    // kid-tutor method from the research: each card is the letter's SOUND GRID (ba · bi · bu), the family chant
+    // is the lesson speak, look-alike letters stay together in shape families, and the positional forms arrive
+    // later — in the fm1-fm3 / fme1-fme3 lessons, inside real words — never on the first card).
     var ALPHA_FAMS = [
       { fam:['The Boat Family','Qayiqcha oilasi'],
         letters:[
-          ['ب','BAA','Baa','a little boat with ONE dot under it — the "b" sound','bitta nuqtasi pastda turgan qayiqcha — "b" tovushi'],
-          ['ت','TAA','Taa','the same boat with TWO dots on top — the "t" sound','o‘sha qayiqcha, tepasida IKKITA nuqta — "t" tovushi'],
-          ['ث','THAA','Thaa','the same boat with THREE dots on top — "th" as in "three"','o‘sha qayiqcha, tepasida UCHTA nuqta — "th" tovushi, inglizcha "three"dagidek'],
-          ['ن','NOON','Noon','a deeper boat with ONE dot on top — the "n" sound','chuqurroq qayiqcha, tepasida BITTA nuqta — "n" tovushi']],
-        names:'بَاء، تَاء، ثَاء، نُون',
+          ['ب','بَ بِ بُ','ba · bi · bu','a little boat with ONE dot under it — the "b" sound','bitta nuqtasi pastda turgan qayiqcha — "b" tovushi'],
+          ['ت','تَ تِ تُ','ta · ti · tu','the same boat with TWO dots on top — the "t" sound','o‘sha qayiqcha, tepasida IKKITA nuqta — "t" tovushi'],
+          ['ث','ثَ ثِ ثُ','tha · thi · thu','the same boat with THREE dots on top — "th" as in "three"','o‘sha qayiqcha, tepasida UCHTA nuqta — "th" tovushi, inglizcha "three"dagidek'],
+          ['ن','نَ نِ نُ','na · ni · nu','a deeper boat with ONE dot on top — the "n" sound','chuqurroq qayiqcha, tepasida BITTA nuqta — "n" tovushi']
+        ],
+        chant:'بَ بِ بُ، تَ تِ تُ، ثَ ثِ ثُ، نَ نِ نُ',
         fill:{ stem:'ب، ت', rest:'ن', options:['ث','ب','ن'], answer:'ث' } },
       { fam:['The Hook Family','Ilgak oilasi'],
         letters:[
-          ['ج','JEEM','Jeem','a hook with a dot in its tummy — the "j" sound','qornida nuqtasi bor ilgak — "j" tovushi'],
-          ['ح','HAA','Haa (deep)','the same hook with NO dot — a deep "h" from the throat','o‘sha ilgak, nuqtasiz — tomoqdan chiqadigan chuqur "h"'],
-          ['خ','KHAA','Khaa','the same hook with a dot on top — a scratchy "kh" sound','o‘sha ilgak, tepasida nuqta — qiriladigan "kh" tovushi']],
-        names:'جِيم، حَاء، خَاء',
+          ['ج','جَ جِ جُ','ja · ji · ju','a hook with a dot in its tummy — the "j" sound','qornida nuqtasi bor ilgak — "j" tovushi'],
+          ['ح','حَ حِ حُ','ha · hi · hu (deep)','the same hook with NO dot — a deep "h" from the throat','o‘sha ilgak, nuqtasiz — tomoqdan chiqadigan chuqur "h"'],
+          ['خ','خَ خِ خُ','kha · khi · khu','the same hook with a dot on top — a scratchy "kh" sound','o‘sha ilgak, tepasida nuqta — qiriladigan "kh" tovushi']
+        ],
+        chant:'جَ جِ جُ، حَ حِ حُ، خَ خِ خُ',
         fill:{ stem:'ج', rest:'خ', options:['ح','ج','خ'], answer:'ح' } },
       { fam:['The Sliders','Sirpanchiqlar'],
         letters:[
-          ['د','DAAL','Daal','a little slide — the "d" sound. It never holds hands with the next letter','kichkina sirpanchiq — "d" tovushi. Keyingi harfga ulanmaydi'],
-          ['ذ','DHAAL','Dhaal','the same slide with a dot on top — "th" as in "this"','o‘sha sirpanchiq, tepasida nuqta — "th" tovushi, inglizcha "this"dagidek'],
-          ['ر','RAA','Raa','a longer slide — a rolling "r". It never connects either','uzunroq sirpanchiq — dumalatilgan "r". Bu ham ulanmaydi'],
-          ['ز','ZAAY','Zaay','the same long slide with a dot on top — the "z" sound','o‘sha uzun sirpanchiq, tepasida nuqta — "z" tovushi']],
-        names:'دَال، ذَال، رَاء، زَاي',
+          ['د','دَ دِ دُ','da · di · du','a little slide — the "d" sound. It never holds hands with the next letter','kichkina sirpanchiq — "d" tovushi. Keyingi harfga ulanmaydi'],
+          ['ذ','ذَ ذِ ذُ','dha · dhi · dhu','the same slide with a dot on top — "th" as in "this"','o‘sha sirpanchiq, tepasida nuqta — "th" tovushi, inglizcha "this"dagidek'],
+          ['ر','رَ رِ رُ','ra · ri · ru','a longer slide — a rolling "r". It never connects either','uzunroq sirpanchiq — dumalatilgan "r". Bu ham ulanmaydi'],
+          ['ز','زَ زِ زُ','za · zi · zu','the same long slide with a dot on top — the "z" sound','o‘sha uzun sirpanchiq, tepasida nuqta — "z" tovushi']
+        ],
+        chant:'دَ دِ دُ، ذَ ذِ ذُ، رَ رِ رُ، زَ زِ زُ',
         fill:{ stem:'د، ذ', rest:'ز', options:['ر','د','ز'], answer:'ر' } },
       { fam:['Teeth and Bowls','Tishchalar va kosalar'],
         letters:[
-          ['س','SEEN','Seen','three little teeth — the "s" sound','uchta kichkina tishcha — "s" tovushi'],
-          ['ش','SHEEN','Sheen','the same teeth with three dots on top — the "sh" sound','o‘sha tishchalar, tepasida uchta nuqta — "sh" tovushi'],
-          ['ص','SAAD','Saad','a big bowl with one tooth — a deep, heavy "s"','katta kosa va bitta tishcha — chuqur, og‘ir "s"'],
-          ['ض','DAAD','Daad','the same big bowl with a dot on top — a deep, heavy "d". Arabic is famous for this letter','o‘sha katta kosa, tepasida nuqta — chuqur, og‘ir "d". Arab tili shu harf bilan mashhur']],
-        names:'سِين، شِين، صَاد، ضَاد',
+          ['س','سَ سِ سُ','sa · si · su','three little teeth — the "s" sound','uchta kichkina tishcha — "s" tovushi'],
+          ['ش','شَ شِ شُ','sha · shi · shu','the same teeth with three dots on top — the "sh" sound','o‘sha tishchalar, tepasida uchta nuqta — "sh" tovushi'],
+          ['ص','صَ صِ صُ','sa · si · su (heavy)','a big bowl with one tooth — a deep, heavy "s"','katta kosa va bitta tishcha — chuqur, og‘ir "s"'],
+          ['ض','ضَ ضِ ضُ','da · di · du (heavy)','the same big bowl with a dot on top — a deep, heavy "d". Arabic is famous for this letter','o‘sha katta kosa, tepasida nuqta — chuqur, og‘ir "d". Arab tili shu harf bilan mashhur']
+        ],
+        chant:'سَ سِ سُ، شَ شِ شُ، صَ صِ صُ، ضَ ضِ ضُ',
         fill:{ stem:'س، ش', rest:'ض', options:['ص','س','ض'], answer:'ص' } },
       { fam:['Tall and Throat','Baland va tomoq'],
         letters:[
-          ['ط','TAA','Taa (heavy)','a tall stick with a little hat — a deep, heavy "t"','shlyapali baland tayoqcha — chuqur, og‘ir "t"'],
-          ['ظ','DHAA','Dhaa (heavy)','the same tall stick with a dot on top — a deep, heavy "th"','o‘sha baland tayoqcha, tepasida nuqta — chuqur, og‘ir "th"'],
-          ['ع','AYN','Ayn','a little hook that opens wide — a deep sound from the throat. Grown-ups find it hard too — just try!','ochilib turgan kichkina ilgak — tomoqdan chiqadigan chuqur tovush. Kattalarga ham qiyin — urinib ko‘ring!'],
-          ['غ','GHAYN','Ghayn','the same open hook with a dot on top — a gargly "gh" sound','o‘sha ochiq ilgak, tepasida nuqta — "gh" tovushi']],
-        names:'طَاء، ظَاء، عَيْن، غَيْن',
+          ['ط','طَ طِ طُ','ta · ti · tu (heavy)','a tall stick with a little hat — a deep, heavy "t"','shlyapali baland tayoqcha — chuqur, og‘ir "t"'],
+          ['ظ','ظَ ظِ ظُ','dha · dhi · dhu (heavy)','the same tall stick with a dot on top — a deep, heavy "th"','o‘sha baland tayoqcha, tepasida nuqta — chuqur, og‘ir "th"'],
+          ['ع','عَ عِ عُ','a · i · u (from the throat)','a little hook that opens wide — a deep sound from the throat. Grown-ups find it hard too — just try!','ochilib turgan kichkina ilgak — tomoqdan chiqadigan chuqur tovush. Kattalarga ham qiyin — urinib ko‘ring!'],
+          ['غ','غَ غِ غُ','gha · ghi · ghu','the same open hook with a dot on top — a gargly "gh" sound','o‘sha ochiq ilgak, tepasida nuqta — "gh" tovushi']
+        ],
+        chant:'طَ طِ طُ، ظَ ظِ ظُ، عَ عِ عُ، غَ غِ غُ',
         fill:{ stem:'ط، ظ', rest:'غ', options:['ع','ط','غ'], answer:'ع' } },
       { fam:['Loops with Dots','Nuqtali halqalar'],
         letters:[
-          ['ف','FAA','Faa','a small loop with one dot on top — the "f" sound','tepasida bitta nuqtasi bor kichkina halqa — "f" tovushi'],
-          ['ق','QAAF','Qaaf','a round bowl with two dots on top — a deep "k" from the back of the throat','tepasida ikkita nuqtasi bor yumaloq kosa — tomoq orqasidan chiqadigan chuqur "k"'],
-          ['ك','KAAF','Kaaf','a tall letter with a tiny hook inside — the "k" sound','ichida kichkina ilgagi bor baland harf — "k" tovushi']],
-        names:'فَاء، قَاف، كَاف',
+          ['ف','فَ فِ فُ','fa · fi · fu','a small loop with one dot on top — the "f" sound','tepasida bitta nuqtasi bor kichkina halqa — "f" tovushi'],
+          ['ق','قَ قِ قُ','qa · qi · qu (deep)','a round bowl with two dots on top — a deep "k" from the back of the throat','tepasida ikkita nuqtasi bor yumaloq kosa — tomoq orqasidan chiqadigan chuqur "k"'],
+          ['ك','كَ كِ كُ','ka · ki · ku','a tall letter with a tiny hook inside — the "k" sound','ichida kichkina ilgagi bor baland harf — "k" tovushi']
+        ],
+        chant:'فَ فِ فُ، قَ قِ قُ، كَ كِ كُ',
         fill:{ stem:'ف', rest:'ك', options:['ق','ف','ك'], answer:'ق' } },
       { fam:['The Tall Friends','Baland do‘stlar'],
         letters:[
-          ['ا','A-lif','Alif','a straight tall stick — the long "aa" sound. It never holds hands with the next letter','to‘g‘ri baland tayoqcha — uzun "aa" tovushi. Keyingi harfga ulanmaydi'],
-          ['ل','LAAM','Laam','a tall hook — the "l" sound','baland ilgak — "l" tovushi'],
-          ['م','MEEM','Meem','a little circle with a tail — the "m" sound','dumchasi bor kichkina doira — "m" tovushi']],
-        names:'أَلِف، لَام، مِيم',
+          ['ا','اَ اِ اُ','a · i · u','a straight tall stick — the long "aa" sound. It never holds hands with the next letter','to‘g‘ri baland tayoqcha — uzun "aa" tovushi. Keyingi harfga ulanmaydi'],
+          ['ل','لَ لِ لُ','la · li · lu','a tall hook — the "l" sound','baland ilgak — "l" tovushi'],
+          ['م','مَ مِ مُ','ma · mi · mu','a little circle with a tail — the "m" sound','dumchasi bor kichkina doira — "m" tovushi']
+        ],
+        chant:'اَ اِ اُ، لَ لِ لُ، مَ مِ مُ',
         fill:{ stem:'ا', rest:'م', options:['ل','ا','م'], answer:'ل' } },
       { fam:['The Soft Three','Yumshoq uchlik'],
         letters:[
-          ['ه','HAA','Haa (soft)','a round little face — a soft "h", like a sigh','yumaloq yuzcha — yumshoq "h", nafas olgandek'],
-          ['و','WAAW','Waaw','a little curl — the "w" sound, and also the long "oo"','kichkina burama — "w" tovushi va uzun "oo"'],
-          ['ي','YAA','Yaa','a boat with two dots under it — remember the boat? This is its last cousin — the "y" sound, and also the long "ee"','ostida ikkita nuqtasi bor qayiqcha — qayiqchani eslaysizmi? Bu uning oxirgi qarindoshi — "y" tovushi va uzun "ii"']],
-        names:'هَاء، وَاو، يَاء',
+          ['ه','هَ هِ هُ','ha · hi · hu (soft)','a round little face — a soft "h", like a sigh','yumaloq yuzcha — yumshoq "h", nafas olgandek'],
+          ['و','وَ وِ وُ','wa · wi · wu','a little curl — the "w" sound, and also the long "oo"','kichkina burama — "w" tovushi va uzun "oo"'],
+          ['ي','يَ يِ يُ','ya · yi · yu','a boat with two dots under it — remember the boat? This is its last cousin — the "y" sound, and also the long "ee"','ostida ikkita nuqtasi bor qayiqcha — qayiqchani eslaysizmi? Bu uning oxirgi qarindoshi — "y" tovushi va uzun "ii"']
+        ],
+        chant:'هَ هِ هُ، وَ وِ وُ، يَ يِ يُ',
         fill:{ stem:'ه', rest:'ي', options:['و','ه','ي'], answer:'و' } }
     ];
     function alphaLesson(id, g, gi, lang){
       var L = ALPHA_FAMS[gi];
       var en = (lang === 'en');
       var phrases = L.letters.map(function(lt){
-        var forms = lt[0] + 'ـ ـ' + lt[0] + 'ـ ـ' + lt[0];
-        return P(lt[0], lt[1], (en ? 'Letter ' + lt[2] + ' — ' : lt[2] + ' harfi — ') + (en ? lt[3] : lt[4]) + (en ? ' · How it looks in a word: ' + forms + ' (start · middle · end)' : ' · So‘zda ko‘rinishi: ' + forms + ' (boshi · o‘rtasi · oxiri)'));
+        var say = lt[2].split(' (')[0];
+        return P(lt[1], lt[2], (en ? lt[3] : lt[4]) + (en ? ' · Say: ' : ' · Ayting: ') + say);
       });
       var seq = L.letters.map(function(lt){ return lt[0]; });
-      var fill = F(L.fill.stem, L.fill.rest, L.fill.options, L.fill.answer, en ? 'Which letter comes next in the alphabet?' : 'Alifboda keyingi harf qaysi?');
+      var fill = F(L.fill.stem, L.fill.rest, L.fill.options, L.fill.answer, en ? 'Which letter is missing?' : 'Qaysi harf tushib qolgan?');
       return { id:id, day:0, unit:4, bonus:true,
         title:'🔤 ' + (en ? L.fam[0] : L.fam[1]) + ': ' + seq.join(' '),
         goal: en ? 'Look, listen, and say them out loud' : 'Qarang, tinglang va ovoz chiqarib ayting',
-        phrases: phrases, fill: fill, speak: L.names, dialogue: null };
+        phrases: phrases, fill: fill, speak: L.chant, dialogue: null };
     }
     var LESSONS_AR_ALPHA = ALPHA_FAMS.map(function(f, i){ return alphaLesson('al' + (i + 1), null, i, 'uz'); });
     var LESSONS_AREN_ALPHA = ALPHA_FAMS.map(function(f, i){ return alphaLesson('ale' + (i + 1), null, i, 'en'); });
+    // Forms lessons — FORMS LATER: the same letters inside real words (start, then middle/end, then the six let-go letters).
+    var FORMS_SETS = [
+      { titleEn:'Same Letter, New Outfit', titleUz:'O‘sha harf, yangi ko‘rinish',
+        goalEn:'How letters look at the start of a word', goalUz:'Harflar so‘z boshida qanday ko‘rinadi',
+        words:[
+          ['بَاب','baab','Door. See ب at the START? It stretches out its arm to hold the next letter. Same letter, new outfit!','Eshik. ب so‘zning BOSHIDA — keyingi harfni ushlash uchun qo‘lini cho‘zgan. O‘sha harf, yangi ko‘rinish!'],
+          ['تَاج','taaj','Crown. ت stands at the START with its two dots on top, holding hands with ا.','Toj. ت so‘zning BOSHIDA, tepasida ikki nuqtasi bilan, ا bilan qo‘l ushlagan.'],
+          ['نُور','noor','Light. ن starts the word — one dot on top, holding hands with و.','Nur. ن so‘zni boshlaydi — tepasida bitta nuqta, و bilan qo‘l ushlagan.'],
+          ['سَمَك','samak','Fish. س starts the word with its three little teeth, holding hands with the next letter.','Baliq. س so‘zni uchta tishchasi bilan boshlaydi, keyingi harf bilan qo‘l ushlagan.'],
+          ['كَلْب','kalb','Dog. ك stands at the START, tall and proud, holding the next letter.','It. ك so‘zning BOSHIDA baland turibdi, keyingi harfni ushlagan.'],
+          ['مَاء','maa\'','Water. م starts the word — a little round head, then a long tail down.','Suv. م so‘zni boshlaydi — kichkina yumaloq bosh va uzun dum pastga.']
+        ],
+        fill:['بَاب','نُور',['تَاج','سَمَك','كَلْب'],'تَاج'],
+        speak:'بَاب، تَاج، نُور، سَمَك، كَلْب، مَاء' },
+      { titleEn:'Letters in the Middle and End', titleUz:'Harflar o‘rtada va oxirda',
+        goalEn:'Letters in the middle and at the end of words', goalUz:'Harflar so‘z o‘rtasi va oxirida',
+        words:[
+          ['كِتَاب','kitaab','Book. ب is hiding at the END — it holds the hand before it and finishes the word. Still the "b" sound!','Kitob. ب so‘zning OXIRIDA yashiringan — oldingi harfni ushlab, so‘zni tugatadi. Yana o‘sha "b" tovushi!'],
+          ['شَمْس','shams','Sun. س sits at the END with its three little teeth. Same "s" sound!','Quyosh. س so‘zning OXIRIDA uchta tishchasi bilan o‘tiribdi. Yana o‘sha "s" tovushi!'],
+          ['قَمَر','qamar','Moon. ق starts the word — the deep "q" from the back of your throat, two dots on top.','Oy. ق so‘zni boshlaydi — tomoq orqasidan chiqadigan chuqur "q", tepasida ikki nuqta.'],
+          ['وَلَد','walad','Boy. د is at the END — and look, it holds NO hand after it. It is a let-go letter!','Bola. د so‘zning OXIRIDA — qarang, u keyingi hech kim bilan qo‘l ushlamaydi. U qo‘yib-yuboruvchi harf!'],
+          ['بِنْت','bint','Girl. ت finishes the word at the END, two dots on top. Same "t" sound!','Qiz. ت so‘zni OXIRIDA tugatadi, tepasida ikki nuqta. Yana o‘sha "t" tovushi!'],
+          ['بَاب','baab','Door again! This time find ا standing tall in the MIDDLE. It never holds the next hand.','Yana eshik! Bu safar ا ni toping — u O‘RTADA baland turibdi. U keyingi qo‘lni hech qachon ushlamaydi.']
+        ],
+        fill:['كِتَاب','قَمَر',['شَمْس','وَلَد','بِنْت'],'شَمْس'],
+        speak:'كِتَاب، شَمْس، قَمَر، وَلَد، بِنْت، بَاب' },
+      { titleEn:'The Six Let-Go Letters', titleUz:'Olti qo‘yib-yuboruvchi harf',
+        goalEn:'The six letters that never hold the next hand', goalUz:'Olti harf keyingi qo‘lni hech qachon ushlamaydi',
+        words:[
+          ['أَسَد','asad','Lion. د at the END lets go — nothing comes after it in this word, and that is fine.','Sher. د OXIRDA qo‘yib yuboradi — bu so‘zda undan keyin hech narsa yo‘q, shunday bo‘lishi kerak.'],
+          ['وَلَد','walad','Boy. و starts the word and lets go of ل — see the little gap? ل starts fresh!','Bola. و so‘zni boshlaydi va ل ni qo‘yib yuboradi — kichkina bo‘shliqni ko‘ryapsizmi? ل yangidan boshlanadi!'],
+          ['نَار','naar','Fire. ر at the END lets go — ا does not hold its hand either.','Olov. ر OXIRDA qo‘yib yuboradi — ا ham uning qo‘lini ushlamaydi.'],
+          ['دَار','daar','House. د at the START lets go of ا — there is a gap, and ا stands alone.','Uy. د BOSHDA ا ni qo‘yib yuboradi — orasida bo‘shliq bor, ا yolg‘iz turadi.'],
+          ['رَجُل','rajul','Man. ر lets go of ج — the next letter starts all by itself.','Erkak. ر ج ni qo‘yib yuboradi — keyingi harf o‘zi alohida boshlanadi.'],
+          ['زَيْت','zayt','Oil. ز lets go of ي — ي starts fresh after the gap.','Yog‘. ز ي ni qo‘yib yuboradi — ي bo‘shliqdan keyin yangidan boshlanadi.']
+        ],
+        fill:['أَسَد','نَار',['وَلَد','دَار','رَجُل'],'وَلَد'],
+        speak:'أَسَد، وَلَد، نَار، دَار، رَجُل، زَيْت' }
+    ];
+    function formsLesson(id, lang, s){
+      var en = (lang === 'en');
+      return { id:id, day:0, unit:4, bonus:true,
+        title:'🔤 ' + (en ? s.titleEn : s.titleUz),
+        goal: en ? s.goalEn : s.goalUz,
+        phrases: s.words.map(function(w){ return P(w[0], w[1], en ? w[2] : w[3]); }),
+        fill: F(s.fill[0], s.fill[1], s.fill[2], s.fill[3], en ? 'Which word is missing?' : 'Qaysi so‘z tushib qolgan?'),
+        speak: s.speak, dialogue: null };
+    }
+    var LESSONS_AR_FORMS = FORMS_SETS.map(function(s, i){ return formsLesson('fm' + (i + 1), 'uz', s); });
+    var LESSONS_AREN_FORMS = FORMS_SETS.map(function(s, i){ return formsLesson('fme' + (i + 1), 'en', s); });
 var UNITS_RUEN = [
   { n:1, cls:'u1', name:'Meeting People', uz:'Introductions — Week 1' },
   { n:2, cls:'u2', name:'Bazaar & Food', uz:'Market and food — Week 2' },
@@ -2220,8 +2279,8 @@ var LESSONS_RUEN_ALPHA = RU_ALPHA.map(function(g, i){ return ruAlphaLesson('rual
     var COURSES = {
       en: { lessons:function(){ return LESSONS; },    units:function(){ return UNITS; },    audio:'en', recog:'en-US', tts:'en-US', quiz:"How do you say this in English?" },
       uz: { lessons:function(){ return LESSONS_UZ; }, units:function(){ return UNITS_UZ; }, audio:'uz', recog:'uz-UZ', tts:'uz-UZ', quiz:"How do you say this in Uzbek?" },
-      ar: { lessons:function(){ return LESSONS_AR_ALPHA.concat(LESSONS_AR); }, units:function(){ return UNITS_AR; }, audio:'ar', recog:'ar-SA', tts:'ar-SA', quiz:"Bu arabcha qanday aytiladi?" },
-      aren: { lessons:function(){ return LESSONS_AREN_ALPHA.concat(LESSONS_AREN); }, units:function(){ return UNITS_AREN; }, audio:'ar', recog:'ar-SA', tts:'ar-SA', quiz:"How do you say this in Arabic?" },
+      ar: { lessons:function(){ return LESSONS_AR_ALPHA.concat(LESSONS_AR_FORMS, LESSONS_AR); }, units:function(){ return UNITS_AR; }, audio:'ar', recog:'ar-SA', tts:'ar-SA', quiz:"Bu arabcha qanday aytiladi?" },
+      aren: { lessons:function(){ return LESSONS_AREN_ALPHA.concat(LESSONS_AREN_FORMS, LESSONS_AREN); }, units:function(){ return UNITS_AREN; }, audio:'ar', recog:'ar-SA', tts:'ar-SA', quiz:"How do you say this in Arabic?" },
       fr: { lessons:function(){ return LESSONS_FR; }, units:function(){ return UNITS_FR; }, audio:'fr', recog:'fr-FR', tts:'fr-FR', quiz:"Bu fransuzcha qanday aytiladi?" },
       fren: { lessons:function(){ return LESSONS_FREN; }, units:function(){ return UNITS_FREN; }, audio:'fr', recog:'fr-FR', tts:'fr-FR', quiz:"How do you say this in French?" },
       ruen: { lessons:function(){ return LESSONS_RUEN_ALPHA.concat(LESSONS_RUEN); }, units:function(){ return UNITS_RUEN; }, audio:'ru', recog:'ru-RU', tts:'ru-RU', quiz:"How do you say this in Russian?" }
@@ -2247,7 +2306,7 @@ var LESSONS_RUEN_ALPHA = RU_ALPHA.map(function(g, i){ return ruAlphaLesson('rual
     function todayStr(){ var d=new Date(); return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2); }
     function countDone(p){ var n=0; for (var k in p.done) n++; return n; }
     function unitDone(p,u){ var n=0; AL.forEach(function(l){ if (l.unit===u && p.done[l.id]) n++; }); return n; }
-    function lessonById(id){ var all = LESSONS.concat(LESSONS_UZ, LESSONS_AR, LESSONS_FR, LESSONS_AREN, LESSONS_FREN, LESSONS_AR_ALPHA, LESSONS_AREN_ALPHA, LESSONS_RUEN, LESSONS_RUEN_ALPHA); for (var i=0;i<all.length;i++) if (all[i].id===id) return all[i]; return null; }
+    function lessonById(id){ var all = LESSONS.concat(LESSONS_UZ, LESSONS_AR, LESSONS_FR, LESSONS_AREN, LESSONS_FREN, LESSONS_AR_ALPHA, LESSONS_AREN_ALPHA, LESSONS_AR_FORMS, LESSONS_AREN_FORMS, LESSONS_RUEN, LESSONS_RUEN_ALPHA); for (var i=0;i<all.length;i++) if (all[i].id===id) return all[i]; return null; }
     var TEST_FOR = { test1:'l30', test2:'l40', test3:'l50', testu1:'u30', testu2:'u40', testu3:'u50', testa1:'a30', testf1:'f30', testae1:'ae30', testfe1:'fe30', testre1:'re30' };
     var TEST_GATE = { l31:'test1', l41:'test2', u31:'testu1', u41:'testu2' };
     function isUnlocked(p, idx){
